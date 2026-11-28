@@ -36,9 +36,9 @@ public class FluidBoxRenderer<T extends BlockEntity> implements BlockEntityRende
         return new FluidBoxRenderer<>(com.atomcraft.fluid.TankBlockEntity::tank, 1.05f, 14.95f, 1.01f, 14.99f);
     }
 
-    /** Bomba: entre as lajes de baixo e de cima (2 a 14), dentro do vidro. */
+    /** Bomba: cubo interno "tank" de 2 a 14 (pump.bbmodel). */
     public static FluidBoxRenderer<com.atomcraft.fluid.PumpBlockEntity> pump(BlockEntityRendererProvider.Context context) {
-        return new FluidBoxRenderer<>(com.atomcraft.fluid.PumpBlockEntity::tank, 1.55f, 14.45f, 2.01f, 13.99f);
+        return new FluidBoxRenderer<>(com.atomcraft.fluid.PumpBlockEntity::tank, 2.05f, 13.95f, 2.01f, 13.99f);
     }
 
     public FluidBoxRenderer(Function<T, FluidTank> tankOf, float min, float max, float bottom, float top) {
