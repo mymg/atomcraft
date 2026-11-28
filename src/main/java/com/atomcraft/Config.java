@@ -249,6 +249,10 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue PUMP_INFINITE_WATER = BUILDER
             .comment("Bomba: não remove fontes de água (a água é infinita, como num poço)")
             .define("infiniteWater", true);
+    public static final ModConfigSpec.IntValue PUMP_INFINITE_POOL = BUILDER
+            .comment("Bomba: lagos de outros fluidos (ex.: lava) com pelo menos tantas fontes contam como infinitos e não são removidos",
+                    "(como o Create faz com a lava). 0 desliga. Ignorado quando a bomba está no modo \"remover fontes\".")
+            .defineInRange("infinitePoolSize", 1000, 0, 100_000);
     public static final ModConfigSpec.IntValue PUMP_CAPACITY = BUILDER
             .comment("Energia guardada na bomba (FE)")
             .defineInRange("capacity", 100_000, 1_000, Integer.MAX_VALUE);

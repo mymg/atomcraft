@@ -1,5 +1,6 @@
 package com.atomcraft.storage;
 
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -13,7 +14,22 @@ public interface NetworkNode {
         return true;
     }
 
+    /** Se aceita cabo/conexão por este lado (ex.: a Bomba só pelas laterais esquerda e direita). */
+    default boolean connectsOn(BlockState state, Direction side) {
+        return true;
+    }
+
     static boolean connects(BlockState state) {
         return state.getBlock() instanceof NetworkNode node && node.isNetworkNode(state);
+    }
+
+    /** Conecta na rede pelo lado {@code side} (o lado do próprio bloco voltado para o vizinho). */
+    static boolean connects(BlockState state, Direction side) {
+        return state.getBlock() instanceof NetworkNode node && node.isNetworkNode(state) && node.connectsOn(state, side);
+    }
+
+    /** Um bloco que não é nó (ex.: origem da busca) não restringe lados; um nó só sai pelos lados que aceita. */
+    static boolean leaves(BlockState state, Direction side) {
+        return !(state.getBlock() instanceof NetworkNode node) || node.connectsOn(state, side);
     }
 }

@@ -1029,12 +1029,14 @@ def tex_face(uv, t):
 prev_tank = prev_pipe = None
 for tid, en, pt, color, metal in FLUID_TIERS:
     tank = f"{tid}_fluid_tank"
-    w(f"assets/atomcraft/blockstates/{tank}.json", {"variants": {"": {"model": f"atomcraft:block/{tank}"}}})
+    # Blockstate gerado sempre: o modelo do tanque (arte do usuário, tank.bbmodel) + um conector em cada lado com cano
+    tank_parts = [{"apply": {"model": f"atomcraft:block/{tank}"}}]
+    for d, rot in (("north", {}), ("east", {"y": 90}), ("south", {"y": 180}), ("west", {"y": 270}), ("up", {"x": 270}), ("down", {"x": 90})):
+        tank_parts.append({"when": {d: "true"}, "apply": {"model": "atomcraft:block/tank_connector"} | rot})
+    wf(f"assets/atomcraft/blockstates/{tank}.json", {"multipart": tank_parts})
     w(f"assets/atomcraft/models/block/{tank}.json", {"parent": "minecraft:block/block", "render_type": "minecraft:translucent",
-        "textures": {"side": f"atomcraft:block/{tank}_side", "top": f"atomcraft:block/{tank}_top", "particle": f"atomcraft:block/{tank}_side"},
-        "elements": [{"from": [1, 0, 1], "to": [15, 16, 15], "faces": {
-            **{f: tex_face([1, 0, 15, 16], "#side") for f in ("north", "south", "east", "west")},
-            "up": tex_face([1, 1, 15, 15], "#top"), "down": tex_face([1, 1, 15, 15], "#top")}}]})
+        "textures": {"0": f"atomcraft:block/{tank}", "particle": f"atomcraft:block/{tank}"},
+        "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": {f: tex_face([0, 0, 16, 16], "#0") for f in ("north", "south", "east", "west", "up", "down")}}]})
     w(f"assets/atomcraft/items/{tank}.json", {"model": {"type": "minecraft:model", "model": f"atomcraft:block/{tank}"}})
     w(f"data/atomcraft/loot_table/blocks/{tank}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0,
         "entries": [{"type": "minecraft:item", "name": f"atomcraft:{tank}", "functions": [{"function": "minecraft:copy_components",
@@ -1099,6 +1101,11 @@ MAT_LANG.update({
     "direction.atomcraft.east": ("East", "leste"), "direction.atomcraft.west": ("West", "oeste"),
     "direction.atomcraft.up": ("Up", "cima"), "direction.atomcraft.down": ("Down", "baixo"),
     "gui.atomcraft.fluid_label": ("Fluid", "Fluido"),
+    "gui.atomcraft.pump_clear": ("Clear area", "Limpar área"),
+    "gui.atomcraft.pump_clear_on": ("Remove sources: ON (also water and big lakes)", "Remover fontes: LIGADO (inclusive água e lagos grandes)"),
+    "gui.atomcraft.pump_clear_off": ("Remove sources: OFF (water and big lakes are infinite)", "Remover fontes: DESLIGADO (água e lagos grandes são infinitos)"),
+    "gui.atomcraft.pump_clear_hint": ("Use it to drain an area for building", "Use para secar uma área para construir"),
+    "gui.atomcraft.pump_infinite": ("Infinite source", "Fonte infinita"),
     "gui.atomcraft.fluid_empty": ("Empty", "Vazio"),
     "jei.atomcraft.element_number": ("Atomic number %s", "Número atômico %s"),
     "jei.atomcraft.element_hint": ("R: what gives it · U: what uses it", "R: o que dá · U: onde é usado"),
@@ -1813,18 +1820,6 @@ for mid, en, pt, den, dpt, color, ingredients in EQUIP_MODULES:
 for tid, en, pt, color, metal in FLUID_TIERS:
     c = color + (255,)
     dark = tuple(int(v * 0.55) for v in color) + (255,)
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
-    d.rectangle([1, 0, 14, 15], fill=(200, 225, 235, 46))
-    d.rectangle([1, 0, 14, 15], outline=(70, 74, 84, 255)); d.rectangle([2, 1, 13, 14], outline=c)
-    d.rectangle([1, 0, 14, 1], fill=(70, 74, 84, 255)); d.rectangle([1, 14, 14, 15], fill=(70, 74, 84, 255))
-    d.line([2, 1, 13, 1], fill=c); d.line([2, 14, 13, 14], fill=c)
-    d.line([4, 3, 4, 8], fill=(255, 255, 255, 90)); d.line([5, 3, 5, 5], fill=(255, 255, 255, 60))
-    save(img, f"block/{tid}_fluid_tank_side.png")
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
-    d.rectangle([1, 1, 14, 14], fill=(200, 225, 235, 46))
-    d.rectangle([1, 1, 14, 14], outline=(70, 74, 84, 255)); d.rectangle([2, 2, 13, 13], outline=c)
-    d.rectangle([5, 5, 10, 10], outline=dark)
-    save(img, f"block/{tid}_fluid_tank_top.png")
     img = Image.new("RGBA", (16, 16), (64, 68, 78, 255)); d = ImageDraw.Draw(img)
     d.rectangle([5, 5, 10, 10], fill=(46, 50, 58, 255))
     for k in (0, 5, 10, 15):

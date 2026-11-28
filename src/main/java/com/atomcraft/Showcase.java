@@ -277,6 +277,7 @@ final class Showcase {
             pump.setOwner(player);
             pump.energy().set(64_000);
             pump.tank().setStack(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.LAVA, 9_000));
+            pump.setClearSources(true);
         }
         fluidDisplay(level, base.offset(0, 0, 14));
         armorDisplay(level, base.offset(0, 0, 24));
@@ -357,6 +358,14 @@ final class Showcase {
         if (state.getBlock() instanceof com.atomcraft.fluid.PipeBlock) {
             level.setBlock(firstPipe, state.setValue(com.atomcraft.fluid.PipeBlock.PROPERTIES.get(net.minecraft.core.Direction.WEST),
                     com.atomcraft.fluid.PipeConnection.PULL), Block.UPDATE_ALL);
+        }
+        // Bomba com lava dentro (visível pelo vidro) e cabos nas duas laterais
+        BlockPos pumpPos = origin.offset(-5, 0, 0);
+        level.setBlock(pumpPos.west(), ModBlocks.CABLE.get().defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(pumpPos.east(), ModBlocks.CABLE.get().defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(pumpPos, com.atomcraft.fluid.ModFluids.PUMP.get().defaultBlockState(), Block.UPDATE_ALL);
+        if (level.getBlockEntity(pumpPos) instanceof com.atomcraft.fluid.PumpBlockEntity pump) {
+            pump.tank().setStack(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.LAVA, 11_000));
         }
     }
 
@@ -455,7 +464,7 @@ final class Showcase {
         }
         if (ticks >= 4300 && ticks < 4520 && ticks % 20 == 0) {
             // Tanques (um de cada nível) com água e lava, ligados por canos
-            player.connection.teleport(base.getX() + 0.5, base.getY() + 2.2, base.getZ() + 9.5, 0f, 22f);
+            player.connection.teleport(base.getX() - 0.5, base.getY() + 2.4, base.getZ() + 8.6, 0f, 22f);
         }
         if (ticks >= 4520 && ticks < 4740 && ticks % 20 == 0) {
             // Armadura Nano Desgastada e Jetpack em suportes de armadura

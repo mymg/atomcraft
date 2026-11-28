@@ -6,10 +6,10 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Cliente → servidor: botão de ligar/desligar ({@link #POWER}) ou do modo de redstone ({@link #REDSTONE}). */
+/** Cliente → servidor: ligar/desligar ({@link #POWER}), modo de redstone ({@link #REDSTONE}) ou "remover fontes" da Bomba ({@link #PUMP_CLEAR}). */
 public record MachineTogglePayload(BlockPos pos, int action) implements CustomPacketPayload {
 
-    public static final int POWER = 0, REDSTONE = 1;
+    public static final int POWER = 0, REDSTONE = 1, PUMP_CLEAR = 2;
 
     public static final Type<MachineTogglePayload> TYPE = new Type<>(AtomCraft.id("machine_toggle"));
 

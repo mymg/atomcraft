@@ -59,7 +59,7 @@ public class CableBlock extends Block implements NetworkNode {
         BlockState state = defaultBlockState();
         for (Direction direction : Direction.values()) {
             BlockState neighbor = context.getLevel().getBlockState(context.getClickedPos().relative(direction));
-            state = state.setValue(PROPERTIES.get(direction), connects(neighbor));
+            state = state.setValue(PROPERTIES.get(direction), NetworkNode.connects(neighbor, direction.getOpposite()));
         }
         return state;
     }
@@ -67,11 +67,7 @@ public class CableBlock extends Block implements NetworkNode {
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos,
                                      Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
-        return state.setValue(PROPERTIES.get(direction), connects(neighborState));
-    }
-
-    private static boolean connects(BlockState state) {
-        return NetworkNode.connects(state);
+        return state.setValue(PROPERTIES.get(direction), NetworkNode.connects(neighborState, direction.getOpposite()));
     }
 
     @Override

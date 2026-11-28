@@ -81,6 +81,12 @@ public final class ModNetwork {
 
     private static void handleToggle(MachineTogglePayload payload, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player) || !inReach(player, payload.pos())) return;
+        if (payload.action() == MachineTogglePayload.PUMP_CLEAR) {
+            if (player.level().getBlockEntity(payload.pos()) instanceof com.atomcraft.fluid.PumpBlockEntity pump) {
+                pump.setClearSources(!pump.clearSources());
+            }
+            return;
+        }
         if (player.level().getBlockEntity(payload.pos()) instanceof MachineBlockEntity machine && machine.hasPowerControl()) {
             if (payload.action() == MachineTogglePayload.REDSTONE) machine.setRedstoneMode(machine.redstoneMode().next());
             else machine.setEnabled(!machine.isSwitchedOn());

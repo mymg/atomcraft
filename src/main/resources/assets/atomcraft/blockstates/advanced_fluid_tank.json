@@ -1,7 +1,62 @@
 {
-  "variants": {
-    "": {
-      "model": "atomcraft:block/advanced_fluid_tank"
+  "multipart": [
+    {
+      "apply": {
+        "model": "atomcraft:block/advanced_fluid_tank"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "atomcraft:block/tank_connector"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "atomcraft:block/tank_connector",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "atomcraft:block/tank_connector",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "atomcraft:block/tank_connector",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "atomcraft:block/tank_connector",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "atomcraft:block/tank_connector",
+        "x": 90
+      }
     }
-  }
+  ]
 }
