@@ -297,6 +297,10 @@ final class SelfTest {
         sourceTank.tank().setStack(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 4_000));
         var pipeEntity = (com.atomcraft.fluid.PipeBlockEntity) level.getBlockEntity(pipeB);
         var network = pipeEntity.network();
+        check(failures, level.getBlockState(source).getValue(com.atomcraft.fluid.TankBlock.CONNECTORS.get(net.minecraft.core.Direction.EAST))
+                        && level.getBlockState(target).getValue(com.atomcraft.fluid.TankBlock.CONNECTORS.get(net.minecraft.core.Direction.WEST))
+                        && !level.getBlockState(target).getValue(com.atomcraft.fluid.TankBlock.CONNECTORS.get(net.minecraft.core.Direction.EAST)),
+                "tanque mostra o conector só nos lados com cano");
         check(failures, network.size() == 2 && network.endpoints().size() == 2, "rede de 2 canos com 2 blocos ligados ("
                 + network.size() + " canos, " + network.endpoints().size() + " blocos)");
         pipeEntity.serverTick();
@@ -317,6 +321,56 @@ final class SelfTest {
                 + (pumpEntity.tank().amount() + sideTank.tank().amount()) + ")");
         check(failures, level.getFluidState(pool).isSource(), "a fonte de água continua lá (água infinita)");
         check(failures, pumpEntity.energy().getAmountAsInt() < 50_000, "bomba gasta energia");
+        check(failures, pumpEntity.isInfinite(), "água conta como fonte infinita");
+        // Modo "remover fontes": tira a água também
+        pumpEntity.setClearSources(true);
+        for (int i = 0; i < Config.PUMP_TICKS.get() + 2; i++) pumpEntity.tick();
+        check(failures, !level.getFluidState(pool).isSource(), "modo remover fontes tira a água");
+        pumpEntity.setClearSources(false);
+
+        // Cabos: a bomba (virada para o norte) só aceita cabo nas laterais (leste/oeste)
+        BlockPos cablePump = base.east(16).above(2), cableEast = cablePump.east(), cableNorth = cablePump.north();
+        level.setBlock(cableEast, ModBlocks.CABLE.get().defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(cableNorth, ModBlocks.CABLE.get().defaultBlockState(), Block.UPDATE_ALL);
+        place(level, cablePump, com.atomcraft.fluid.ModFluids.PUMP.get());
+        check(failures, level.getBlockState(cableEast).getValue(com.atomcraft.block.CableBlock.PROPERTIES.get(net.minecraft.core.Direction.WEST))
+                        && !level.getBlockState(cableNorth).getValue(com.atomcraft.block.CableBlock.PROPERTIES.get(net.minecraft.core.Direction.SOUTH)),
+                "bomba só conecta cabos nas laterais");
+        for (BlockPos pos : List.of(cablePump, cableEast, cableNorth)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+
+        // Ordem: primeiro a fonte mais baixa, depois a mais longe (X/Z) na mesma altura
+        BlockPos lavaPump = base.east(20).above(3), start = lavaPump.below();
+        List<BlockPos> lava = List.of(start, start.east(), start.east(2), start.east(2).below());
+        for (BlockPos pos : lava) level.setBlock(pos, Blocks.LAVA.defaultBlockState(), Block.UPDATE_CLIENTS);
+        place(level, lavaPump, com.atomcraft.fluid.ModFluids.PUMP.get());
+        var lavaEntity = (com.atomcraft.fluid.PumpBlockEntity) level.getBlockEntity(lavaPump);
+        lavaEntity.energy().set(50_000);
+        BlockPos firstTarget = lavaEntity.findSource();
+        check(failures, start.east(2).below().equals(firstTarget), "bomba coleta primeiro a fonte mais baixa (" + firstTarget + ")");
+        for (int i = 0; i < Config.PUMP_TICKS.get() + 1; i++) lavaEntity.tick();
+        BlockPos secondTarget = lavaEntity.findSource();
+        check(failures, level.getFluidState(start.east(2).below()).isEmpty() && start.east(2).equals(secondTarget),
+                "depois a mais distante na mesma altura (" + secondTarget + ")");
+        check(failures, !lavaEntity.isInfinite(), "poça pequena de lava não é infinita");
+        for (BlockPos pos : lava) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(lavaPump, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+
+        // Lago de lava com mais de 1000 fontes: infinito (a não ser no modo remover fontes)
+        BlockPos bigPump = base.east(40).above(6), center = bigPump.below();
+        for (int dx = -16; dx < 16; dx++) {
+            for (int dz = -16; dz < 16; dz++) level.setBlock(center.offset(dx, 0, dz), Blocks.LAVA.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        place(level, bigPump, com.atomcraft.fluid.ModFluids.PUMP.get());
+        var bigEntity = (com.atomcraft.fluid.PumpBlockEntity) level.getBlockEntity(bigPump);
+        bigEntity.findSource();
+        boolean bigInfinite = bigEntity.isInfinite();
+        bigEntity.setClearSources(true);
+        bigEntity.findSource();
+        check(failures, bigInfinite && !bigEntity.isInfinite(), "lago de lava com 1024 fontes é infinito, menos no modo remover fontes");
+        level.setBlock(bigPump, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        for (int dx = -16; dx < 16; dx++) {
+            for (int dz = -16; dz < 16; dz++) level.setBlock(center.offset(dx, 0, dz), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
 
         // Atomizador aceita fluido com composição conhecida
         var waterValue = com.atomcraft.chemistry.FluidValues.perBucket(net.minecraft.world.level.material.Fluids.WATER, false);

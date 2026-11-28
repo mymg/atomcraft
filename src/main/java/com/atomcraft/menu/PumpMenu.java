@@ -66,6 +66,14 @@ public class PumpMenu extends BaseMenu {
         return data.get(PumpBlockEntity.DATA_PROGRESS) / 1000f;
     }
 
+    public boolean clearSources() {
+        return (data.get(PumpBlockEntity.DATA_FLAGS) & PumpBlockEntity.FLAG_CLEAR) != 0;
+    }
+
+    public boolean infiniteSource() {
+        return (data.get(PumpBlockEntity.DATA_FLAGS) & PumpBlockEntity.FLAG_INFINITE) != 0;
+    }
+
     public MachineStatus status() {
         return MachineStatus.byId(data.get(PumpBlockEntity.DATA_STATUS));
     }

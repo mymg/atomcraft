@@ -249,6 +249,7 @@ limitar o raio (0–2), o número máximo de chunks por bloco, o custo por chunk
 
 Guarda um fluido. Clique no bloco com um balde (ou outro tanque em modo balde) para encher ou esvaziar; sem nada na
 mão, mostra o conteúdo. Um tanque em cima de outro despeja nele. Quebrado, o fluido fica no item.
+Cada lado com um cano ligado mostra um conector (`tank_connector`).
 
 O item tem dois modos, trocados com **agachado + clique no ar**:
 - **Bloco**: coloca o tanque no mundo (com o fluido dentro);
@@ -258,8 +259,17 @@ O item tem dois modos, trocados com **agachado + clique no ar**:
 ### Bomba
 
 Puxa as fontes de fluido de baixo dela (o lago inteiro, até 32 blocos de distância) gastando 200 FE por balde, e
-empurra o fluido para os canos, tanques e máquinas em volta. A **água não é removida** (é infinita, como num poço);
-dá para mudar isso na configuração (`pump`). Aceita chips de velocidade.
+empurra o fluido para os canos, tanques e máquinas em volta. O fluido guardado aparece dentro dela, pelo vidro.
+Aceita chips de velocidade. Cabos de energia/elementos só conectam nas **laterais** (esquerda e direita).
+
+- Coleta primeiro as fontes **mais baixas** e, na mesma altura, as **mais distantes** (X/Z): o bloco logo abaixo
+  dela é o último a secar, então ela não fica "ilhada" no meio do lago.
+- **Fontes infinitas**: a água não é removida (como um poço), e lagos de outros fluidos com **1.000 fontes ou mais**
+  (ex.: um lago de lava) também contam como infinitos, como no Create. A tela mostra "Fonte infinita".
+- Botão **Limpar área** (remover fontes): ligado, ela remove tudo, inclusive água e lagos grandes, para secar uma
+  área para construir. Fontes de água que se regeneram nos blocos já secos são apagadas de novo.
+
+Configuração (`pump`): `infiniteWater`, `infinitePoolSize` (0 desliga), `range`, `energyPerBucket`, `ticksPerBucket`.
 
 ### Canos de Fluido
 
@@ -586,6 +596,8 @@ O Jetpack e a Armadura Nano Desgastada usam modelos do GeckoLib. Para criar ou e
 
 Um projeto "Minecraft Skin" convertido para GeckoLib também funciona, desde que as pastas tenham esses nomes.
 O script `tools/bbmodel_to_geo.py` converte um `.bbmodel` direto para `.geo.json`, se preferir.
+Para modelos de bloco comuns (formato Java), `tools/bbmodel_to_java.py entrada.bbmodel saida.json --texture atomcraft:block/nome`
+gera o `.json` (reescala UVs de texturas 32×32, omite faces sem textura e exporta rotações em vários eixos).
 
 ### Canos e cabos no Blockbench
 

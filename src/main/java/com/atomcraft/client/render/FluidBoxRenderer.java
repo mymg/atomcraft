@@ -1,7 +1,9 @@
 package com.atomcraft.client.render;
 
 import com.atomcraft.client.screen.FluidGauge;
-import com.atomcraft.fluid.TankBlockEntity;
+import com.atomcraft.fluid.FluidTank;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import java.util.function.Function;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -18,11 +20,34 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Desenha o fluido dentro do Tanque de Fluidos, na altura proporcional ao que ele guarda. */
-public class TankRenderer implements BlockEntityRenderer<TankBlockEntity, TankRenderer.State> {
+/**
+ * Desenha o fluido dentro de um bloco de vidro (Tanque de Fluidos, Bomba), na altura proporcional ao que ele guarda.
+ * Os limites vêm em pixels (0..16) da área interna do modelo.
+ */
+public class FluidBoxRenderer<T extends BlockEntity> implements BlockEntityRenderer<T, FluidBoxRenderer.State> {
 
-    private static final float MIN = 2.01f / 16f, MAX = 13.99f / 16f, BOTTOM = 1.01f / 16f, TOP = 14.99f / 16f;
     private static final int FULL_BRIGHT = 0xF000F0;
+
+    private final Function<T, FluidTank> tankOf;
+    private final float MIN, MAX, BOTTOM, TOP;
+
+    /** Tanque de Fluidos: cubo interno "tank" de 1 a 15 (tank.bbmodel). */
+    public static FluidBoxRenderer<com.atomcraft.fluid.TankBlockEntity> tank(BlockEntityRendererProvider.Context context) {
+        return new FluidBoxRenderer<>(com.atomcraft.fluid.TankBlockEntity::tank, 1.05f, 14.95f, 1.01f, 14.99f);
+    }
+
+    /** Bomba: entre as lajes de baixo e de cima (2 a 14), dentro do vidro. */
+    public static FluidBoxRenderer<com.atomcraft.fluid.PumpBlockEntity> pump(BlockEntityRendererProvider.Context context) {
+        return new FluidBoxRenderer<>(com.atomcraft.fluid.PumpBlockEntity::tank, 1.55f, 14.45f, 2.01f, 13.99f);
+    }
+
+    public FluidBoxRenderer(Function<T, FluidTank> tankOf, float min, float max, float bottom, float top) {
+        this.tankOf = tankOf;
+        this.MIN = min / 16f;
+        this.MAX = max / 16f;
+        this.BOTTOM = bottom / 16f;
+        this.TOP = top / 16f;
+    }
 
     public static class State extends BlockEntityRenderState {
         public Fluid fluid = Fluids.EMPTY;
@@ -30,19 +55,18 @@ public class TankRenderer implements BlockEntityRenderer<TankBlockEntity, TankRe
         public boolean glowing;
     }
 
-    public TankRenderer(BlockEntityRendererProvider.Context context) {}
-
     @Override
     public State createRenderState() {
         return new State();
     }
 
     @Override
-    public void extractRenderState(TankBlockEntity tank, State state, float partialTick, Vec3 cameraPos,
+    public void extractRenderState(T blockEntity, State state, float partialTick, Vec3 cameraPos,
                                    ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
-        BlockEntityRenderer.super.extractRenderState(tank, state, partialTick, cameraPos, breakProgress);
-        state.fluid = tank.tank().fluid();
-        state.fill = tank.tank().capacity() <= 0 ? 0 : Math.min(1f, (float) tank.tank().amount() / tank.tank().capacity());
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTick, cameraPos, breakProgress);
+        FluidTank tank = tankOf.apply(blockEntity);
+        state.fluid = tank.fluid();
+        state.fill = tank.capacity() <= 0 ? 0 : Math.min(1f, (float) tank.amount() / tank.capacity());
         state.glowing = state.fluid != Fluids.EMPTY && state.fluid.getFluidType().getLightLevel() > 0;
     }
 

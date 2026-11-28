@@ -5,6 +5,7 @@ import com.atomcraft.chemistry.ChemicalElement;
 import com.atomcraft.chemistry.Composition;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -68,10 +69,11 @@ public final class ElementNetwork {
                     if (visited.size() < MAX_NODES && level.isLoaded(linked) && visited.add(linked.immutable())) queue.add(linked.immutable());
                 }
             }
+            BlockState here = level.getBlockState(pos);
             for (Direction direction : Direction.values()) {
                 BlockPos next = pos.relative(direction);
                 if (visited.contains(next) || visited.size() >= MAX_NODES || !level.isLoaded(next)) continue;
-                if (NetworkNode.connects(level.getBlockState(next))) {
+                if (NetworkNode.leaves(here, direction) && NetworkNode.connects(level.getBlockState(next), direction.getOpposite())) {
                     visited.add(next);
                     queue.add(next);
                 }

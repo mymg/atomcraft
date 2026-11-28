@@ -24,7 +24,8 @@ public final class ModFluids {
     public static final Map<FluidTier, DeferredItem<BlockItem>> PIPE_ITEMS = new EnumMap<>(FluidTier.class);
     public static final List<DeferredItem<? extends Item>> TAB_ORDER = new ArrayList<>();
 
-    public static final DeferredBlock<PumpBlock> PUMP = ModBlocks.BLOCKS.registerBlock("pump", PumpBlock::new, ModBlocks::machine);
+    public static final DeferredBlock<PumpBlock> PUMP = ModBlocks.BLOCKS.registerBlock("pump", PumpBlock::new,
+            properties -> ModBlocks.machine(properties).noOcclusion());
     public static final DeferredItem<BlockItem> PUMP_ITEM = ModItems.ITEMS.registerSimpleBlockItem(PUMP);
 
     static {
