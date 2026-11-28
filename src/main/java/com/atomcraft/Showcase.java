@@ -324,6 +324,10 @@ final class Showcase {
                 stand.setShowArms(true);
                 stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
                         new net.minecraft.world.item.ItemStack(com.atomcraft.equipment.ModEquipment.NANO_KATANA.get()));
+            } else {
+                stand.setShowArms(true);
+                stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                        new net.minecraft.world.item.ItemStack(com.atomcraft.tools.ModTools.DISINTEGRATOR.get()));
             }
             level.addFreshEntity(stand);
         }
