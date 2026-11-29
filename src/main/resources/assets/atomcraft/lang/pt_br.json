@@ -573,6 +573,8 @@
   "tooltip.atomcraft.nano_bonus.nano_boots": "Sem dano de queda e de ambiente (usa energia)",
   "atomcraft.configuration.weatheredNano": "Nano Desgastada",
   "tooltip.atomcraft.weathered_nano": "Tecnologia antiga, achada nas Cidades Ancestrais",
+  "block.atomcraft.laboratory_tile": "Ladrilho de Laboratório",
+  "block.atomcraft.laboratory_illuminated_tile": "Ladrilho de Laboratório Iluminado",
   "element.atomcraft.hydrogen": "Hidrogênio",
   "element.atomcraft.helium": "Hélio",
   "element.atomcraft.lithium": "Lítio",

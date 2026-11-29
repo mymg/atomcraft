@@ -359,6 +359,18 @@ final class Showcase {
             level.setBlock(firstPipe, state.setValue(com.atomcraft.fluid.PipeBlock.PROPERTIES.get(net.minecraft.core.Direction.WEST),
                     com.atomcraft.fluid.PipeConnection.PULL), Block.UPDATE_ALL);
         }
+        // Parede de ladrilhos de laboratório com ladrilhos iluminados (textura conectada): painel 3x3, faixa, coluna e um solto
+        net.minecraft.world.level.block.state.BlockState labTile = com.atomcraft.decor.ModDecor.LABORATORY_TILE.get().defaultBlockState();
+        net.minecraft.world.level.block.state.BlockState lit = com.atomcraft.decor.ModDecor.LABORATORY_ILLUMINATED_TILE.get().defaultBlockState();
+        for (int x = -7; x <= 7; x++) {
+            for (int y = 0; y <= 4; y++) level.setBlock(origin.offset(x, y, 3), labTile, Block.UPDATE_ALL);
+        }
+        int[][] litTiles = {{-6, 1}, {-5, 1}, {-4, 1}, {-6, 2}, {-5, 2}, {-4, 2}, {-6, 3}, {-5, 3}, {-4, 3},
+                {-2, 3}, {-1, 3}, {0, 3}, {1, 3}, {3, 1}, {3, 2}, {3, 3}, {5, 2}};
+        for (int[] t : litTiles) {
+            BlockPos pos = origin.offset(t[0], t[1], 3);
+            level.setBlock(pos, Block.updateFromNeighbourShapes(lit, level, pos), Block.UPDATE_ALL);
+        }
         // Bomba com lava dentro (visível pelo vidro) e cabos nas duas laterais
         BlockPos pumpPos = origin.offset(-5, 0, 0);
         level.setBlock(pumpPos.west(), ModBlocks.CABLE.get().defaultBlockState(), Block.UPDATE_ALL);

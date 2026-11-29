@@ -67,8 +67,10 @@ public final class ModCreativeTab {
             .title(Component.translatable("itemGroup.atomcraft.materials"))
             .icon(() -> new ItemStack(com.atomcraft.material.ModMaterials.INGOTS.get(com.atomcraft.material.Material.STEEL).get()))
             .withTabsBefore(MAIN.getKey())
-            .displayItems((parameters, output) ->
-                    com.atomcraft.material.ModMaterials.TAB_ORDER.forEach(item -> output.accept(item.get())))
+            .displayItems((parameters, output) -> {
+                com.atomcraft.material.ModMaterials.TAB_ORDER.forEach(item -> output.accept(item.get()));
+                com.atomcraft.decor.ModDecor.TAB_ORDER.forEach(item -> output.accept(item.get()));
+            })
             .build());
 
     /** Aba de equipamentos: ferramentas e armaduras de liga, Desintegrador, Transmissor e Cartão de Rede. */

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TTT",
+    "TGT",
+    "TTT"
+  ],
+  "key": {
+    "T": "atomcraft:laboratory_tile",
+    "G": "minecraft:glowstone"
+  },
+  "result": {
+    "id": "atomcraft:laboratory_illuminated_tile",
+    "count": 8
+  }
+}
