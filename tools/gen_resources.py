@@ -1155,6 +1155,60 @@ MAT_LANG.update({
     "tooltip.atomcraft.weathered_nano": ("Ancient tech, found in Ancient Cities", "Tecnologia antiga, achada nas Cidades Ancestrais"),
 })
 
+# ---------- Blocos de estruturas (texturas conectadas) ----------
+# Textura conectada = folha 4x4 de quadros 16x16 (ex.: 64x64): o quadro usado em cada face depende dos vizinhos iguais
+# à esquerda/direita (coluna) e acima/abaixo (linha) daquela face:
+#   coluna: 0 = nenhum, 1 = só à direita, 2 = dos dois lados, 3 = só à esquerda
+#   linha:  0 = nenhum, 1 = só abaixo,    2 = acima e abaixo,  3 = só acima
+# Os modelos (64, um por combinação de vizinhos) são gerados sempre; as texturas são do usuário.
+CTM_SIDES = {  # face: (esquerda, direita, cima, baixo) como a face é vista de fora
+    "north": ("east", "west", "up", "down"), "south": ("west", "east", "up", "down"),
+    "east": ("south", "north", "up", "down"), "west": ("north", "south", "up", "down"),
+    "up": ("west", "east", "north", "south"), "down": ("west", "east", "south", "north")}
+CTM_DIRS = ("north", "south", "east", "west", "up", "down")
+
+def ctm_index(a, b):
+    return {(False, False): 0, (False, True): 1, (True, True): 2, (True, False): 3}[(a, b)]
+
+def connected_block(name, texture, glow=None):
+    variants = {}
+    for mask in range(64):
+        con = {d: bool(mask >> i & 1) for i, d in enumerate(CTM_DIRS)}
+        faces, glow_faces = {}, {}
+        for face, (left, right, top, bottom) in CTM_SIDES.items():
+            col, row = ctm_index(con[left], con[right]), ctm_index(con[top], con[bottom])
+            uv = [col * 4, row * 4, col * 4 + 4, row * 4 + 4]
+            faces[face] = {"uv": uv, "texture": "#all", "cullface": face}
+            glow_faces[face] = {"uv": uv, "texture": "#glow", "cullface": face}
+        elements = [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}]
+        textures = {"all": f"atomcraft:block/{texture}", "particle": f"atomcraft:block/{texture}"}
+        model = {"parent": "minecraft:block/block", "textures": textures, "elements": elements}
+        if glow:
+            # Camada brilhante: mesma geometria, luz máxima e sem sombra (como a grama usa uma camada por cima)
+            textures["glow"] = f"atomcraft:block/{glow}"
+            elements.append({"from": [0, 0, 0], "to": [16, 16, 16], "shade": False, "light_emission": 15, "faces": glow_faces})
+            model["render_type"] = "minecraft:cutout"
+        key = "".join("1" if con[d] else "0" for d in CTM_DIRS)
+        wf(f"assets/atomcraft/models/block/ctm/{name}_{key}.json", model)
+        variants[",".join(f"{d}={'true' if con[d] else 'false'}" for d in CTM_DIRS)] = {"model": f"atomcraft:block/ctm/{name}_{key}"}
+    wf(f"assets/atomcraft/blockstates/{name}.json", {"variants": variants})
+    wf(f"assets/atomcraft/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"atomcraft:block/ctm/{name}_000000"}})
+
+DECOR_BLOCKS = ["laboratory_tile", "laboratory_illuminated_tile"]
+simple_block("laboratory_tile", "laboratory_tile_block")
+connected_block("laboratory_illuminated_tile", "laboratory_illuminated_tile_connected", "laboratory_illuminated_tile_connected_glowmask")
+for b in DECOR_BLOCKS:
+    self_drop(b)
+shaped("laboratory_tile", ["SSS", "SQS", "SSS"], {"S": "minecraft:smooth_stone", "Q": "minecraft:quartz"}, "atomcraft:laboratory_tile", 8)
+shaped("laboratory_illuminated_tile", ["TTT", "TGT", "TTT"], {"T": "atomcraft:laboratory_tile", "G": "minecraft:glowstone"},
+       "atomcraft:laboratory_illuminated_tile", 8)
+w("data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"atomcraft:{b}" for b in MACHINES + ["atomic_cable", "module_bench"] + REACTOR_PARTS + MATERIAL_BLOCKS + ORE_BLOCKS + ENERGY_BLOCKS + DECOR_BLOCKS]
+    + [f"atomcraft:{t}_fluid_{k}" for t, *_ in FLUID_TIERS for k in ("tank", "pipe")]})
+MAT_LANG.update({
+    "block.atomcraft.laboratory_tile": ("Laboratory Tile", "Ladrilho de Laboratório"),
+    "block.atomcraft.laboratory_illuminated_tile": ("Laboratory Illuminated Tile", "Ladrilho de Laboratório Iluminado"),
+})
+
 # ---------- Traduções ----------
 MODULE_NAMES = {"containment": ("Magnetic Containment", "Confinamento Magnético"), "injector": ("Fuel Injector", "Injetor de Combustível"),
                 "recycler": ("Hydrogen Recycler", "Reciclador de Hidrogênio"), "ignition": ("Plasma Ignition", "Ignição a Plasma")}

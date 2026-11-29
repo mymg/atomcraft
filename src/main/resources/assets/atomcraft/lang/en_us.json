@@ -573,6 +573,8 @@
   "tooltip.atomcraft.nano_bonus.nano_boots": "No fall or environment damage (uses energy)",
   "atomcraft.configuration.weatheredNano": "Weathered Nano",
   "tooltip.atomcraft.weathered_nano": "Ancient tech, found in Ancient Cities",
+  "block.atomcraft.laboratory_tile": "Laboratory Tile",
+  "block.atomcraft.laboratory_illuminated_tile": "Laboratory Illuminated Tile",
   "element.atomcraft.hydrogen": "Hydrogen",
   "element.atomcraft.helium": "Helium",
   "element.atomcraft.lithium": "Lithium",

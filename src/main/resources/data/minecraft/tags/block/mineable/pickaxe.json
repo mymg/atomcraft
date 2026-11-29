@@ -116,6 +116,8 @@
     "atomcraft:matrix_glass",
     "atomcraft:matrix_core",
     "atomcraft:matrix_port",
+    "atomcraft:laboratory_tile",
+    "atomcraft:laboratory_illuminated_tile",
     "atomcraft:basic_fluid_tank",
     "atomcraft:basic_fluid_pipe",
     "atomcraft:advanced_fluid_tank",

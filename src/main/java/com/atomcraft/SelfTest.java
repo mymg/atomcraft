@@ -338,6 +338,21 @@ final class SelfTest {
                 "bomba só conecta cabos nas laterais");
         for (BlockPos pos : List.of(cablePump, cableEast, cableNorth)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 
+        // Textura conectada: dois ladrilhos iluminados lado a lado se enxergam
+        BlockPos tileA = base.east(24).above(8), tileB = tileA.east();
+        level.setBlock(tileA, com.atomcraft.decor.ModDecor.LABORATORY_ILLUMINATED_TILE.get().defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(tileB, Block.updateFromNeighbourShapes(
+                com.atomcraft.decor.ModDecor.LABORATORY_ILLUMINATED_TILE.get().defaultBlockState(), level, tileB), Block.UPDATE_ALL);
+        check(failures, level.getBlockState(tileA).getValue(com.atomcraft.decor.ConnectedBlock.PROPERTIES.get(net.minecraft.core.Direction.EAST))
+                        && level.getBlockState(tileB).getValue(com.atomcraft.decor.ConnectedBlock.PROPERTIES.get(net.minecraft.core.Direction.WEST))
+                        && !level.getBlockState(tileA).getValue(com.atomcraft.decor.ConnectedBlock.PROPERTIES.get(net.minecraft.core.Direction.WEST))
+                        && level.getLightEmission(tileA) == 15,
+                "ladrilho iluminado conecta com o vizinho igual e emite luz");
+        level.setBlock(tileA, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        check(failures, !level.getBlockState(tileB).getValue(com.atomcraft.decor.ConnectedBlock.PROPERTIES.get(net.minecraft.core.Direction.WEST)),
+                "ladrilho desconecta quando o vizinho sai");
+        level.setBlock(tileB, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+
         // Ordem: primeiro a fonte mais baixa, depois a mais longe (X/Z) na mesma altura
         BlockPos lavaPump = base.east(20).above(3), start = lavaPump.below();
         List<BlockPos> lava = List.of(start, start.east(), start.east(2), start.east(2).below());

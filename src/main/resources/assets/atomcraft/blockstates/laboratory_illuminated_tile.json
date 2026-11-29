@@ -1,0 +1,196 @@
+{
+  "variants": {
+    "north=false,south=false,east=false,west=false,up=false,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_000000"
+    },
+    "north=true,south=false,east=false,west=false,up=false,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_100000"
+    },
+    "north=false,south=true,east=false,west=false,up=false,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_010000"
+    },
+    "north=true,south=true,east=false,west=false,up=false,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_110000"
+    },
+    "north=false,south=false,east=true,west=false,up=false,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_001000"
+    },
+    "north=true,south=false,east=true,west=false,up=false,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_101000"
+    },
+    "north=false,south=true,east=true,west=false,up=false,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_011000"
+    },
+    "north=true,south=true,east=true,west=false,up=false,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_111000"
+    },
+    "north=false,south=false,east=false,west=true,up=false,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_000100"
+    },
+    "north=true,south=false,east=false,west=true,up=false,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_100100"
+    },
+    "north=false,south=true,east=false,west=true,up=false,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_010100"
+    },
+    "north=true,south=true,east=false,west=true,up=false,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_110100"
+    },
+    "north=false,south=false,east=true,west=true,up=false,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_001100"
+    },
+    "north=true,south=false,east=true,west=true,up=false,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_101100"
+    },
+    "north=false,south=true,east=true,west=true,up=false,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_011100"
+    },
+    "north=true,south=true,east=true,west=true,up=false,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_111100"
+    },
+    "north=false,south=false,east=false,west=false,up=true,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_000010"
+    },
+    "north=true,south=false,east=false,west=false,up=true,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_100010"
+    },
+    "north=false,south=true,east=false,west=false,up=true,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_010010"
+    },
+    "north=true,south=true,east=false,west=false,up=true,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_110010"
+    },
+    "north=false,south=false,east=true,west=false,up=true,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_001010"
+    },
+    "north=true,south=false,east=true,west=false,up=true,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_101010"
+    },
+    "north=false,south=true,east=true,west=false,up=true,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_011010"
+    },
+    "north=true,south=true,east=true,west=false,up=true,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_111010"
+    },
+    "north=false,south=false,east=false,west=true,up=true,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_000110"
+    },
+    "north=true,south=false,east=false,west=true,up=true,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_100110"
+    },
+    "north=false,south=true,east=false,west=true,up=true,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_010110"
+    },
+    "north=true,south=true,east=false,west=true,up=true,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_110110"
+    },
+    "north=false,south=false,east=true,west=true,up=true,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_001110"
+    },
+    "north=true,south=false,east=true,west=true,up=true,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_101110"
+    },
+    "north=false,south=true,east=true,west=true,up=true,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_011110"
+    },
+    "north=true,south=true,east=true,west=true,up=true,down=false": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_111110"
+    },
+    "north=false,south=false,east=false,west=false,up=false,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_000001"
+    },
+    "north=true,south=false,east=false,west=false,up=false,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_100001"
+    },
+    "north=false,south=true,east=false,west=false,up=false,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_010001"
+    },
+    "north=true,south=true,east=false,west=false,up=false,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_110001"
+    },
+    "north=false,south=false,east=true,west=false,up=false,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_001001"
+    },
+    "north=true,south=false,east=true,west=false,up=false,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_101001"
+    },
+    "north=false,south=true,east=true,west=false,up=false,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_011001"
+    },
+    "north=true,south=true,east=true,west=false,up=false,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_111001"
+    },
+    "north=false,south=false,east=false,west=true,up=false,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_000101"
+    },
+    "north=true,south=false,east=false,west=true,up=false,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_100101"
+    },
+    "north=false,south=true,east=false,west=true,up=false,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_010101"
+    },
+    "north=true,south=true,east=false,west=true,up=false,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_110101"
+    },
+    "north=false,south=false,east=true,west=true,up=false,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_001101"
+    },
+    "north=true,south=false,east=true,west=true,up=false,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_101101"
+    },
+    "north=false,south=true,east=true,west=true,up=false,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_011101"
+    },
+    "north=true,south=true,east=true,west=true,up=false,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_111101"
+    },
+    "north=false,south=false,east=false,west=false,up=true,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_000011"
+    },
+    "north=true,south=false,east=false,west=false,up=true,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_100011"
+    },
+    "north=false,south=true,east=false,west=false,up=true,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_010011"
+    },
+    "north=true,south=true,east=false,west=false,up=true,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_110011"
+    },
+    "north=false,south=false,east=true,west=false,up=true,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_001011"
+    },
+    "north=true,south=false,east=true,west=false,up=true,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_101011"
+    },
+    "north=false,south=true,east=true,west=false,up=true,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_011011"
+    },
+    "north=true,south=true,east=true,west=false,up=true,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_111011"
+    },
+    "north=false,south=false,east=false,west=true,up=true,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_000111"
+    },
+    "north=true,south=false,east=false,west=true,up=true,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_100111"
+    },
+    "north=false,south=true,east=false,west=true,up=true,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_010111"
+    },
+    "north=true,south=true,east=false,west=true,up=true,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_110111"
+    },
+    "north=false,south=false,east=true,west=true,up=true,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_001111"
+    },
+    "north=true,south=false,east=true,west=true,up=true,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_101111"
+    },
+    "north=false,south=true,east=true,west=true,up=true,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_011111"
+    },
+    "north=true,south=true,east=true,west=true,up=true,down=true": {
+      "model": "atomcraft:block/ctm/laboratory_illuminated_tile_111111"
+    }
+  }
+}

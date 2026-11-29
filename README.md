@@ -236,6 +236,29 @@ Cada chunk escolhida custa 25 FE/t; sem energia, desligado ou sem permissão da 
 Na configuração (`chunkLoader`) dá para desativar o bloco por completo (útil em modpacks com FTB Chunks e afins),
 limitar o raio (0–2), o número máximo de chunks por bloco, o custo por chunk e a capacidade de energia.
 
+## Blocos de estruturas
+
+- **Ladrilho de Laboratório**: 8 pedras lisas + 1 quartzo → 8.
+- **Ladrilho de Laboratório Iluminado**: 8 ladrilhos + 1 glowstone → 8. Emite luz 15, brilha no escuro e tem
+  **textura conectada** com os ladrilhos iluminados vizinhos.
+
+### Como fazer uma textura conectada
+
+Uma folha com 4×4 quadros de 16×16 (64×64 no total). O jogo escolhe, em cada face, o quadro pela presença de
+blocos iguais à esquerda/direita (coluna) e acima/abaixo (linha) daquela face:
+
+| | coluna 0: nenhum | coluna 1: só à direita | coluna 2: dos dois lados | coluna 3: só à esquerda |
+|---|---|---|---|---|
+| **linha 0: nenhum** | bloco sozinho | ponta esquerda da faixa | meio da faixa | ponta direita da faixa |
+| **linha 1: só abaixo** | topo da coluna | canto sup. esquerdo | borda de cima | canto sup. direito |
+| **linha 2: acima e abaixo** | meio da coluna | borda esquerda | centro | borda direita |
+| **linha 3: só acima** | base da coluna | canto inf. esquerdo | borda de baixo | canto inf. direito |
+
+Ou seja: o quadro (0,0) é o bloco sozinho, a linha de cima é a faixa horizontal, a coluna da esquerda é a faixa
+vertical e o quadrado 3×3 é o painel. Para brilhar, faça uma segunda folha igual (`_glowmask`) só com as partes que
+acendem e o resto transparente: ela é desenhada por cima com luz máxima. Os modelos (64 combinações) são gerados por
+`connected_block(...)` em `tools/gen_resources.py`.
+
 ## Fluidos
 
 ### Tanque de Fluidos
