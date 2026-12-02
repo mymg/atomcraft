@@ -51,6 +51,7 @@ final class ClientShowcase {
             if (jeiTicks == 380 && screen != null) Minecraft.getInstance().gui.setScreen(null);
             return;
         }
+        if (machinesCaptured && afterJeiTicks == 0) Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
         if (machinesCaptured && ++afterJeiTicks == 160) {
             // Depois do JEI: dentro do Laboratório de Pesquisa do Nether (o servidor já levou a câmera para lá)
             AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture world_research_lab");
