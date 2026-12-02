@@ -509,7 +509,7 @@ final class Showcase {
                 com.atomcraft.compat.Curios.equip(player, "back", new net.minecraft.world.item.ItemStack(com.atomcraft.equipment.ModEquipment.JETPACK.get()));
             }
         }
-        if (ticks >= 4760 && ticks < 5100 && ticks % 20 == 0) {
+        if (ticks >= 4900 && ticks < 5600 && ticks % 20 == 0) {
             // Dentro do Laboratório de Pesquisa do Nether: sala das vitrines, olhando para o norte
             player.connection.teleport(base.getX() + 60 + 25.5, base.getY(), base.getZ() - 20 + 42.5, 180f, 12f);
         }

@@ -26,7 +26,7 @@ final class ClientShowcase {
     private static @Nullable Screen current;
     private static int ticks;
     private static int screensSeen;
-    private static int idleTicks, jeiTicks;
+    private static int idleTicks, jeiTicks, afterJeiTicks;
     private static boolean worldCaptured, machinesCaptured;
 
     private ClientShowcase() {}
@@ -50,6 +50,10 @@ final class ClientShowcase {
             if (jeiTicks == 350 && screen != null) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture jei_element_hydrogen");
             if (jeiTicks == 380 && screen != null) Minecraft.getInstance().gui.setScreen(null);
             return;
+        }
+        if (machinesCaptured && ++afterJeiTicks == 160) {
+            // Depois do JEI: dentro do Laboratório de Pesquisa do Nether (o servidor já levou a câmera para lá)
+            AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture world_research_lab");
         }
         if (screen == null && screensSeen >= 17 && !machinesCaptured) {
             // Depois das interfaces, o servidor fecha o menu e posiciona a câmera nas máquinas e depois no reator.
@@ -75,7 +79,6 @@ final class ClientShowcase {
             if (idleTicks == 1060) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture world_fluids");
             if (idleTicks == 1200) Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
             if (idleTicks == 1300) Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
-            if (idleTicks == 1640) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture world_research_lab");
             if (idleTicks == 1270) {
                 machinesCaptured = true;
                 AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture world_armor");
