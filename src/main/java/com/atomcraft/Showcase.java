@@ -280,6 +280,12 @@ final class Showcase {
             pump.setClearSources(true);
         }
         fluidDisplay(level, base.offset(0, 0, 14));
+        // Laboratório de Pesquisa do Nether (estrutura), para o print de dentro dele
+        level.getServer().getStructureManager().get(AtomCraft.id("research_lab_nether")).ifPresent(template -> {
+            BlockPos labPos = base.offset(60, -1, -20);
+            template.placeInWorld(level, labPos, labPos, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(),
+                    level.getRandom(), Block.UPDATE_CLIENTS);
+        });
         armorDisplay(level, base.offset(0, 0, 24));
 
         level.setBlock(base.south(4), ModBlocks.ALLOY_FORGE.get().defaultBlockState(), Block.UPDATE_ALL);
@@ -502,6 +508,10 @@ final class Showcase {
                         new net.minecraft.world.item.ItemStack(com.atomcraft.equipment.ModEquipment.NANO_CHESTPLATE.get()));
                 com.atomcraft.compat.Curios.equip(player, "back", new net.minecraft.world.item.ItemStack(com.atomcraft.equipment.ModEquipment.JETPACK.get()));
             }
+        }
+        if (ticks >= 4900 && ticks < 5600 && ticks % 20 == 0) {
+            // Dentro do Laboratório de Pesquisa do Nether: sala das vitrines, olhando para o norte
+            player.connection.teleport(base.getX() + 60 + 25.5, base.getY(), base.getZ() - 20 + 42.5, 180f, 12f);
         }
         if (ticks == 5600) AtomCraft.LOGGER.info("AtomCraft SHOWCASE DONE");
     }
