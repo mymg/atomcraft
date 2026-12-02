@@ -109,7 +109,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.25
+          "chance": 0.125
         }
       ],
       "entries": [
@@ -124,7 +124,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.25
+          "chance": 0.125
         }
       ],
       "entries": [
@@ -139,7 +139,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.125
+          "chance": 0.0625
         }
       ],
       "entries": [
@@ -154,7 +154,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.125
+          "chance": 0.0625
         }
       ],
       "entries": [
@@ -169,7 +169,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.125
+          "chance": 0.0625
         }
       ],
       "entries": [
@@ -184,7 +184,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.125
+          "chance": 0.0625
         }
       ],
       "entries": [
@@ -199,7 +199,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.1111
+          "chance": 0.0556
         }
       ],
       "entries": [
@@ -214,7 +214,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.1111
+          "chance": 0.0556
         }
       ],
       "entries": [
@@ -229,7 +229,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.1111
+          "chance": 0.0556
         }
       ],
       "entries": [
@@ -244,7 +244,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.1111
+          "chance": 0.0556
         }
       ],
       "entries": [
