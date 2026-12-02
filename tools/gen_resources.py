@@ -15,7 +15,18 @@ from PIL import Image, ImageDraw
 ROOT = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "."
 FORCE = "--force" in sys.argv
 R = os.path.join(ROOT, "src/main/resources")
+# data/ é todo gerado, menos as estruturas (.nbt salvas pelo usuário com o Structure Block), que são guardadas e devolvidas
+_structures = os.path.join(R, "data/atomcraft/structure")
+_saved = {}
+if os.path.isdir(_structures):
+    for _dir, _, _files in os.walk(_structures):
+        for _f in _files:
+            _p = os.path.join(_dir, _f)
+            _saved[os.path.relpath(_p, _structures)] = open(_p, "rb").read()
 shutil.rmtree(os.path.join(R, "data"), ignore_errors=True)
+for _rel, _data in _saved.items():
+    os.makedirs(os.path.dirname(os.path.join(_structures, _rel)), exist_ok=True)
+    open(os.path.join(_structures, _rel), "wb").write(_data)
 if FORCE:
     shutil.rmtree(os.path.join(R, "assets"), ignore_errors=True)
 
