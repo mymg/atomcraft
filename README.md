@@ -238,9 +238,24 @@ limitar o raio (0–2), o número máximo de chunks por bloco, o custo por chunk
 
 ## Blocos de estruturas
 
-- **Ladrilho de Laboratório**: 8 pedras lisas + 1 quartzo → 8.
+- **Ladrilho de Laboratório**: 4 concretos brancos → 4. Também em **laje** e **escada** (bancada ou cortador de pedras).
+- **Bloco de Estrutura de Laboratório**: 1 lingote de aço cercado por 8 ladrilhos → 8.
 - **Ladrilho de Laboratório Iluminado**: 8 ladrilhos + 1 glowstone → 8. Emite luz 15, brilha no escuro e tem
   **textura conectada** com os ladrilhos iluminados vizinhos.
+
+- **Cache de Laboratório**: o "baú" das estruturas (27 espaços, como um barril). Não tem receita; aparece nos
+  laboratórios com loot sorteado na primeira vez que é aberto.
+
+### Loot nas estruturas
+
+Antes de salvar a estrutura com o Structure Block, aponte cada Cache para uma tabela de loot:
+
+```
+/data merge block X Y Z {LootTable:"atomcraft:chests/laboratory"}
+```
+
+A tabela de exemplo fica em `data/atomcraft/loot_table/chests/laboratory.json` (aço, fios, wafers, circuitos,
+chips de melhoria e às vezes um esquema). Não abra o Cache depois do comando, senão o loot é sorteado e a tag some.
 
 ### Como fazer uma textura conectada
 

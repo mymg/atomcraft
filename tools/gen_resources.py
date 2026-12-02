@@ -1194,19 +1194,63 @@ def connected_block(name, texture, glow=None):
     wf(f"assets/atomcraft/blockstates/{name}.json", {"variants": variants})
     wf(f"assets/atomcraft/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"atomcraft:block/ctm/{name}_000000"}})
 
-DECOR_BLOCKS = ["laboratory_tile", "laboratory_illuminated_tile"]
+DECOR_BLOCKS = ["laboratory_tile", "laboratory_tile_slab", "laboratory_tile_stairs", "laboratory_illuminated_tile",
+                "laboratory_strut_block", "laboratory_cache"]
 simple_block("laboratory_tile", "laboratory_tile_block")
+slab_states("laboratory_tile_slab", "atomcraft:block/laboratory_tile_block", "atomcraft:block/laboratory_tile"); block_item("laboratory_tile_slab")
+stairs_states("laboratory_tile_stairs", "atomcraft:block/laboratory_tile_block"); block_item("laboratory_tile_stairs")
 connected_block("laboratory_illuminated_tile", "laboratory_illuminated_tile_connected", "laboratory_illuminated_tile_connected_glowmask")
+simple_block("laboratory_strut_block", "laboratory_strut_block")
+# Cache do laboratório (baú das estruturas): modelo do usuário (laboratory_cache.bbmodel)
+w("assets/atomcraft/blockstates/laboratory_cache.json", {"variants": {"": {"model": "atomcraft:block/laboratory_cache"}}})
+block_item("laboratory_cache")
 for b in DECOR_BLOCKS:
-    self_drop(b)
-shaped("laboratory_tile", ["SSS", "SQS", "SSS"], {"S": "minecraft:smooth_stone", "Q": "minecraft:quartz"}, "atomcraft:laboratory_tile", 8)
+    if b != "laboratory_tile_slab":
+        self_drop(b)
+w("data/atomcraft/loot_table/blocks/laboratory_tile_slab.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0,
+    "entries": [{"type": "minecraft:item", "name": "atomcraft:laboratory_tile_slab", "functions": [
+        {"function": "minecraft:set_count", "add": False, "count": 2,
+         "conditions": [{"condition": "minecraft:block_state_property", "block": "atomcraft:laboratory_tile_slab", "properties": {"type": "double"}}]},
+        {"function": "minecraft:explosion_decay"}]}]}]})
+shaped("laboratory_tile", ["CC", "CC"], {"C": "minecraft:white_concrete"}, "atomcraft:laboratory_tile", 4)
+shaped("laboratory_tile_slab", ["###"], {"#": "atomcraft:laboratory_tile"}, "atomcraft:laboratory_tile_slab", 6)
+shaped("laboratory_tile_stairs", ["#  ", "## ", "###"], {"#": "atomcraft:laboratory_tile"}, "atomcraft:laboratory_tile_stairs", 4)
+stonecut("laboratory_tile_slab_from_stonecutting", "atomcraft:laboratory_tile", "atomcraft:laboratory_tile_slab", 2)
+stonecut("laboratory_tile_stairs_from_stonecutting", "atomcraft:laboratory_tile", "atomcraft:laboratory_tile_stairs")
 shaped("laboratory_illuminated_tile", ["TTT", "TGT", "TTT"], {"T": "atomcraft:laboratory_tile", "G": "minecraft:glowstone"},
        "atomcraft:laboratory_illuminated_tile", 8)
+shaped("laboratory_strut_block", ["TTT", "TST", "TTT"], {"T": "atomcraft:laboratory_tile", "S": "atomcraft:steel_ingot"},
+       "atomcraft:laboratory_strut_block", 8)
+# Loot de exemplo dos laboratórios (use no Cache: /data merge block X Y Z {LootTable:"atomcraft:chests/laboratory"})
+w("data/atomcraft/loot_table/chests/laboratory.json", {"type": "minecraft:chest", "pools": [
+    {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
+        {"type": "minecraft:item", "name": "atomcraft:steel_ingot", "weight": 10,
+         "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 4}}]},
+        {"type": "minecraft:item", "name": "atomcraft:copper_wire", "weight": 10,
+         "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 8}}]},
+        {"type": "minecraft:item", "name": "atomcraft:silicon_wafer", "weight": 8,
+         "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]},
+        {"type": "minecraft:item", "name": "atomcraft:circuit_board", "weight": 6,
+         "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]},
+        {"type": "minecraft:item", "name": "minecraft:glass_bottle", "weight": 8,
+         "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 4}}]},
+        {"type": "minecraft:item", "name": "minecraft:redstone", "weight": 8,
+         "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 6}}]}]},
+    {"rolls": 1, "entries": [
+        {"type": "minecraft:empty", "weight": 6},
+        {"type": "minecraft:item", "name": "atomcraft:speed_upgrade", "weight": 2},
+        {"type": "minecraft:item", "name": "atomcraft:efficiency_upgrade", "weight": 2},
+        {"type": "minecraft:loot_table", "value": "atomcraft:chests/schematics_village", "weight": 1}]}]})
 w("data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"atomcraft:{b}" for b in MACHINES + ["atomic_cable", "module_bench"] + REACTOR_PARTS + MATERIAL_BLOCKS + ORE_BLOCKS + ENERGY_BLOCKS + DECOR_BLOCKS]
     + [f"atomcraft:{t}_fluid_{k}" for t, *_ in FLUID_TIERS for k in ("tank", "pipe")]})
 MAT_LANG.update({
     "block.atomcraft.laboratory_tile": ("Laboratory Tile", "Ladrilho de Laboratório"),
     "block.atomcraft.laboratory_illuminated_tile": ("Laboratory Illuminated Tile", "Ladrilho de Laboratório Iluminado"),
+    "block.atomcraft.laboratory_tile_slab": ("Laboratory Tile Slab", "Laje de Ladrilho de Laboratório"),
+    "block.atomcraft.laboratory_tile_stairs": ("Laboratory Tile Stairs", "Escada de Ladrilho de Laboratório"),
+    "block.atomcraft.laboratory_strut_block": ("Laboratory Strut Block", "Bloco de Estrutura de Laboratório"),
+    "block.atomcraft.laboratory_cache": ("Laboratory Cache", "Cache de Laboratório"),
+    "container.atomcraft.laboratory_cache": ("Laboratory Cache", "Cache de Laboratório"),
 })
 
 # ---------- Traduções ----------

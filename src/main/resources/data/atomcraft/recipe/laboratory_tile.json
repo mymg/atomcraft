@@ -2,16 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "SSS",
-    "SQS",
-    "SSS"
+    "CC",
+    "CC"
   ],
   "key": {
-    "S": "minecraft:smooth_stone",
-    "Q": "minecraft:quartz"
+    "C": "minecraft:white_concrete"
   },
   "result": {
     "id": "atomcraft:laboratory_tile",
-    "count": 8
+    "count": 4
   }
 }

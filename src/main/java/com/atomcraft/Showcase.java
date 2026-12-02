@@ -371,6 +371,19 @@ final class Showcase {
             BlockPos pos = origin.offset(t[0], t[1], 3);
             level.setBlock(pos, Block.updateFromNeighbourShapes(lit, level, pos), Block.UPDATE_ALL);
         }
+        // Pilares de estrutura nas pontas da parede; escadas, lajes e o Cache de Laboratório na frente
+        net.minecraft.world.level.block.state.BlockState strut = com.atomcraft.decor.ModDecor.LABORATORY_STRUT_BLOCK.get().defaultBlockState();
+        for (int y = 0; y <= 4; y++) {
+            level.setBlock(origin.offset(-7, y, 3), strut, Block.UPDATE_ALL);
+            level.setBlock(origin.offset(7, y, 3), strut, Block.UPDATE_ALL);
+        }
+        net.minecraft.world.level.block.state.BlockState stairs = com.atomcraft.decor.ModDecor.LABORATORY_TILE_STAIRS.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.SOUTH);
+        level.setBlock(origin.offset(5, 0, 2), stairs, Block.UPDATE_ALL);
+        level.setBlock(origin.offset(6, 0, 2), stairs, Block.UPDATE_ALL);
+        level.setBlock(origin.offset(4, 0, 2), com.atomcraft.decor.ModDecor.LABORATORY_TILE_SLAB.get().defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(origin.offset(7, 0, 2), com.atomcraft.decor.ModDecor.LABORATORY_TILE_SLAB.get().defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(origin.offset(-7, 0, 2), com.atomcraft.decor.ModDecor.LABORATORY_CACHE.get().defaultBlockState(), Block.UPDATE_ALL);
         // Bomba com lava dentro (visível pelo vidro) e cabos nas duas laterais
         BlockPos pumpPos = origin.offset(-5, 0, 0);
         level.setBlock(pumpPos.west(), ModBlocks.CABLE.get().defaultBlockState(), Block.UPDATE_ALL);
