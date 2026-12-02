@@ -1,0 +1,8 @@
+{
+  "processors": [
+    {
+      "processor_type": "atomcraft:rare_cache",
+      "loot_table": "atomcraft:chests/research_lab_nether_rare"
+    }
+  ]
+}

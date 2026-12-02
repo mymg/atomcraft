@@ -1253,6 +1253,63 @@ MAT_LANG.update({
     "container.atomcraft.laboratory_cache": ("Laboratory Cache", "Cache de Laboratório"),
 })
 
+# ---------- Laboratório de Pesquisa do Nether (estrutura subterrânea, NBT do usuário) ----------
+# Loot comum (igual ao exemplo, sem frascos) + chips de melhoria
+LAB_COMMON_POOLS = [
+    {"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
+        {"type": "minecraft:item", "name": "atomcraft:steel_ingot", "weight": 10,
+         "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 4}}]},
+        {"type": "minecraft:item", "name": "atomcraft:copper_wire", "weight": 10,
+         "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 8}}]},
+        {"type": "minecraft:item", "name": "atomcraft:silicon_wafer", "weight": 8,
+         "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]},
+        {"type": "minecraft:item", "name": "atomcraft:circuit_board", "weight": 6,
+         "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]},
+        {"type": "minecraft:item", "name": "minecraft:redstone", "weight": 8,
+         "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 6}}]}]},
+    {"rolls": 1, "entries": [
+        {"type": "minecraft:empty", "weight": 6},
+        {"type": "minecraft:item", "name": "atomcraft:speed_upgrade", "weight": 2},
+        {"type": "minecraft:item", "name": "atomcraft:efficiency_upgrade", "weight": 2}]}]
+# Esquemas do Nether (Fortaleza + Bastião) com o dobro da chance: cada esquema sai sozinho com 2x a melhor chance
+# que ele tem num baú do Nether.
+def _schematic_chances(names):
+    best = {}
+    for n in names:
+        _, entries, empty = LOOT[n]
+        total = sum(wt for _, wt in entries) + empty
+        for item, wt in entries:
+            best[item] = max(best.get(item, 0), wt / total)
+    return best
+LAB_SCHEMATICS = _schematic_chances(["fortress", "bastion"])
+LAB_SCHEMATIC_POOLS = [{"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": round(min(1.0, 2 * c), 4)}],
+                        "entries": [{"type": "minecraft:item", "name": f"atomcraft:{item}"}]} for item, c in LAB_SCHEMATICS.items()]
+# Peça Nano Desgastada: só no Cache "raro" (um por laboratório, sorteado pelo processador atomcraft:rare_cache)
+NANO_LAB_CHANCE = 0.25
+_nano = [f"weathered_nano_{piece}" for piece, *_ in NANO_PIECES] + ["weathered_nano_katana"]
+LAB_NANO_POOL = {"rolls": 1, "entries":
+    [{"type": "minecraft:item", "name": f"atomcraft:{item}", "weight": 1, "functions": [] if item.endswith("katana") else [
+        {"function": "minecraft:set_damage", "damage": {"type": "minecraft:uniform", "min": 0.35, "max": 0.8}}]} for item in _nano]
+    + [{"type": "minecraft:empty", "weight": round(len(_nano) * (1 - NANO_LAB_CHANCE) / NANO_LAB_CHANCE)}]}
+wf("data/atomcraft/loot_table/chests/research_lab_nether.json", {"type": "minecraft:chest", "pools": LAB_COMMON_POOLS + LAB_SCHEMATIC_POOLS})
+wf("data/atomcraft/loot_table/chests/research_lab_nether_rare.json", {"type": "minecraft:chest",
+    "pools": LAB_COMMON_POOLS + LAB_SCHEMATIC_POOLS + [LAB_NANO_POOL]})
+# Worldgen: subterrâneo (y -40 a 0, onde há mais cavernas), em qualquer bioma do Overworld
+wf("data/atomcraft/worldgen/processor_list/research_lab_nether.json", {"processors": [
+    {"processor_type": "atomcraft:rare_cache", "loot_table": "atomcraft:chests/research_lab_nether_rare"}]})
+wf("data/atomcraft/worldgen/template_pool/research_lab_nether.json", {"fallback": "minecraft:empty", "elements": [
+    {"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": "atomcraft:research_lab_nether",
+                              "processors": "atomcraft:research_lab_nether", "projection": "rigid"}}]})
+wf("data/atomcraft/worldgen/structure/research_lab_nether.json", {
+    "type": "minecraft:jigsaw", "biomes": "#atomcraft:has_structure/research_lab_nether", "step": "underground_structures",
+    "spawn_overrides": {}, "terrain_adaptation": "beard_box", "start_pool": "atomcraft:research_lab_nether", "size": 1,
+    "start_height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": -40}, "max_inclusive": {"absolute": 0}},
+    "max_distance_from_center": 80, "use_expansion_hack": False})
+wf("data/atomcraft/worldgen/structure_set/research_lab_nether.json", {
+    "structures": [{"structure": "atomcraft:research_lab_nether", "weight": 1}],
+    "placement": {"type": "minecraft:random_spread", "spacing": 32, "separation": 12, "salt": 1874203561}})
+wf("data/atomcraft/tags/worldgen/biome/has_structure/research_lab_nether.json", {"values": ["#minecraft:is_overworld"]})
+
 # ---------- Traduções ----------
 MODULE_NAMES = {"containment": ("Magnetic Containment", "Confinamento Magnético"), "injector": ("Fuel Injector", "Injetor de Combustível"),
                 "recycler": ("Hydrogen Recycler", "Reciclador de Hidrogênio"), "ignition": ("Plasma Ignition", "Ignição a Plasma")}

@@ -366,6 +366,32 @@ final class SelfTest {
         }
         level.setBlock(cachePos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 
+        // Laboratório de Pesquisa do Nether: worldgen carregado e só um Cache "raro" (peça Nano) por laboratório
+        check(failures, level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(AtomCraft.id("research_lab_nether")).isPresent()
+                        && level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).get(AtomCraft.id("research_lab_nether")).isPresent(),
+                "estrutura research_lab_nether registrada");
+        var labTemplate = level.getServer().getStructureManager().get(AtomCraft.id("research_lab_nether"));
+        if (labTemplate.isPresent()) {
+            BlockPos labPos = base.offset(0, 40, 90);
+            var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings()
+                    .addProcessor(new com.atomcraft.worldgen.RareCacheProcessor("atomcraft:chests/research_lab_nether_rare"));
+            labTemplate.get().placeInWorld(level, labPos, labPos, settings, level.getRandom(), Block.UPDATE_CLIENTS);
+            var size = labTemplate.get().getSize();
+            int caches = 0, rare = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(labPos, labPos.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1))) {
+                if (level.getBlockEntity(pos) instanceof com.atomcraft.decor.LaboratoryCacheBlockEntity cache) {
+                    caches++;
+                    if (String.valueOf(cache.getLootTable()).contains("research_lab_nether_rare")) rare++;
+                }
+            }
+            check(failures, caches == 10 && rare == 1, "laboratório com 10 caches e 1 raro (" + caches + "/" + rare + ")");
+            for (BlockPos pos : BlockPos.betweenClosed(labPos, labPos.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1))) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        } else {
+            check(failures, false, "modelo da estrutura research_lab_nether.nbt carregado");
+        }
+
         // Ordem: primeiro a fonte mais baixa, depois a mais longe (X/Z) na mesma altura
         BlockPos lavaPump = base.east(20).above(3), start = lavaPump.below();
         List<BlockPos> lava = List.of(start, start.east(), start.east(2), start.east(2).below());

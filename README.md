@@ -257,6 +257,17 @@ Antes de salvar a estrutura com o Structure Block, aponte cada Cache para uma ta
 A tabela de exemplo fica em `data/atomcraft/loot_table/chests/laboratory.json` (aço, fios, wafers, circuitos,
 chips de melhoria e às vezes um esquema). Não abra o Cache depois do comando, senão o loot é sorteado e a tag some.
 
+### Laboratório de Pesquisa do Nether
+
+Estrutura subterrânea do Overworld (y −40 a 0, onde há mais cavernas), cerca de uma a cada ~32 chunks
+(`worldgen/structure_set/research_lab_nether.json`). Tem 10 Caches com `chests/research_lab_nether`:
+loot comum (aço, fios, wafers, circuitos, redstone, chips de melhoria) e os esquemas do Nether (Fortaleza e Bastião),
+cada um com o dobro da melhor chance que tem nos baús do Nether. Um dos 10 Caches, sorteado em cada laboratório
+pelo processador `atomcraft:rare_cache`, usa `chests/research_lab_nether_rare`, que tem 25% de chance de uma peça
+Nano Desgastada (elmo, peitoral, calças, botas ou katana): no máximo uma peça por laboratório.
+
+Para trocar o prédio, salve outro `research_lab_nether.nbt` em `data/atomcraft/structure/`.
+
 ### Como fazer uma textura conectada
 
 Uma folha com 4×4 quadros de 16×16 (64×64 no total). O jogo escolhe, em cada face, o quadro pela presença de

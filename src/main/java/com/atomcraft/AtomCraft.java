@@ -46,6 +46,7 @@ public class AtomCraft {
         ModMenus.MENUS.register(modBus);
         ModComponents.COMPONENTS.register(modBus);
         ModCreativeTab.TABS.register(modBus);
+        com.atomcraft.worldgen.ModWorldgen.PROCESSORS.register(modBus);
         modBus.addListener(ModCapabilities::register);
         modBus.addListener(ModNetwork::register);
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
