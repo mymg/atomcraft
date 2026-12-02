@@ -1282,8 +1282,7 @@ LAB_COMMON_POOLS = [
         {"type": "minecraft:empty", "weight": 6},
         {"type": "minecraft:item", "name": "atomcraft:speed_upgrade", "weight": 2},
         {"type": "minecraft:item", "name": "atomcraft:efficiency_upgrade", "weight": 2}]}]
-# Esquemas do Nether (Fortaleza + Bastião) com o dobro da chance: cada esquema sai sozinho com 2x a melhor chance
-# que ele tem num baú do Nether.
+# Esquemas do Nether (Fortaleza + Bastião): cada esquema sai sozinho com a mesma chance (a melhor) que tem num baú do Nether.
 def _schematic_chances(names):
     best = {}
     for n in names:
@@ -1293,7 +1292,7 @@ def _schematic_chances(names):
             best[item] = max(best.get(item, 0), wt / total)
     return best
 LAB_SCHEMATICS = _schematic_chances(["fortress", "bastion"])
-LAB_SCHEMATIC_POOLS = [{"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": round(min(1.0, 2 * c), 4)}],
+LAB_SCHEMATIC_POOLS = [{"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": round(c, 4)}],
                         "entries": [{"type": "minecraft:item", "name": f"atomcraft:{item}"}]} for item, c in LAB_SCHEMATICS.items()]
 # Peça Nano Desgastada: só no Cache "raro" (um por laboratório, sorteado pelo processador atomcraft:rare_cache)
 NANO_LAB_CHANCE = 0.25

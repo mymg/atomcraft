@@ -262,7 +262,7 @@ chips de melhoria e às vezes um esquema). Não abra o Cache depois do comando, 
 Estrutura subterrânea do Overworld (y −40 a 0, onde há mais cavernas), cerca de uma a cada ~32 chunks
 (`worldgen/structure_set/research_lab_nether.json`). Tem 10 Caches com `chests/research_lab_nether`:
 loot comum (aço, fios, wafers, circuitos, redstone, chips de melhoria) e os esquemas do Nether (Fortaleza e Bastião),
-cada um com o dobro da melhor chance que tem nos baús do Nether. Um dos 10 Caches, sorteado em cada laboratório
+cada um com a mesma chance que tem nos baús do Nether. Um dos 10 Caches, sorteado em cada laboratório
 pelo processador `atomcraft:rare_cache`, usa `chests/research_lab_nether_rare`, que tem 25% de chance de uma peça
 Nano Desgastada (elmo, peitoral, calças, botas ou katana): no máximo uma peça por laboratório.
 
