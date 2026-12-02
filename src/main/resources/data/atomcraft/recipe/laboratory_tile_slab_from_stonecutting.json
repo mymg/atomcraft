@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "atomcraft:laboratory_tile",
+  "result": {
+    "id": "atomcraft:laboratory_tile_slab",
+    "count": 2
+  }
+}

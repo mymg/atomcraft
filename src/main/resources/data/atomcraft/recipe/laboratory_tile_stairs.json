@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "atomcraft:laboratory_tile"
+  },
+  "result": {
+    "id": "atomcraft:laboratory_tile_stairs",
+    "count": 4
+  }
+}

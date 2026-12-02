@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TTT",
+    "TST",
+    "TTT"
+  ],
+  "key": {
+    "T": "atomcraft:laboratory_tile",
+    "S": "atomcraft:steel_ingot"
+  },
+  "result": {
+    "id": "atomcraft:laboratory_strut_block",
+    "count": 8
+  }
+}

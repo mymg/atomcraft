@@ -353,6 +353,19 @@ final class SelfTest {
                 "ladrilho desconecta quando o vizinho sai");
         level.setBlock(tileB, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 
+        // Cache de Laboratório: sorteia o loot da tabela da estrutura ao abrir
+        BlockPos cachePos = base.east(26).above(8);
+        level.setBlock(cachePos, com.atomcraft.decor.ModDecor.LABORATORY_CACHE.get().defaultBlockState(), Block.UPDATE_ALL);
+        if (level.getBlockEntity(cachePos) instanceof com.atomcraft.decor.LaboratoryCacheBlockEntity cache) {
+            cache.setLootTable(net.minecraft.resources.ResourceKey.create(Registries.LOOT_TABLE,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath(AtomCraft.MOD_ID, "chests/laboratory")), 42L);
+            cache.unpackLootTable(null);
+            check(failures, !cache.isEmpty(), "cache de laboratório gera loot da tabela chests/laboratory");
+        } else {
+            check(failures, false, "cache de laboratório tem block entity");
+        }
+        level.setBlock(cachePos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+
         // Ordem: primeiro a fonte mais baixa, depois a mais longe (X/Z) na mesma altura
         BlockPos lavaPump = base.east(20).above(3), start = lavaPump.below();
         List<BlockPos> lava = List.of(start, start.east(), start.east(2), start.east(2).below());

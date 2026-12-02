@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "atomcraft:block/laboratory_tile_block",
+    "top": "atomcraft:block/laboratory_tile_block",
+    "side": "atomcraft:block/laboratory_tile_block"
+  }
+}

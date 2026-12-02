@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "atomcraft:block/laboratory_tile_slab"
+    },
+    "type=top": {
+      "model": "atomcraft:block/laboratory_tile_slab_top"
+    },
+    "type=double": {
+      "model": "atomcraft:block/laboratory_tile"
+    }
+  }
+}
