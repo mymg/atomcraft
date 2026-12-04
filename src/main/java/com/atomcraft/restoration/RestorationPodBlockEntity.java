@@ -185,7 +185,7 @@ public class RestorationPodBlockEntity extends MachineBlockEntity implements Ene
      */
     public void storeBackup(ServerPlayer player) {
         network().extract(bodyCost(), 1);
-        energy.set(energy.getAmountAsInt() - cost());
+        energy.set(Math.max(0, energy.getAmountAsInt() - cost()));
         Inventory inventory = player.getInventory();
         if (backupOwner == null) backupItems.clear();
         while (backupItems.size() < inventory.getContainerSize()) backupItems.add(ItemStack.EMPTY);

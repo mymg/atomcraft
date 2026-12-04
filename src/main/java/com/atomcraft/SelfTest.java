@@ -405,6 +405,7 @@ final class SelfTest {
         if (level.getBlockEntity(podPos) instanceof com.atomcraft.restoration.RestorationPodBlockEntity pod) {
             var fake = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
             pod.link(fake);
+            pod.energy().set(com.atomcraft.restoration.RestorationPodBlockEntity.cost());
             fake.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(Items.DIAMOND, 5));
             fake.experienceLevel = 7;
             pod.storeBackup(fake);
