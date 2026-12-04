@@ -739,7 +739,8 @@ w("data/minecraft/tags/block/needs_stone_tool.json", {"values": [f"atomcraft:{b}
 w("data/minecraft/tags/block/needs_diamond_tool.json", {"values": [f"atomcraft:{b}" for b in TOOL_TAGS["diamond"]]})
 
 # ---------- Armazenamento de energia: células e Matriz de Energia ----------
-CELLS = {"basic_energy_cell": (220, 70, 60), "advanced_energy_cell": (240, 170, 50), "elite_energy_cell": (70, 210, 230)}
+CELLS = {"basic_energy_cell": (220, 70, 60), "advanced_energy_cell": (240, 170, 50), "elite_energy_cell": (70, 210, 230),
+         "creative_energy_cell": (200, 80, 235)}  # criativa: sem receita
 for b in CELLS:
     w(f"assets/atomcraft/blockstates/{b}.json", {"variants": {
         f"facing={d}": ({"model": f"atomcraft:block/{b}"} | ({"y": y} if y else {}))
@@ -856,6 +857,26 @@ MAT_LANG.update({
     "item.atomcraft.atomic_disintegrator": ("Atomic Disintegrator", "Desintegrador Atômico"),
     "block.atomcraft.wireless_transmitter": ("Wireless Transmitter", "Transmissor Sem Fio"),
     "block.atomcraft.chunk_loader": ("Chunk Loader", "Carregador de Chunks"),
+    "block.atomcraft.restoration_pod": ("Restoration Pod", "Cápsula de Restauração"),
+    "status.atomcraft.backup_ready": ("Backup active", "Backup ativo"),
+    "status.atomcraft.no_transmitter": ("No Wireless Transmitter on the network", "Sem Transmissor Sem Fio na rede"),
+    "gui.atomcraft.pod_linked": ("Linked to", "Vinculada a"),
+    "gui.atomcraft.pod_nobody": ("Nobody", "Ninguém"),
+    "gui.atomcraft.pod_link": ("Link me", "Vincular"),
+    "gui.atomcraft.pod_link_hint": ("Link this pod to you: you respawn here and it keeps your backup", "Vincula a cápsula a você: você renasce aqui e ela guarda seu backup"),
+    "gui.atomcraft.pod_req_energy": ("Energy: %s FE", "Energia: %s FE"),
+    "gui.atomcraft.pod_req_elements": ("Body elements", "Elementos do corpo"),
+    "gui.atomcraft.pod_req_transmitter": ("Transmitter on network", "Transmissor na rede"),
+    "gui.atomcraft.pod_req_hint": ("The transmitter needs your Network Card and must reach you when you die", "O transmissor precisa do seu Cartão de Rede e alcançar você na hora da morte"),
+    "gui.atomcraft.pod_holding": ("Holding a backup (waiting for respawn)", "Guardando um backup (aguardando renascer)"),
+    "message.atomcraft.pod_backup_saved": ("Restoration Pod: body backup saved. You will be restored at the pod.", "Cápsula de Restauração: backup do corpo salvo. Você será restaurado na cápsula."),
+    "message.atomcraft.pod_backup_failed": ("Restoration Pod: backup failed (%s). Your items were dropped.", "Cápsula de Restauração: o backup falhou (%s). Seus itens caíram."),
+    "message.atomcraft.pod_restored": ("Restoration Pod: inventory and experience restored.", "Cápsula de Restauração: inventário e experiência restaurados."),
+    "message.atomcraft.pod_fail.disabled": ("pod turned off", "cápsula desligada"),
+    "message.atomcraft.pod_fail.no_energy": ("not enough energy", "energia insuficiente"),
+    "message.atomcraft.pod_fail.no_elements": ("missing body elements on the network", "faltam elementos do corpo na rede"),
+    "message.atomcraft.pod_fail.no_signal": ("no Wireless Transmitter of the pod's network reached you", "nenhum Transmissor Sem Fio da rede da cápsula alcançou você"),
+    "message.atomcraft.pod_fail.busy": ("the pod is holding another backup", "a cápsula está guardando outro backup"),
     "gui.atomcraft.chunks": ("Chunks", "Chunks"),
     "gui.atomcraft.cost": ("Cost", "Custo"),
     "gui.atomcraft.loaded": ("Loaded now", "Carregadas"),
@@ -1252,7 +1273,7 @@ w("data/atomcraft/loot_table/chests/laboratory.json", {"type": "minecraft:chest"
         {"type": "minecraft:item", "name": "atomcraft:speed_upgrade", "weight": 2},
         {"type": "minecraft:item", "name": "atomcraft:efficiency_upgrade", "weight": 2},
         {"type": "minecraft:loot_table", "value": "atomcraft:chests/schematics_village", "weight": 1}]}]})
-w("data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"atomcraft:{b}" for b in MACHINES + ["atomic_cable", "module_bench"] + REACTOR_PARTS + MATERIAL_BLOCKS + ORE_BLOCKS + ENERGY_BLOCKS + DECOR_BLOCKS]
+w("data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"atomcraft:{b}" for b in MACHINES + ["atomic_cable", "module_bench"] + REACTOR_PARTS + MATERIAL_BLOCKS + ORE_BLOCKS + ENERGY_BLOCKS + DECOR_BLOCKS + ["restoration_pod"]]
     + [f"atomcraft:{t}_fluid_{k}" for t, *_ in FLUID_TIERS for k in ("tank", "pipe")]})
 MAT_LANG.update({
     "block.atomcraft.laboratory_tile": ("Laboratory Tile", "Ladrilho de Laboratório"),
@@ -1320,6 +1341,30 @@ wf("data/atomcraft/worldgen/structure_set/research_lab_nether.json", {
     "placement": {"type": "minecraft:random_spread", "spacing": 32, "separation": 12, "salt": 1874203561}})
 wf("data/atomcraft/tags/worldgen/biome/has_structure/research_lab_nether.json", {"values": ["#minecraft:is_overworld"]})
 
+# ---------- Cápsula de Restauração (3x3x3, GeckoLib) ----------
+# O bloco não tem modelo próprio (o controlador desenha o modelo GeckoLib); o "" vale para todos os estados.
+wf("assets/atomcraft/blockstates/restoration_pod.json", {"variants": {"": {"model": "atomcraft:block/restoration_pod"}}})
+w("assets/atomcraft/models/block/restoration_pod.json", {"textures": {"particle": "atomcraft:block/machine_side"}})
+w("assets/atomcraft/models/item/restoration_pod.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "atomcraft:item/restoration_pod"}})
+w("assets/atomcraft/items/restoration_pod.json", {"model": {"type": "minecraft:model", "model": "atomcraft:item/restoration_pod"}})
+def _face(u, v):
+    return {f: {"uv": [u, v], "uv_size": [16, 16]} for f in ("north", "south", "east", "west", "up", "down")}
+_pod_cubes = [{"origin": [-24, 0, -24], "size": [48, 4, 48], "uv": _face(0, 0)},
+              {"origin": [-24, 44, -24], "size": [48, 4, 48], "uv": _face(0, 0)},
+              {"origin": [-16, 4, -16], "size": [32, 2, 32], "uv": _face(16, 16)},
+              {"origin": [-16, 42, -16], "size": [32, 2, 32], "uv": _face(16, 16)},
+              {"origin": [-14, 6, -14], "size": [28, 36, 28], "uv": _face(16, 0)}]
+_pod_cubes += [{"origin": [x, 4, z], "size": [4, 40, 4], "uv": _face(0, 16)} for x in (-24, 20) for z in (-24, 20)]
+w("assets/atomcraft/geckolib/models/block/restoration_pod.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
+    "description": {"identifier": "geometry.restoration_pod", "texture_width": 32, "texture_height": 32,
+                    "visible_bounds_width": 4, "visible_bounds_height": 4, "visible_bounds_offset": [0, 1.5, 0]},
+    "bones": [{"name": "root", "pivot": [0, 0, 0], "cubes": _pod_cubes}]}]})
+w("assets/atomcraft/geckolib/animations/block/restoration_pod.animation.json",
+  {"format_version": "1.8.0", "animations": {"idle": {"loop": True, "animation_length": 1.0, "bones": {}}}})
+self_drop("restoration_pod")
+shaped("restoration_pod", ["SGS", "CTC", "SBS"], {"S": "atomcraft:stainless_steel_plate", "G": "minecraft:glass", "C": CIRCUIT,
+       "T": "atomcraft:wireless_transmitter", "B": "minecraft:white_bed"}, "atomcraft:restoration_pod")
+
 # ---------- Traduções ----------
 MODULE_NAMES = {"containment": ("Magnetic Containment", "Confinamento Magnético"), "injector": ("Fuel Injector", "Injetor de Combustível"),
                 "recycler": ("Hydrogen Recycler", "Reciclador de Hidrogênio"), "ignition": ("Plasma Ignition", "Ignição a Plasma")}
@@ -1345,6 +1390,16 @@ common = {
     "block.atomcraft.basic_energy_cell": ("Basic Energy Cell", "Célula de Energia Básica"),
     "block.atomcraft.advanced_energy_cell": ("Advanced Energy Cell", "Célula de Energia Avançada"),
     "block.atomcraft.elite_energy_cell": ("Elite Energy Cell", "Célula de Energia Elite"),
+    "block.atomcraft.creative_energy_cell": ("Creative Energy Cell", "Célula de Energia Criativa"),
+    "gui.atomcraft.partition_void_on": ("Void: ON", "Voidar: SIM"),
+    "gui.atomcraft.partition_void_off": ("Void: OFF", "Voidar: NÃO"),
+    "gui.atomcraft.partition_void_hint": ("When the network is full, the excess of the elements this disk accepts is destroyed", "Com a rede cheia, o excesso dos elementos que este disco aceita é destruído"),
+    "gui.atomcraft.partition_void_all": ("No element chosen: voids ANY element that doesn't fit", "Nenhum elemento escolhido: destrói QUALQUER elemento que não couber"),
+    "gui.atomcraft.partition_void_some": ("Only the chosen elements are voided", "Só os elementos escolhidos são destruídos"),
+    "tooltip.atomcraft.partition_void": ("Voids excess", "Destrói o excesso"),
+    "tooltip.atomcraft.transfer_rate": ("Transfer rate: %s %s/t", "Taxa de transporte: %s %s/t"),
+    "config.jade.plugin_atomcraft.transfer_rate": ("AtomCraft: transfer rate", "AtomCraft: taxa de transporte"),
+    "tooltip.atomcraft.creative_energy": ("Infinite energy (creative mode, for testing)", "Energia infinita (modo criativo, para testes)"),
     "block.atomcraft.energy_matrix": ("Energy Matrix", "Matriz de Energia"),
     "block.atomcraft.matrix_casing": ("Matrix Casing", "Carcaça da Matriz"),
     "block.atomcraft.matrix_glass": ("Matrix Glass", "Vidro da Matriz"),
@@ -2018,5 +2073,17 @@ for x in (2, 9):
     d.line([x, 7, x + 4, 7], fill=NANO_R)
 save(img, "item/weathered_nano_boots.png")
 
+# Cápsula de Restauração (provisória, até o modelo do usuário)
+img = Image.new("RGBA", (32, 32), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+d.rectangle([0, 0, 15, 15], fill=(92, 98, 110, 255), outline=(52, 56, 64, 255)); d.rectangle([3, 3, 12, 12], outline=(120, 128, 140, 255))
+d.rectangle([16, 0, 31, 15], fill=(170, 225, 240, 80)); d.line([18, 2, 18, 13], fill=(230, 250, 255, 140))
+d.rectangle([0, 16, 15, 31], fill=(40, 44, 52, 255)); d.line([7, 16, 7, 31], fill=(70, 200, 230, 255))
+d.rectangle([16, 16, 31, 31], fill=(60, 220, 240, 255))
+save(img, "block/restoration_pod.png")
+img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+d.rectangle([2, 13, 13, 15], fill=(92, 98, 110, 255)); d.rectangle([2, 0, 13, 2], fill=(92, 98, 110, 255))
+d.rectangle([4, 3, 11, 12], fill=(150, 215, 235, 170)); d.rectangle([2, 3, 3, 12], fill=(60, 64, 74, 255)); d.rectangle([12, 3, 13, 12], fill=(60, 64, 74, 255))
+d.rectangle([6, 5, 9, 10], fill=(70, 220, 240, 255))
+save(img, "item/restoration_pod.png")
 print("ok", len(BASE), "itens base,", len(TAGS), "tags vanilla,", len(COMPAT), "tags de compatibilidade,",
       len(kept), "arquivos de aparência preservados")

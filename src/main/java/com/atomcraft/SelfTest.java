@@ -392,6 +392,38 @@ final class SelfTest {
             check(failures, false, "modelo da estrutura research_lab_nether.nbt carregado");
         }
 
+        // Cápsula de Restauração: 27 blocos, backup do inventário/experiência e devolução no mesmo espaço
+        BlockPos podPos = base.east(30).above(12);
+        var podState = com.atomcraft.restoration.ModRestoration.POD.get().defaultBlockState();
+        level.setBlock(podPos, podState, Block.UPDATE_ALL);
+        com.atomcraft.restoration.RestorationPodBlock.placeParts(level, podPos, podState);
+        int podBlocks = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(podPos.offset(-1, 0, -1), podPos.offset(1, 2, 1))) {
+            if (level.getBlockState(pos).is(com.atomcraft.restoration.ModRestoration.POD.get())) podBlocks++;
+        }
+        check(failures, podBlocks == 27, "cápsula de restauração ocupa 3x3x3 (" + podBlocks + ")");
+        if (level.getBlockEntity(podPos) instanceof com.atomcraft.restoration.RestorationPodBlockEntity pod) {
+            var fake = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+            pod.link(fake);
+            pod.energy().set(com.atomcraft.restoration.RestorationPodBlockEntity.cost());
+            fake.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(Items.DIAMOND, 5));
+            fake.experienceLevel = 7;
+            pod.storeBackup(fake);
+            boolean stored = pod.hasBackup() && fake.getInventory().getItem(3).isEmpty() && fake.experienceLevel == 0;
+            pod.restore(fake);
+            check(failures, stored && fake.getInventory().getItem(3).is(Items.DIAMOND) && fake.getInventory().getItem(3).getCount() == 5
+                            && fake.experienceLevel == 7 && !pod.hasBackup()
+                            && com.atomcraft.restoration.RestorationPodBlockEntity.linkedPod(fake) == pod,
+                    "cápsula guarda e devolve inventário e experiência");
+            fake.getInventory().clearContent();
+            fake.experienceLevel = 0;
+            fake.removeData(com.atomcraft.restoration.ModRestoration.POD_LINK);
+        } else {
+            check(failures, false, "cápsula de restauração tem block entity");
+        }
+        level.setBlock(podPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        check(failures, level.getBlockState(podPos.offset(1, 2, 1)).isAir(), "partes da cápsula somem sem o controlador");
+
         // Ordem: primeiro a fonte mais baixa, depois a mais longe (X/Z) na mesma altura
         BlockPos lavaPump = base.east(20).above(3), start = lavaPump.below();
         List<BlockPos> lava = List.of(start, start.east(), start.east(2), start.east(2).below());
@@ -1274,6 +1306,17 @@ final class SelfTest {
                 && ElementDiskItem.contents(drive.getDisk(0)).get(ChemicalElement.IRON) == 505
                 && ElementDiskItem.contents(drive.getDisk(1)).get(ChemicalElement.OXYGEN) == 5,
                 "Fe vai para o disco particionado, O para o disco livre");
+        // Voidar excesso: disco só de C com limite 10 e voidar ligado destrói o C que não cabe
+        net.minecraft.world.item.ItemStack voidDisk = new net.minecraft.world.item.ItemStack(ModItems.DISK_16K.get());
+        voidDisk.set(com.atomcraft.registry.ModComponents.DISK_PARTITION.get(),
+                com.atomcraft.storage.DiskPartition.of(java.util.Map.of(ChemicalElement.CARBON, 10L), true));
+        drive.disks().set(0, ItemResource.of(voidDisk), 1);
+        drive.disks().set(1, net.neoforged.neoforge.transfer.item.ItemResource.EMPTY, 0);
+        network = ElementNetwork.scan(level, drivePos);
+        check(failures, network.insert(new Composition(java.util.Map.of(ChemicalElement.CARBON, 25L)), 1)
+                        && network.totals().get(ChemicalElement.CARBON) == 10
+                        && !network.insert(new Composition(java.util.Map.of(ChemicalElement.OXYGEN, 1L)), 1),
+                "voidar excesso: guarda 10 C, destrói o resto e ainda recusa O");
         level.setBlock(drivePos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
     }
 }

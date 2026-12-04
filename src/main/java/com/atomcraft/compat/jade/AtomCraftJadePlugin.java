@@ -36,6 +36,7 @@ public class AtomCraftJadePlugin implements IWailaPlugin {
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerBlockComponent(BlockComposition.INSTANCE, Block.class);
+        registration.registerBlockComponent(TransportRate.INSTANCE, Block.class);
         registration.registerEntityComponent(ItemComposition.INSTANCE, ItemEntity.class);
     }
 
@@ -58,6 +59,23 @@ public class AtomCraftJadePlugin implements IWailaPlugin {
         @Override
         public Identifier getUid() {
             return UID;
+        }
+    }
+
+    /** Taxa dos canos/tubos ({@link com.atomcraft.fluid.RatedTransport}). */
+    enum TransportRate implements IBlockComponentProvider {
+        INSTANCE;
+
+        static final Identifier ID = AtomCraft.id("transfer_rate");
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            if (accessor.getBlock() instanceof com.atomcraft.fluid.RatedTransport rated) tooltip.add(rated.rateLine());
+        }
+
+        @Override
+        public Identifier getUid() {
+            return ID;
         }
     }
 

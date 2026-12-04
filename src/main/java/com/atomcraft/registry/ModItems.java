@@ -46,6 +46,9 @@ public final class ModItems {
     public static final DeferredItem<com.atomcraft.block.EnergyCellItem> ELITE_ENERGY_CELL = ITEMS.registerItem("elite_energy_cell",
             properties -> new com.atomcraft.block.EnergyCellItem(ModBlocks.ELITE_ENERGY_CELL.get(), properties),
             properties -> properties.useBlockDescriptionPrefix().rarity(Rarity.RARE));
+    public static final DeferredItem<com.atomcraft.block.EnergyCellItem> CREATIVE_ENERGY_CELL = ITEMS.registerItem("creative_energy_cell",
+            properties -> new com.atomcraft.block.EnergyCellItem(ModBlocks.CREATIVE_ENERGY_CELL.get(), properties),
+            properties -> properties.useBlockDescriptionPrefix().rarity(Rarity.EPIC));
     public static final DeferredItem<com.atomcraft.block.EnergyCellItem> ENERGY_MATRIX = ITEMS.registerItem("energy_matrix",
             properties -> new com.atomcraft.block.EnergyCellItem(ModBlocks.ENERGY_MATRIX.get(), properties),
             properties -> properties.useBlockDescriptionPrefix().rarity(Rarity.EPIC));

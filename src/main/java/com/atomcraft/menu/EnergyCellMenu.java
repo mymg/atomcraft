@@ -43,6 +43,7 @@ public class EnergyCellMenu extends BaseMenu {
             case ADVANCED -> ModBlocks.ADVANCED_ENERGY_CELL.get();
             case ELITE -> ModBlocks.ELITE_ENERGY_CELL.get();
             case MATRIX -> ModBlocks.ENERGY_MATRIX.get();
+            case CREATIVE -> ModBlocks.CREATIVE_ENERGY_CELL.get();
         };
     }
 

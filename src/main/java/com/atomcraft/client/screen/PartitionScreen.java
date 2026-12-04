@@ -31,10 +31,11 @@ import java.util.Map;
 public class PartitionScreen extends Screen {
 
     private static final int WIDTH = 384, HEIGHT = 222, TAB = 10;
-    private static final int CLEAR_W = 50, CLEAR_H = 13;
+    private static final int CLEAR_W = 50, CLEAR_H = 13, VOID_W = 80;
 
     private final InteractionHand hand;
     private final Map<ChemicalElement, Long> limits = new EnumMap<>(ChemicalElement.class);
+    private boolean voidExcess;
     private @Nullable ChemicalElement selected;
     private @Nullable EditBox limitBox;
     private int left, top;
@@ -43,7 +44,10 @@ public class PartitionScreen extends Screen {
         super(Component.translatable("gui.atomcraft.partition"));
         this.hand = hand;
         ItemStack stack = disk();
-        if (stack != null) limits.putAll(ElementDiskItem.partition(stack).limits());
+        if (stack != null) {
+            limits.putAll(ElementDiskItem.partition(stack).limits());
+            voidExcess = ElementDiskItem.partition(stack).voidExcess();
+        }
     }
 
     private @Nullable ItemStack disk() {
@@ -97,6 +101,15 @@ public class PartitionScreen extends Screen {
         return top + TerminalScreen.STORAGE_Y + 4;
     }
 
+    /** Botão "Voidar excesso", à esquerda do "Limpar". */
+    private int voidX() {
+        return clearX() - 6 - VOID_W;
+    }
+
+    private boolean overVoid(double mouseX, double mouseY) {
+        return mouseX >= voidX() && mouseX < voidX() + VOID_W && mouseY >= clearY() && mouseY < clearY() + CLEAR_H;
+    }
+
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
@@ -134,6 +147,11 @@ public class PartitionScreen extends Screen {
         boolean hoverClear = mouseX >= clearX() && mouseX < clearX() + CLEAR_W && mouseY >= clearY() && mouseY < clearY() + CLEAR_H;
         TechGui.button(graphics, font, clearX(), clearY(), CLEAR_W, CLEAR_H, Component.translatable("gui.atomcraft.partition_clear").getString(),
                 hoverClear, !limits.isEmpty());
+        TechGui.button(graphics, font, voidX(), clearY(), VOID_W, CLEAR_H,
+                Component.translatable(voidExcess ? "gui.atomcraft.partition_void_on" : "gui.atomcraft.partition_void_off").getString(),
+                overVoid(mouseX, mouseY), true);
+        // Luz do botão: vermelha = destruindo o excesso
+        graphics.fill(voidX() + 3, clearY() + 4, voidX() + 7, clearY() + 8, voidExcess ? 0xFFE0302C : 0xFF3A3F48);
     }
 
     @Override
@@ -151,6 +169,12 @@ public class PartitionScreen extends Screen {
                         : "gui.atomcraft.partition_click_add"));
             }
             graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
+        } else if (overVoid(mouseX, mouseY)) {
+            graphics.setComponentTooltipForNextFrame(font, List.of(
+                    Component.translatable(voidExcess ? "gui.atomcraft.partition_void_on" : "gui.atomcraft.partition_void_off"),
+                    Component.translatable("gui.atomcraft.partition_void_hint"),
+                    Component.translatable(limits.isEmpty() ? "gui.atomcraft.partition_void_all" : "gui.atomcraft.partition_void_some")),
+                    mouseX, mouseY);
         } else if (limitBox != null && limitBox.visible && limitBox.isMouseOver(mouseX, mouseY)) {
             graphics.setComponentTooltipForNextFrame(font, List.of(Component.translatable("gui.atomcraft.partition_limit_hint")), mouseX, mouseY);
         }
@@ -183,6 +207,11 @@ public class PartitionScreen extends Screen {
                 updateBox();
                 return true;
             }
+            if (overVoid(event.x(), event.y())) {
+                click();
+                voidExcess = !voidExcess;
+                return true;
+            }
             if (!limits.isEmpty() && event.x() >= clearX() && event.x() < clearX() + CLEAR_W
                     && event.y() >= clearY() && event.y() < clearY() + CLEAR_H) {
                 click();
@@ -203,6 +232,6 @@ public class PartitionScreen extends Screen {
     @Override
     public void removed() {
         super.removed();
-        ClientPacketDistributor.sendToServer(new PartitionPayload(hand == InteractionHand.OFF_HAND, DiskPartition.of(limits)));
+        ClientPacketDistributor.sendToServer(new PartitionPayload(hand == InteractionHand.OFF_HAND, DiskPartition.of(limits, voidExcess)));
     }
 }

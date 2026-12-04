@@ -50,6 +50,7 @@ public class AtomCraftClient {
         ElementDiskItem.openPartitionScreen = hand -> Minecraft.getInstance().gui.setScreen(new PartitionScreen(hand));
         NeoForge.EVENT_BUS.addListener(AtomCraftClient::onTooltip);
         NeoForge.EVENT_BUS.addListener(com.atomcraft.client.AugmentTooltip::onTooltip);
+        NeoForge.EVENT_BUS.addListener(com.atomcraft.client.TransportTooltip::onTooltip);
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> {
             if (com.atomcraft.compat.Curios.LOADED) event.enqueueWork(com.atomcraft.compat.CuriosClient::register);
         });
@@ -67,6 +68,7 @@ public class AtomCraftClient {
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_TANK.get(), com.atomcraft.client.render.FluidBoxRenderer::tank);
         event.registerBlockEntityRenderer(ModBlockEntities.PUMP.get(), com.atomcraft.client.render.FluidBoxRenderer::pump);
         event.registerBlockEntityRenderer(ModBlockEntities.ENERGY_MATRIX.get(), com.atomcraft.client.render.EnergyMatrixRenderer::new);
+        event.registerBlockEntityRenderer(com.atomcraft.restoration.ModRestoration.POD_ENTITY.get(), com.atomcraft.client.render.RestorationPodRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.QUANTUM_REPLICATOR.get(), com.atomcraft.client.render.QuantumReplicatorRenderer::new);
     }
 
@@ -86,6 +88,7 @@ public class AtomCraftClient {
         event.register(ModMenus.WIRELESS_TRANSMITTER.get(), com.atomcraft.client.screen.WirelessTransmitterScreen::new);
         event.register(ModMenus.MODULE_BENCH.get(), com.atomcraft.client.screen.ModuleBenchScreen::new);
         event.register(ModMenus.CHUNK_LOADER.get(), com.atomcraft.client.screen.ChunkLoaderScreen::new);
+        event.register(com.atomcraft.restoration.ModRestoration.POD_MENU.get(), com.atomcraft.client.screen.RestorationPodScreen::new);
     }
 
     /** Mostra a fórmula, a raridade e o progresso de pesquisa no tooltip de cada item. */
@@ -101,7 +104,10 @@ public class AtomCraftClient {
                 tooltip.add(Component.literal(GuiUtil.ellipsize(ClientState.formula(contents), 48)).withStyle(ChatFormatting.DARK_AQUA));
             }
             DiskPartition partition = ElementDiskItem.partition(stack);
-            if (!partition.isEmpty()) {
+            if (partition.voidExcess()) {
+                tooltip.add(Component.translatable("tooltip.atomcraft.partition_void").withStyle(ChatFormatting.RED));
+            }
+            if (partition.partitioned()) {
                 StringBuilder text = new StringBuilder();
                 partition.limits().forEach((element, limit) -> {
                     if (!text.isEmpty()) text.append(", ");

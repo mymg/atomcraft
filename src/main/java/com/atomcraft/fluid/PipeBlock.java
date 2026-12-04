@@ -41,7 +41,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * bombas, máquinas de outros mods). Cada lado ligado a um bloco entrega fluido a ele; com agachado + mão
  * vazia no lado, o modo vira "puxar" (tira fluido do bloco) e depois "desligado".
  */
-public class PipeBlock extends BaseEntityBlock {
+public class PipeBlock extends BaseEntityBlock implements RatedTransport {
 
     public static final Map<Direction, EnumProperty<PipeConnection>> PROPERTIES = new EnumMap<>(Direction.class);
 
@@ -70,6 +70,11 @@ public class PipeBlock extends BaseEntityBlock {
         BlockState state = stateDefinition.any();
         for (EnumProperty<PipeConnection> property : PROPERTIES.values()) state = state.setValue(property, PipeConnection.NONE);
         registerDefaultState(state);
+    }
+
+    @Override
+    public int transferRate() {
+        return tier.pipeRate();
     }
 
     public FluidTier tier() {

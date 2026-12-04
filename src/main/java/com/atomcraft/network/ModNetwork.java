@@ -81,6 +81,13 @@ public final class ModNetwork {
 
     private static void handleToggle(MachineTogglePayload payload, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player) || !inReach(player, payload.pos())) return;
+        if (payload.action() == MachineTogglePayload.POD_LINK) {
+            if (player.level().getBlockEntity(payload.pos()) instanceof com.atomcraft.restoration.RestorationPodBlockEntity pod) {
+                pod.link(player);
+                if (player.containerMenu instanceof BaseMenu menu) menu.resendInfo();
+            }
+            return;
+        }
         if (payload.action() == MachineTogglePayload.PUMP_CLEAR) {
             if (player.level().getBlockEntity(payload.pos()) instanceof com.atomcraft.fluid.PumpBlockEntity pump) {
                 pump.setClearSources(!pump.clearSources());

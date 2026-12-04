@@ -29,7 +29,7 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("replicator", () -> new BlockEntityType<>(ReplicatorBlockEntity::new, ModBlocks.REPLICATOR.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.atomcraft.block.entity.EnergyCellBlockEntity>> ENERGY_CELL =
             BLOCK_ENTITIES.register("energy_cell", () -> new BlockEntityType<>(com.atomcraft.block.entity.EnergyCellBlockEntity::new,
-                    ModBlocks.BASIC_ENERGY_CELL.get(), ModBlocks.ADVANCED_ENERGY_CELL.get(), ModBlocks.ELITE_ENERGY_CELL.get()));
+                    ModBlocks.BASIC_ENERGY_CELL.get(), ModBlocks.ADVANCED_ENERGY_CELL.get(), ModBlocks.ELITE_ENERGY_CELL.get(), ModBlocks.CREATIVE_ENERGY_CELL.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.atomcraft.block.entity.EnergyCellBlockEntity>> ENERGY_MATRIX =
             BLOCK_ENTITIES.register("energy_matrix", () -> new BlockEntityType<>(com.atomcraft.block.entity.EnergyCellBlockEntity::new,
                     ModBlocks.ENERGY_MATRIX.get()));

@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "atomcraft:block/creative_energy_cell"
+  }
+}

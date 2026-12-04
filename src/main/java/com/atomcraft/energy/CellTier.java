@@ -2,9 +2,12 @@ package com.atomcraft.energy;
 
 import com.atomcraft.Config;
 
-/** Níveis de armazenamento de energia: três células (blocos) e a Matriz de Energia (multibloco 3×5×3). */
+/** Níveis de armazenamento de energia: três células (blocos), a Matriz de Energia (multibloco 3×5×3) e a Célula Criativa (testes). */
 public enum CellTier {
-    BASIC, ADVANCED, ELITE, MATRIX;
+    BASIC, ADVANCED, ELITE, MATRIX, CREATIVE;
+
+    /** Célula Criativa: sempre cheia, para testes no modo criativo. */
+    public static final int CREATIVE_CAPACITY = Integer.MAX_VALUE, CREATIVE_RATE = 100_000_000;
 
     private static final CellTier[] VALUES = values();
 
@@ -14,6 +17,7 @@ public enum CellTier {
             case ADVANCED -> Config.CELL_ADVANCED_CAPACITY.get();
             case ELITE -> Config.CELL_ELITE_CAPACITY.get();
             case MATRIX -> Config.MATRIX_CORE_CAPACITY.get() * MatrixStructure.CORES;
+            case CREATIVE -> CREATIVE_CAPACITY;
         };
     }
 
@@ -24,6 +28,7 @@ public enum CellTier {
             case ADVANCED -> Config.CELL_ADVANCED_RATE.get();
             case ELITE -> Config.CELL_ELITE_RATE.get();
             case MATRIX -> Config.MATRIX_RATE.get();
+            case CREATIVE -> CREATIVE_RATE;
         };
     }
 

@@ -40,6 +40,7 @@ public class AtomCraft {
         com.atomcraft.equipment.ModEquipment.init();
         com.atomcraft.fluid.ModFluids.init();
         com.atomcraft.decor.ModDecor.init();
+        com.atomcraft.restoration.ModRestoration.init();
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
@@ -47,6 +48,7 @@ public class AtomCraft {
         ModComponents.COMPONENTS.register(modBus);
         ModCreativeTab.TABS.register(modBus);
         com.atomcraft.worldgen.ModWorldgen.PROCESSORS.register(modBus);
+        com.atomcraft.restoration.ModRestoration.ATTACHMENTS.register(modBus);
         modBus.addListener(ModCapabilities::register);
         modBus.addListener(ModNetwork::register);
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
@@ -55,6 +57,8 @@ public class AtomCraft {
         NeoForge.EVENT_BUS.addListener(AtomCraft::onServerStarted);
         NeoForge.EVENT_BUS.addListener(AtomCraft::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(AtomCraft::registerCommands);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, com.atomcraft.restoration.RestorationEvents::onDeath);
+        NeoForge.EVENT_BUS.addListener(com.atomcraft.restoration.RestorationEvents::onRespawn);
         NeoForge.EVENT_BUS.addListener(com.atomcraft.tools.ToolEvents::onBlockDrops);
         NeoForge.EVENT_BUS.addListener(com.atomcraft.tools.ToolEvents::onEnchantmentLevel);
         NeoForge.EVENT_BUS.addListener(com.atomcraft.equipment.AugmentEnchantments::onEnchantmentLevel);

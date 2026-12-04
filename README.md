@@ -236,6 +236,26 @@ Cada chunk escolhida custa 25 FE/t; sem energia, desligado ou sem permissão da 
 Na configuração (`chunkLoader`) dá para desativar o bloco por completo (útil em modpacks com FTB Chunks e afins),
 limitar o raio (0–2), o número máximo de chunks por bloco, o custo por chunk e a capacidade de energia.
 
+## Cápsula de Restauração
+
+Máquina de 3×3×3 (o bloco colocado é o meio da base; precisa do espaço livre). Funciona como uma cama: o jogador
+vinculado (quem colocou, ou quem clicar em **Vincular** na tela) renasce na frente dela. Ela também guarda um
+**backup do corpo**, atualizado o tempo todo pelo Transmissor Sem Fio: ao morrer, o inventário e a experiência
+ficam na cápsula (nada cai) e voltam no mesmo espaço quando o jogador renasce.
+
+O backup só é feito se, na hora da morte:
+- a cápsula estiver ligada e com **250.000 FE** guardados (a marca amarela na barra);
+- a rede dela tiver os **elementos do corpo**: `C64 H128 O96 N16 Ca16 P8` (mais ou menos 6 carnes, 3 ossos e água);
+- um **Transmissor Sem Fio da mesma rede** alcançar o jogador (com o Cartão de Rede dele).
+
+Senão, a morte é normal e a mensagem diz o que faltou. Itens com Maldição do Desaparecimento somem como sempre, e
+os slots do Curios seguem as regras do próprio Curios. Quebrada com um backup guardado, os itens caem no chão.
+Receita: placas de aço inoxidável, vidro, circuitos, um Transmissor Sem Fio e uma cama branca.
+Configuração (`restorationPod`): `energyPerRestore`, `capacity`, `bodyElements`, `requireTransmitter`.
+
+Modelo: `geckolib/models/block/restoration_pod.geo.json` (origem no centro da base do bloco do meio, 48×48×48 px),
+animação `idle` e textura `textures/block/restoration_pod.png` (o atual é provisório).
+
 ## Blocos de estruturas
 
 - **Ladrilho de Laboratório**: 4 concretos brancos → 4. Também em **laje** e **escada** (bancada ou cortador de pedras).
@@ -509,6 +529,9 @@ Todos têm variante de deepslate e são gerados em todo o Overworld. Tamanho e f
 (um datapack pode substituí-lo para desligar um minério, por exemplo quando outro mod já gera estanho).
 
 ## Energia
+
+A **Célula de Energia Criativa** (só no modo criativo, sem receita) está sempre cheia e envia até 100 milhões FE/t,
+para testes.
 
 O mod gera a própria energia (FE), sem depender de outro mod. Os geradores mandam energia para as máquinas
 encostadas, para qualquer cabo FE de outros mods e para todas as máquinas da rede pelo **Cabo Atômico**.
