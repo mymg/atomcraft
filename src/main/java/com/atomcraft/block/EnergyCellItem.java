@@ -38,7 +38,7 @@ public class EnergyCellItem extends BlockItem {
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        return stored(stack) > 0;
+        return stored(stack) > 0 && tier() != CellTier.CREATIVE;
     }
 
     @Override
@@ -54,6 +54,10 @@ public class EnergyCellItem extends BlockItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltip, TooltipFlag flag) {
+        if (tier() == CellTier.CREATIVE) {
+            tooltip.accept(Component.translatable("tooltip.atomcraft.creative_energy").withStyle(ChatFormatting.LIGHT_PURPLE));
+            return;
+        }
         tooltip.accept(Component.translatable("tooltip.atomcraft.stored_energy",
                 String.format("%,d", stored(stack)), String.format("%,d", tier().capacity())).withStyle(ChatFormatting.GRAY));
         tooltip.accept(Component.translatable("tooltip.atomcraft.energy_rate", String.format("%,d", tier().rate()))

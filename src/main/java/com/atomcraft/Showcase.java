@@ -286,6 +286,15 @@ final class Showcase {
             template.placeInWorld(level, labPos, labPos, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(),
                     level.getRandom(), Block.UPDATE_CLIENTS);
         });
+        // Cápsula de Restauração dentro do laboratório, de frente para a câmera
+        BlockPos podPos = POD_POS.apply(base);
+        for (BlockPos pos : BlockPos.betweenClosed(podPos.offset(-1, 0, -1), podPos.offset(1, 2, 1))) {
+            level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        var podState = com.atomcraft.restoration.ModRestoration.POD.get().defaultBlockState()
+                .setValue(com.atomcraft.block.MachineBlock.FACING, net.minecraft.core.Direction.SOUTH);
+        level.setBlock(podPos, podState, Block.UPDATE_ALL);
+        com.atomcraft.restoration.RestorationPodBlock.placeParts(level, podPos, podState);
         armorDisplay(level, base.offset(0, 0, 24));
 
         level.setBlock(base.south(4), ModBlocks.ALLOY_FORGE.get().defaultBlockState(), Block.UPDATE_ALL);
@@ -410,6 +419,9 @@ final class Showcase {
         player.connection.teleport(x, y, z, yaw, pitch);
     }
 
+    /** Cápsula de Restauração na sala das vitrines do laboratório (6 blocos à frente da câmera). */
+    private static final java.util.function.Function<BlockPos, BlockPos> POD_POS = b -> b.offset(60 + 25, 0, -20 + 36);
+
     private static void onTick(ServerTickEvent.Post event) {
         if (player == null || player.hasDisconnected()) return;
         ticks++;
@@ -512,6 +524,11 @@ final class Showcase {
         if (ticks >= 4900 && ticks < 5600 && ticks % 20 == 0) {
             // Dentro do Laboratório de Pesquisa do Nether: sala das vitrines, olhando para o norte
             player.connection.teleport(base.getX() + 60 + 25.5, base.getY(), base.getZ() - 20 + 42.5, 180f, 12f);
+        }
+        if (ticks == 5220 && level.getBlockEntity(POD_POS.apply(base)) instanceof com.atomcraft.restoration.RestorationPodBlockEntity pod) {
+            pod.link(player);
+            pod.energy().set(pod.energy().getCapacityAsInt());
+            player.openMenu(pod);
         }
         if (ticks == 5600) AtomCraft.LOGGER.info("AtomCraft SHOWCASE DONE");
     }

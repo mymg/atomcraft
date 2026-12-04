@@ -39,11 +39,13 @@ public final class ModCreativeTab {
                 output.accept(ModItems.SYNTHESIZER.get());
                 output.accept(ModItems.ALLOY_FORGE.get());
                 output.accept(ModItems.CHUNK_LOADER.get());
+                output.accept(com.atomcraft.restoration.ModRestoration.POD_ITEM.get());
                 for (var item : com.atomcraft.fluid.ModFluids.TAB_ORDER) output.accept(item.get());
                 for (var cell : java.util.List.of(ModItems.BASIC_ENERGY_CELL, ModItems.ADVANCED_ENERGY_CELL, ModItems.ELITE_ENERGY_CELL)) {
                     output.accept(cell.get());
                     output.accept(com.atomcraft.block.EnergyCellItem.full(cell.get()));
                 }
+                output.accept(ModItems.CREATIVE_ENERGY_CELL.get());
                 output.accept(ModItems.ENERGY_MATRIX.get());
                 output.accept(ModItems.MATRIX_CASING.get());
                 output.accept(ModItems.MATRIX_GLASS.get());

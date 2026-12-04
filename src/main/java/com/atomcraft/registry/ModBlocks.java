@@ -58,6 +58,8 @@ public final class ModBlocks {
             properties -> new com.atomcraft.block.EnergyCellBlock(properties, com.atomcraft.energy.CellTier.BASIC), ModBlocks::machine);
     public static final DeferredBlock<com.atomcraft.block.EnergyCellBlock> ADVANCED_ENERGY_CELL = BLOCKS.registerBlock("advanced_energy_cell",
             properties -> new com.atomcraft.block.EnergyCellBlock(properties, com.atomcraft.energy.CellTier.ADVANCED), ModBlocks::machine);
+    public static final DeferredBlock<com.atomcraft.block.EnergyCellBlock> CREATIVE_ENERGY_CELL = BLOCKS.registerBlock("creative_energy_cell",
+            properties -> new com.atomcraft.block.EnergyCellBlock(properties, com.atomcraft.energy.CellTier.CREATIVE), ModBlocks::machine);
     public static final DeferredBlock<com.atomcraft.block.EnergyCellBlock> ELITE_ENERGY_CELL = BLOCKS.registerBlock("elite_energy_cell",
             properties -> new com.atomcraft.block.EnergyCellBlock(properties, com.atomcraft.energy.CellTier.ELITE), ModBlocks::machine);
     public static final DeferredBlock<com.atomcraft.block.EnergyMatrixBlock> ENERGY_MATRIX = BLOCKS.registerBlock("energy_matrix",

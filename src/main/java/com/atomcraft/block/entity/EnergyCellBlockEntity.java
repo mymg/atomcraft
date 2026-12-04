@@ -235,6 +235,12 @@ public class EnergyCellBlockEntity extends MachineBlockEntity implements EnergyR
         if (level == null) return;
         if (tier == CellTier.MATRIX && structureTimer++ % 20 == 0) checkStructure();
         if (tier == CellTier.MATRIX && structureTimer % 10 == 0) setStateFlag(EnergyMatrixBlock.CHARGED, energy.getAmountAsInt() > 0);
+        if (tier == CellTier.CREATIVE) {
+            // Sempre cheia (sem contar a recarga nas estatísticas de entrada)
+            long in = inWindow;
+            energy.set(energy.getCapacityAsInt());
+            inWindow = in;
+        }
         if (!isFormed()) {
             status = MachineStatus.INCOMPLETE;
             return;
@@ -314,6 +320,7 @@ public class EnergyCellBlockEntity extends MachineBlockEntity implements EnergyR
             case ADVANCED -> "block.atomcraft.advanced_energy_cell";
             case ELITE -> "block.atomcraft.elite_energy_cell";
             case MATRIX -> "block.atomcraft.energy_matrix";
+            case CREATIVE -> "block.atomcraft.creative_energy_cell";
         });
     }
 

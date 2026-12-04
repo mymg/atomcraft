@@ -151,7 +151,8 @@ public final class ElementNetwork {
     /**
      * Distribui a composição pelos discos (nas cópias em memória), respeitando a capacidade e a
      * partição de cada disco. Ordem de preferência: discos particionados para o elemento, discos
-     * que já têm o elemento, e por fim qualquer disco livre. Retorna falso se não couber tudo
+     * que já têm o elemento, e por fim qualquer disco livre. O que não couber é destruído se algum disco
+     * aceita o elemento e está marcado para voidar o excesso. Retorna falso se não couber tudo
      * (nesse caso as cópias ficam alteradas, mas nada é gravado).
      */
     private static boolean distribute(List<DiskRef> disks, Composition composition, long times) {
@@ -161,7 +162,7 @@ public final class ElementNetwork {
             for (int round = 0; round < 3 && remaining > 0; round++) {
                 for (DiskRef disk : disks) {
                     if (remaining <= 0) break;
-                    int preference = !disk.partition.isEmpty() && disk.partition.allows(element) ? 0
+                    int preference = disk.partition.partitioned() && disk.partition.allows(element) ? 0
                             : disk.contents.containsKey(element) ? 1 : 2;
                     if (preference != round) continue;
                     long moved = Math.min(remaining, disk.room(element));
@@ -171,6 +172,8 @@ public final class ElementNetwork {
                     remaining -= moved;
                 }
             }
+            // Sem espaço: um disco marcado para voidar este elemento destrói o excesso
+            if (remaining > 0 && disks.stream().anyMatch(disk -> disk.partition.voids(element))) remaining = 0;
             if (remaining > 0) return false;
         }
         return true;

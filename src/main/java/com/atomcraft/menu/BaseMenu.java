@@ -163,6 +163,11 @@ public abstract class BaseMenu extends AbstractContainerMenu {
         return enabledClient != 0;
     }
 
+    /** Manda de novo o nome do dono para o cliente (ex.: depois de vincular a Cápsula de Restauração). */
+    public void resendInfo() {
+        infoSent = false;
+    }
+
     public String ownerName() {
         return ownerName;
     }

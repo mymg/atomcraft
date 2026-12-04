@@ -234,6 +234,21 @@ public final class Config {
             .defineInRange("bootsEnergyPerHit", 200, 0, 1_000_000);
 
     static {
+        BUILDER.pop().push("restorationPod");
+    }
+    public static final ModConfigSpec.IntValue POD_ENERGY = BUILDER
+            .comment("Cápsula de Restauração: FE gastos para reconstruir o corpo (o backup só funciona com essa energia guardada)")
+            .defineInRange("energyPerRestore", 250_000, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue POD_CAPACITY = BUILDER
+            .comment("Cápsula de Restauração: energia máxima guardada")
+            .defineInRange("capacity", 500_000, 1, Integer.MAX_VALUE);
+    public static final ModConfigSpec.ConfigValue<String> POD_BODY = BUILDER
+            .comment("Cápsula de Restauração: elementos tirados da rede para reconstruir o corpo (fórmula, ex.: \"C64 H128 O96\")")
+            .define("bodyElements", "C64 H128 O96 N16 Ca16 P8");
+    public static final ModConfigSpec.BooleanValue POD_NEEDS_TRANSMITTER = BUILDER
+            .comment("Cápsula de Restauração: o backup só é feito se um Transmissor Sem Fio da rede dela alcançar o jogador ao morrer")
+            .define("requireTransmitter", true);
+    static {
         BUILDER.pop().push("pump");
     }
 
