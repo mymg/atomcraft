@@ -295,6 +295,9 @@ final class Showcase {
                 .setValue(com.atomcraft.block.MachineBlock.FACING, net.minecraft.core.Direction.SOUTH);
         level.setBlock(podPos, podState, Block.UPDATE_ALL);
         com.atomcraft.restoration.RestorationPodBlock.placeParts(level, podPos, podState);
+        // Um cabo no soquete oeste do modelo (que, virado para o sul, fica a leste): só esse soquete aparece
+        level.setBlock(podPos.offset(2, 0, 0), ModBlocks.CABLE.get().defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(podPos.offset(2, 0, 0), Block.updateFromNeighbourShapes(ModBlocks.CABLE.get().defaultBlockState(), level, podPos.offset(2, 0, 0)), Block.UPDATE_ALL);
         armorDisplay(level, base.offset(0, 0, 24));
 
         level.setBlock(base.south(4), ModBlocks.ALLOY_FORGE.get().defaultBlockState(), Block.UPDATE_ALL);

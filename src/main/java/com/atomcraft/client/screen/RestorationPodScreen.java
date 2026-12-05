@@ -90,7 +90,10 @@ public class RestorationPodScreen extends MachineScreen<RestorationPodMenu> {
             tooltip(graphics, mouseX, mouseY, energyTooltip(menu.energy(), menu.capacity()));
         } else if (hovering(mouseX, mouseY, LINK_X, LINK_Y, LINK_W, LINK_H)) {
             tooltip(graphics, mouseX, mouseY, Component.translatable("gui.atomcraft.pod_link_hint"));
-        } else if (hovering(mouseX, mouseY, PANEL_X, PANEL_Y + 30, PANEL_W, 36)) {
+        } else if (hovering(mouseX, mouseY, PANEL_X, PANEL_Y + 54, PANEL_W, 11)) {
+            tooltip(graphics, mouseX, mouseY, Component.translatable("gui.atomcraft.pod_req_transmitter"),
+                    Component.translatable("gui.atomcraft.pod_req_transmitter_hint").withColor(TechGui.TEXT_DIM));
+        } else if (hovering(mouseX, mouseY, PANEL_X, PANEL_Y + 43, PANEL_W, 11)) {
             tooltip(graphics, mouseX, mouseY, Component.translatable("gui.atomcraft.pod_req_elements"),
                     Component.literal(com.atomcraft.client.ClientState.formula(RestorationPodBlockEntity.bodyCost())).withColor(TechGui.TEXT_TEAL),
                     Component.translatable("gui.atomcraft.pod_req_hint").withColor(TechGui.TEXT_DIM));

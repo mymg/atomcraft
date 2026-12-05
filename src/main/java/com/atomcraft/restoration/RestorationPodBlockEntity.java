@@ -50,9 +50,10 @@ import java.util.regex.Pattern;
  * reconstrói o corpo a partir dos elementos da rede (C, H, O, N, Ca, P) e de energia, e devolve o inventário
  * e a experiência que ele tinha logo antes de morrer.
  * <p>
- * Para o backup funcionar na hora da morte: o jogador é o vinculado (o dono), a cápsula está ligada e cheia de
- * energia para uma restauração, a rede dela tem os elementos do corpo e um Transmissor Sem Fio dessa mesma rede
- * alcança o jogador (cartão de rede dele no transmissor). Sem isso, a morte é normal (itens caem).
+ * Para o backup funcionar na hora da morte: o jogador é o vinculado (o dono), a cápsula está ligada e com energia
+ * para uma restauração, já guardou os elementos do corpo (ela só os tira da rede quando todos estão lá na
+ * quantidade certa, e aí ficam reservados) e um Transmissor Sem Fio dessa mesma rede alcança o jogador (cartão de
+ * rede dele no transmissor). Sem isso, a morte é normal (itens caem).
  */
 public class RestorationPodBlockEntity extends MachineBlockEntity implements EnergyReceiver, GeoBlockEntity {
 
@@ -60,7 +61,7 @@ public class RestorationPodBlockEntity extends MachineBlockEntity implements Ene
             DATA_COST_LO = 4, DATA_COST_HI = 5, DATA_STATUS = 6, DATA_FLAGS = 7, DATA_COUNT = 8;
     public static final int FLAG_LINKED = 1, FLAG_ELEMENTS = 2, FLAG_TRANSMITTER = 4, FLAG_BACKUP = 8;
 
-    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.restoration_pod.idle");
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     private final SimpleEnergyHandler energy = new SimpleEnergyHandler(capacity(), Math.max(1, capacity() / 100), 0) {
@@ -75,6 +76,8 @@ public class RestorationPodBlockEntity extends MachineBlockEntity implements Ene
     private @Nullable UUID backupOwner;
     private int backupLevel, backupTotal;
     private float backupProgress;
+    /** Elementos do corpo já tirados da rede e reservados para a próxima restauração. */
+    private boolean elementsStored;
     private int flags;
     private int checkTimer;
 
@@ -136,6 +139,10 @@ public class RestorationPodBlockEntity extends MachineBlockEntity implements Ene
         return data;
     }
 
+    public boolean elementsStored() {
+        return elementsStored;
+    }
+
     public boolean hasBackup() {
         return backupOwner != null;
     }
@@ -171,7 +178,7 @@ public class RestorationPodBlockEntity extends MachineBlockEntity implements Ene
         if (!isEnabled()) return Result.DISABLED;
         if (backupOwner != null && !backupOwner.equals(player.getUUID())) return Result.BUSY;
         if (energy.getAmountAsInt() < cost()) return Result.NO_ENERGY;
-        if (!network().canExtract(bodyCost(), 1)) return Result.NO_ELEMENTS;
+        if (!elementsStored) return Result.NO_ELEMENTS;
         if (Config.POD_NEEDS_TRANSMITTER.get()) {
             WirelessTransmitterBlockEntity transmitter = Wireless.find(player);
             if (transmitter == null || !network().receivers().contains(transmitter)) return Result.NO_SIGNAL;
@@ -184,7 +191,7 @@ public class RestorationPodBlockEntity extends MachineBlockEntity implements Ene
      * O inventário fica vazio, então nada cai no chão. Itens com Maldição do Desaparecimento ficam (e somem).
      */
     public void storeBackup(ServerPlayer player) {
-        network().extract(bodyCost(), 1);
+        elementsStored = false;
         energy.set(Math.max(0, energy.getAmountAsInt() - cost()));
         Inventory inventory = player.getInventory();
         if (backupOwner == null) backupItems.clear();
@@ -228,17 +235,10 @@ public class RestorationPodBlockEntity extends MachineBlockEntity implements Ene
         setChanged();
     }
 
-    /** Lugar livre na frente da cápsula, para o jogador renascer (sobe até 3 blocos se estiver ocupado). */
-    public BlockPos respawnSpot() {
-        Direction facing = getBlockState().getValue(MachineBlock.FACING);
-        BlockPos spot = worldPosition.relative(facing, 2);
-        if (level == null) return spot;
-        for (int up = 0; up <= 3; up++) {
-            BlockPos feet = spot.above(up);
-            if (level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
-                    && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()) return feet;
-        }
-        return spot;
+    /** Onde o jogador renasce: dentro da cápsula, em cima da plataforma do meio. */
+    public net.minecraft.world.phys.Vec3 respawnSpot() {
+        return new net.minecraft.world.phys.Vec3(worldPosition.getX() + 0.5,
+                worldPosition.getY() + RestorationPodBlock.platformHeight(getBlockState()), worldPosition.getZ() + 0.5);
     }
 
     public float respawnYaw() {
@@ -250,9 +250,14 @@ public class RestorationPodBlockEntity extends MachineBlockEntity implements Ene
     @Override
     public void serverTick() {
         if (level == null || checkTimer++ % 20 != 0) return;
+        // Reserva os elementos do corpo só quando todos estão na rede na quantidade certa
+        if (!elementsStored && network().canExtract(bodyCost(), 1) && network().extract(bodyCost(), 1)) {
+            elementsStored = true;
+            setChanged();
+        }
         int f = 0;
         if (owner != null) f |= FLAG_LINKED;
-        if (network().canExtract(bodyCost(), 1)) f |= FLAG_ELEMENTS;
+        if (elementsStored) f |= FLAG_ELEMENTS;
         if (network().receivers().stream().anyMatch(r -> r instanceof WirelessTransmitterBlockEntity)) f |= FLAG_TRANSMITTER;
         if (backupOwner != null) f |= FLAG_BACKUP;
         flags = f;
@@ -282,6 +287,11 @@ public class RestorationPodBlockEntity extends MachineBlockEntity implements Ene
                 if (!stack.isEmpty()) Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, stack);
             }
             backupItems.clear();
+            // Devolve à rede os elementos reservados (se couberem)
+            if (elementsStored) {
+                network().insert(bodyCost(), 1);
+                elementsStored = false;
+            }
         }
     }
 
@@ -319,12 +329,14 @@ public class RestorationPodBlockEntity extends MachineBlockEntity implements Ene
         backupLevel = input.getIntOr("backup_level", 0);
         backupTotal = input.getIntOr("backup_total", 0);
         backupProgress = input.getFloatOr("backup_progress", 0);
+        elementsStored = input.getBooleanOr("elements_stored", false);
     }
 
     @Override
     public void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         energy.serialize(output.child("energy"));
+        output.putBoolean("elements_stored", elementsStored);
         if (backupOwner != null) {
             output.store("backup_items", ItemStack.OPTIONAL_CODEC.listOf(), backupItems);
             output.store("backup_owner", net.minecraft.core.UUIDUtil.CODEC, backupOwner);
