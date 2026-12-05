@@ -34,8 +34,10 @@ public final class ModRestoration {
     public static final DeferredBlock<RestorationPodBlock> POD = ModBlocks.BLOCKS.registerBlock("restoration_pod", RestorationPodBlock::new,
             properties -> properties.mapColor(MapColor.METAL).strength(4f, 8f).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion());
 
-    public static final DeferredItem<BlockItem> POD_ITEM = ModItems.ITEMS.registerSimpleBlockItem(POD,
-            properties -> properties.rarity(Rarity.RARE));
+    /** Item mostra o modelo GeckoLib da cápsula (tamanhos em models/item/restoration_pod.json). */
+    public static final DeferredItem<com.atomcraft.block.TallMachineItem> POD_ITEM = ModItems.ITEMS.registerItem("restoration_pod",
+            properties -> new com.atomcraft.block.TallMachineItem(POD.get(), properties, "restoration_pod", "animation.restoration_pod.idle"),
+            properties -> properties.useBlockDescriptionPrefix().rarity(Rarity.RARE));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RestorationPodBlockEntity>> POD_ENTITY =
             ModBlockEntities.BLOCK_ENTITIES.register("restoration_pod", () -> new BlockEntityType<>(RestorationPodBlockEntity::new, POD.get()));

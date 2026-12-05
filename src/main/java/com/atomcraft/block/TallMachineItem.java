@@ -21,21 +21,27 @@ import org.jspecify.annotations.Nullable;
 import java.util.function.Consumer;
 
 /**
- * Item das máquinas de 2 blocos (Analisador, Atomizador, Replicador): usa o mesmo modelo
+ * Item das máquinas grandes (Analisador, Atomizador, Replicador, Cápsula de Restauração): usa o mesmo modelo
  * animado (GeckoLib) do bloco, com a animação "idle". O tamanho em cada lugar (inventário,
  * mão, chão, moldura) vem do bloco "display" de {@code models/item/<máquina>.json},
  * reduzido porque o modelo tem 2 blocos de altura.
  */
 public class TallMachineItem extends BlockItem implements GeoItem {
 
-    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     private final String model;
+    private final RawAnimation idle;
 
     public TallMachineItem(Block block, Properties properties, String model) {
+        this(block, properties, model, "idle");
+    }
+
+    /** Com outro nome de animação (ex.: "animation.restoration_pod.idle"). */
+    public TallMachineItem(Block block, Properties properties, String model, String idleAnimation) {
         super(block, properties);
         this.model = model;
+        this.idle = RawAnimation.begin().thenLoop(idleAnimation);
     }
 
     @Override
@@ -59,7 +65,7 @@ public class TallMachineItem extends BlockItem implements GeoItem {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<TallMachineItem>("main", 0, test -> test.setAndContinue(IDLE)));
+        controllers.add(new AnimationController<TallMachineItem>("main", 0, test -> test.setAndContinue(idle)));
     }
 
     @Override
