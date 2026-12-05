@@ -77,6 +77,7 @@ final class Showcase {
         player.getInventory().add(new net.minecraft.world.item.ItemStack(ModBlocks.ANALYZER.get(), 3));
         player.getInventory().add(new net.minecraft.world.item.ItemStack(ModBlocks.ATOMIZER.get()));
         player.getInventory().add(new net.minecraft.world.item.ItemStack(ModBlocks.REPLICATOR.get()));
+        player.getInventory().add(new net.minecraft.world.item.ItemStack(com.atomcraft.restoration.ModRestoration.POD_ITEM.get()));
         player.getInventory().add(new net.minecraft.world.item.ItemStack(ModBlocks.COMBUSTION_GENERATOR.get()));
         player.getInventory().add(new net.minecraft.world.item.ItemStack(ModBlocks.CARBON_GENERATOR.get()));
         player.getInventory().add(new net.minecraft.world.item.ItemStack(ModItems.DISK_64K.get()));

@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "atomcraft:item/restoration_pod"
+    "type": "minecraft:special",
+    "base": "atomcraft:item/restoration_pod",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
   }
 }

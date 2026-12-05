@@ -1346,8 +1346,16 @@ wf("data/atomcraft/tags/worldgen/biome/has_structure/research_lab_nether.json", 
 # O bloco não tem modelo próprio (o controlador desenha o modelo GeckoLib); o "" vale para todos os estados.
 wf("assets/atomcraft/blockstates/restoration_pod.json", {"variants": {"": {"model": "atomcraft:block/restoration_pod"}}})
 w("assets/atomcraft/models/block/restoration_pod.json", {"textures": {"particle": "atomcraft:block/machine_side"}})
-w("assets/atomcraft/models/item/restoration_pod.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "atomcraft:item/restoration_pod"}})
-w("assets/atomcraft/items/restoration_pod.json", {"model": {"type": "minecraft:model", "model": "atomcraft:item/restoration_pod"}})
+# Item: o próprio modelo GeckoLib, reduzido (3x3x3) em cada lugar
+def _disp(rot, tr, sc):
+    return {"rotation": rot, "translation": tr, "scale": [sc, sc, sc]}
+wf("assets/atomcraft/models/item/restoration_pod.json", {"parent": "atomcraft:block/restoration_pod", "display": {
+    "gui": _disp([30, 225, 0], [0, -5, 0], 0.22), "ground": _disp([0, 0, 0], [0, 1, 0], 0.1),
+    "fixed": _disp([0, 0, 0], [0, -5, 0], 0.2), "head": _disp([0, 0, 0], [0, 4, 0], 0.27),
+    "thirdperson_righthand": _disp([75, 45, 0], [0, 1.5, 0], 0.14), "thirdperson_lefthand": _disp([75, 45, 0], [0, 1.5, 0], 0.14),
+    "firstperson_righthand": _disp([0, 45, 0], [0, -2, 0], 0.16), "firstperson_lefthand": _disp([0, 225, 0], [0, -2, 0], 0.16)}})
+wf("assets/atomcraft/items/restoration_pod.json", {"model": {"type": "minecraft:special", "base": "atomcraft:item/restoration_pod",
+                                                            "model": {"type": "geckolib:geckolib"}}})
 def _face(u, v):
     return {f: {"uv": [u, v], "uv_size": [16, 16]} for f in ("north", "south", "east", "west", "up", "down")}
 _pod_cubes = [{"origin": [-24, 0, -24], "size": [48, 4, 48], "uv": _face(0, 0)},
@@ -2085,10 +2093,5 @@ d.rectangle([16, 0, 31, 15], fill=(170, 225, 240, 80)); d.line([18, 2, 18, 13], 
 d.rectangle([0, 16, 15, 31], fill=(40, 44, 52, 255)); d.line([7, 16, 7, 31], fill=(70, 200, 230, 255))
 d.rectangle([16, 16, 31, 31], fill=(60, 220, 240, 255))
 save(img, "block/restoration_pod.png")
-img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
-d.rectangle([2, 13, 13, 15], fill=(92, 98, 110, 255)); d.rectangle([2, 0, 13, 2], fill=(92, 98, 110, 255))
-d.rectangle([4, 3, 11, 12], fill=(150, 215, 235, 170)); d.rectangle([2, 3, 3, 12], fill=(60, 64, 74, 255)); d.rectangle([12, 3, 13, 12], fill=(60, 64, 74, 255))
-d.rectangle([6, 5, 9, 10], fill=(70, 220, 240, 255))
-save(img, "item/restoration_pod.png")
 print("ok", len(BASE), "itens base,", len(TAGS), "tags vanilla,", len(COMPAT), "tags de compatibilidade,",
       len(kept), "arquivos de aparência preservados")
