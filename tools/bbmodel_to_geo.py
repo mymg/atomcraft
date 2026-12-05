@@ -3,7 +3,7 @@
 
 Uso: python3 tools/bbmodel_to_geo.py modelo.bbmodel saida.geo.json [textura.png]
 Faz o mesmo que "File > Export > Export GeckoLib Model" do Blockbench: grupos viram bones (x invertido),
-cubos com "export" desligado (os "dontTouch" do modelo de armadura) ficam de fora, e a textura embutida
+cubos com "export" desligado (os "dontTouch" do modelo de armadura) e grupos escondidos ficam de fora, e a textura embutida
 pode ser salva junto.
 """
 import base64, json, sys
@@ -49,6 +49,8 @@ def convert(model):
 
     def walk(node, parent):
         g = groups[node["uuid"]]
+        if g.get("visibility") is False:
+            return  # grupo escondido no Blockbench (ex.: "Old") fica de fora
         o = g.get("origin", [0, 0, 0])
         bone = {"name": g["name"], "pivot": [r(-o[0]), r(o[1]), r(o[2])]}
         if parent:
@@ -80,7 +82,7 @@ def convert(model):
         bones.append({"name": "root", "pivot": [0, 0, 0], "cubes": loose})
     return {"format_version": "1.12.0", "minecraft:geometry": [{
         "description": {"identifier": "geometry.unknown", "texture_width": width, "texture_height": height,
-                        "visible_bounds_width": 3, "visible_bounds_height": 3.5, "visible_bounds_offset": [0, 1.25, 0]},
+                        "visible_bounds_width": 4, "visible_bounds_height": 4, "visible_bounds_offset": [0, 1.5, 0]},
         "bones": bones}]}
 
 

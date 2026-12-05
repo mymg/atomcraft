@@ -421,6 +421,16 @@ final class SelfTest {
         } else {
             check(failures, false, "cápsula de restauração tem block entity");
         }
+        // Cabos só nos soquetes: virada para o norte, o soquete oeste é a parte (-1, 0, 0) pelo lado oeste
+        var podBlock = com.atomcraft.restoration.ModRestoration.POD.get();
+        var westPart = level.getBlockState(podPos.west());
+        check(failures, podBlock.connectsOn(westPart, net.minecraft.core.Direction.WEST)
+                        && !podBlock.connectsOn(westPart, net.minecraft.core.Direction.DOWN)
+                        && !podBlock.connectsOn(level.getBlockState(podPos.west().above()), net.minecraft.core.Direction.WEST)
+                        && !podBlock.connectsOn(level.getBlockState(podPos.north()), net.minecraft.core.Direction.NORTH),
+                "cápsula só aceita cabo nos soquetes");
+        check(failures, Math.abs(com.atomcraft.restoration.RestorationPodBlock.platformHeight(podState) - 0.25) < 0.01,
+                "plataforma da cápsula tem 4 px");
         level.setBlock(podPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         check(failures, level.getBlockState(podPos.offset(1, 2, 1)).isAir(), "partes da cápsula somem sem o controlador");
 

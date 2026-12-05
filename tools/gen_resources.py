@@ -865,16 +865,17 @@ MAT_LANG.update({
     "gui.atomcraft.pod_link": ("Link me", "Vincular"),
     "gui.atomcraft.pod_link_hint": ("Link this pod to you: you respawn here and it keeps your backup", "Vincula a cápsula a você: você renasce aqui e ela guarda seu backup"),
     "gui.atomcraft.pod_req_energy": ("Energy: %s FE", "Energia: %s FE"),
-    "gui.atomcraft.pod_req_elements": ("Body elements", "Elementos do corpo"),
+    "gui.atomcraft.pod_req_elements": ("Body elements stored", "Elementos do corpo guardados"),
     "gui.atomcraft.pod_req_transmitter": ("Transmitter on network", "Transmissor na rede"),
-    "gui.atomcraft.pod_req_hint": ("The transmitter needs your Network Card and must reach you when you die", "O transmissor precisa do seu Cartão de Rede e alcançar você na hora da morte"),
+    "gui.atomcraft.pod_req_hint": ("Taken from the network only when all of them are there, then kept reserved for the next restore", "Tirados da rede só quando todos estão lá, e ficam reservados para a próxima restauração"),
+    "gui.atomcraft.pod_req_transmitter_hint": ("The transmitter needs your Network Card and must reach you when you die", "O transmissor precisa do seu Cartão de Rede e alcançar você na hora da morte"),
     "gui.atomcraft.pod_holding": ("Holding a backup (waiting for respawn)", "Guardando um backup (aguardando renascer)"),
     "message.atomcraft.pod_backup_saved": ("Restoration Pod: body backup saved. You will be restored at the pod.", "Cápsula de Restauração: backup do corpo salvo. Você será restaurado na cápsula."),
     "message.atomcraft.pod_backup_failed": ("Restoration Pod: backup failed (%s). Your items were dropped.", "Cápsula de Restauração: o backup falhou (%s). Seus itens caíram."),
     "message.atomcraft.pod_restored": ("Restoration Pod: inventory and experience restored.", "Cápsula de Restauração: inventário e experiência restaurados."),
     "message.atomcraft.pod_fail.disabled": ("pod turned off", "cápsula desligada"),
     "message.atomcraft.pod_fail.no_energy": ("not enough energy", "energia insuficiente"),
-    "message.atomcraft.pod_fail.no_elements": ("missing body elements on the network", "faltam elementos do corpo na rede"),
+    "message.atomcraft.pod_fail.no_elements": ("the body elements weren't stored yet", "os elementos do corpo ainda não estavam guardados"),
     "message.atomcraft.pod_fail.no_signal": ("no Wireless Transmitter of the pod's network reached you", "nenhum Transmissor Sem Fio da rede da cápsula alcançou você"),
     "message.atomcraft.pod_fail.busy": ("the pod is holding another backup", "a cápsula está guardando outro backup"),
     "gui.atomcraft.chunks": ("Chunks", "Chunks"),
@@ -1361,7 +1362,11 @@ w("assets/atomcraft/geckolib/models/block/restoration_pod.geo.json", {"format_ve
     "bones": [{"name": "root", "pivot": [0, 0, 0], "cubes": _pod_cubes}]}]})
 w("assets/atomcraft/geckolib/animations/block/restoration_pod.animation.json",
   {"format_version": "1.8.0", "animations": {"idle": {"loop": True, "animation_length": 1.0, "bones": {}}}})
-self_drop("restoration_pod")
+# Só o controlador (parte 4) solta o item: as outras 26 partes somem junto sem soltar nada
+w("data/atomcraft/loot_table/blocks/restoration_pod.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0,
+    "entries": [{"type": "minecraft:item", "name": "atomcraft:restoration_pod"}],
+    "conditions": [{"condition": "minecraft:survives_explosion"},
+                   {"condition": "minecraft:block_state_property", "block": "atomcraft:restoration_pod", "properties": {"part": "4"}}]}]})
 shaped("restoration_pod", ["SGS", "CTC", "SBS"], {"S": "atomcraft:stainless_steel_plate", "G": "minecraft:glass", "C": CIRCUIT,
        "T": "atomcraft:wireless_transmitter", "B": "minecraft:white_bed"}, "atomcraft:restoration_pod")
 

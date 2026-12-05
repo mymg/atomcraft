@@ -6,6 +6,7 @@ Uso:  python3 tools/bbmodel_to_java.py entrada.bbmodel saida.json --texture atom
 - As UVs são reescaladas da resolução do projeto (ex.: 32x32) para o espaço 0..16 do Minecraft.
 - Faces sem textura no Blockbench são omitidas; cubos duplicados (mesma posição) são removidos.
 - Rotações em vários eixos são exportadas como {"x", "y", "z", "origin"} (formato 1.21.11+).
+- A aba Display (mão, inventário, chão) é copiada; sem ela, vale a do bloco padrão (minecraft:block/block).
 """
 import json, sys
 
@@ -50,7 +51,9 @@ def convert(src, texture, translucent=False):
             else:
                 element["rotation"] = {"x": rot[0], "y": rot[1], "z": rot[2], "origin": e.get("origin", [8, 8, 8])}
         elements.append(element)
-    out = {"textures": {"0": texture, "particle": texture}, "elements": elements}
+    out = {"parent": "minecraft:block/block", "textures": {"0": texture, "particle": texture}, "elements": elements}
+    if model.get("display"):
+        out["display"] = model["display"]  # posição na mão, no inventário etc. (aba Display do Blockbench)
     if translucent:
         out = {"parent": "minecraft:block/block", "render_type": "minecraft:translucent"} | out
     return out
