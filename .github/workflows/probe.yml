@@ -1,0 +1,21 @@
+name: Probe
+on: push
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: {distribution: temurin, java-version: 25}
+      - uses: gradle/actions/setup-gradle@v4
+      - run: |
+          chmod +x ./gradlew
+          ./gradlew compileJava -q || true
+          JAR=$(for j in $(find ~/.gradle build .gradle -name "*.jar" 2>/dev/null); do unzip -l "$j" 2>/dev/null | grep -q "templatesystem/StructureProcessor.class" && echo "$j" && break; done)
+          NF=$(find ~/.gradle -name "neoforge-*.jar" 2>/dev/null | grep -v sources | tr '\n' ':')
+          JEI=$(find ~/.gradle -name "jei-*-api*.jar" 2>/dev/null | grep -v sources | tr '\n' ':')
+          CP="$JAR:$NF:$JEI"
+          for c in net.minecraft.world.level.block.Portal net.minecraft.world.level.block.EndPortalBlock net.minecraft.world.level.block.NetherPortalBlock net.minecraft.world.level.block.entity.TheEndPortalBlockEntity net.minecraft.client.renderer.blockentity.TheEndPortalRenderer net.minecraft.client.renderer.blockentity.TheEndGatewayRenderer net.minecraft.world.level.block.EndPortalFrameBlock mezz.jei.api.registration.ISubtypeRegistration mezz.jei.api.registration.IModIngredientRegistration mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter mezz.jei.api.registration.IRecipeRegistration; do echo "== $c"; javap -cp "$CP" "$c" 2>&1 | grep -v "lambda\|^  private" | head -45; done
+          javap -cp "$CP" net.minecraft.world.entity.Entity | grep -i "setAsInsidePortal\|canUsePortal" || true
+          javap -cp "$CP" net.minecraft.world.level.block.state.BlockBehaviour | grep -i "entityInside\|getEntityInsideCollisionShape" || true
+          javap -cp "$CP" net.minecraft.world.item.context.BlockPlaceContext | grep -i "getNearestLookingDirection" || true
