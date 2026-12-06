@@ -260,6 +260,19 @@ Cobrem tubos e cabos com a aparência de outro bloco (e colisão de bloco inteir
 - Agachado + clique num bloco inteiro (sem inventário): a pilha copia a aparência dele.
 - Clique num tubo ou cabo: aplica (gasta uma). Agachado + mão vazia: tira de volta. Quebrar o tubo solta a Façade.
 
+## Moldura Ender Antiga (portal para o Fim)
+
+Encontrada nas estruturas do Fim; pode ser quebrada com picareta e levada para a base (solta o olho junto, se tiver).
+Fica virada para quem coloca (como um ejetor), então serve para portais em pé ou deitados. Monte um retângulo de
+molduras (cantos opcionais) e coloque um Olho do Ender em cada uma: a **Fenda do Fim** abre e leva ao Fim (no Fim,
+volta ao ponto de renascimento), igual ao portal original.
+- Em pé (como o portal do Nether): moldura mínima 4×5 (por dentro 2×3), até 21×21 por dentro.
+- Deitado: por dentro de 2×2 até 21×21.
+- Quebrar uma moldura fecha a fenda. Os modelos herdam os do portal do Fim original
+  (`models/block/ancient_ender_frame*.json`: troque as texturas lá para usar arte própria).
+
+As **Façades** prontas de cada bloco aparecem na aba "Façades do AtomCraft" e no JEI.
+
 ## Cápsula de Restauração
 
 Máquina de 3×3×3 (o bloco colocado é o meio da base; precisa do espaço livre). Funciona como uma cama: o jogador

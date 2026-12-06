@@ -1404,7 +1404,7 @@ for kind, kind_en, kind_pt, ingredient in PIPE_KINDS:
         prev = pipe
 w("data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"atomcraft:{b}" for b in MACHINES + ["atomic_cable", "module_bench"] + REACTOR_PARTS + MATERIAL_BLOCKS + ORE_BLOCKS + ENERGY_BLOCKS + DECOR_BLOCKS + ["restoration_pod"]]
     + [f"atomcraft:{t}_fluid_{k}" for t, *_ in FLUID_TIERS for k in ("tank", "pipe")]
-    + [f"atomcraft:{t}_{kind}" for t, *_ in FLUID_TIERS for kind, *_ in PIPE_KINDS]})
+    + [f"atomcraft:{t}_{kind}" for t, *_ in FLUID_TIERS for kind, *_ in PIPE_KINDS] + ["atomcraft:ancient_ender_frame"]})
 item_model("facade")
 shaped("facade", ["SG", "GS"], {"S": pl("steel"), "G": "minecraft:glass_pane"}, "atomcraft:facade", 8)
 MAT_LANG.update({
@@ -1422,6 +1422,30 @@ MAT_LANG.update({
     "message.atomcraft.facade_copied": ("Facade: %s", "Façade: %s"),
 })
 
+# ---------- Moldura Ender Antiga e Fenda do Fim ----------
+# Modelos herdam os do portal do Fim original (troque as texturas nestes arquivos para usar arte própria)
+w("assets/atomcraft/models/block/ancient_ender_frame.json", {"parent": "minecraft:block/end_portal_frame"})
+w("assets/atomcraft/models/block/ancient_ender_frame_eye.json", {"parent": "minecraft:block/end_portal_frame_filled"})
+_frame_rot = {"up": {}, "down": {"x": 180}, "north": {"x": 90}, "south": {"x": 90, "y": 180}, "east": {"x": 90, "y": 90}, "west": {"x": 90, "y": 270}}
+wf("assets/atomcraft/blockstates/ancient_ender_frame.json", {"variants": {
+    f"eye={str(eye).lower()},facing={f}": {"model": "atomcraft:block/ancient_ender_frame" + ("_eye" if eye else "")} | rot
+    for f, rot in _frame_rot.items() for eye in (False, True)}})
+w("assets/atomcraft/items/ancient_ender_frame.json", {"model": {"type": "minecraft:model", "model": "atomcraft:block/ancient_ender_frame"}})
+w("data/atomcraft/loot_table/blocks/ancient_ender_frame.json", {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "atomcraft:ancient_ender_frame"}], "conditions": [{"condition": "minecraft:survives_explosion"}]},
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:ender_eye"}],
+     "conditions": [{"condition": "minecraft:block_state_property", "block": "atomcraft:ancient_ender_frame", "properties": {"eye": "true"}}]}]})
+wf("assets/atomcraft/blockstates/ender_rift.json", {"variants": {"": {"model": "atomcraft:block/ender_rift"}}})
+w("assets/atomcraft/models/block/ender_rift.json", {"textures": {"particle": "minecraft:block/obsidian"}})
+MAT_LANG.update({
+    "block.atomcraft.ancient_ender_frame": ("Ancient Ender Frame", "Moldura Ender Antiga"),
+    "block.atomcraft.ender_rift": ("Ender Rift", "Fenda do Fim"),
+    "itemGroup.atomcraft.facades": ("AtomCraft Facades", "Façades do AtomCraft"),
+    "jei.atomcraft.facade_info": ("Facades cover pipes and cables with the look of a full block. Sneak + right-click a full block with a blank facade to copy its look (or take one ready from this list), then right-click a pipe or cable. Sneak + empty hand takes it back.",
+                                  "Façades cobrem tubos e cabos com a aparência de um bloco inteiro. Agachado + clique num bloco inteiro com uma Façade vazia copia a aparência (ou pegue uma pronta nesta lista); depois clique num tubo ou cabo. Agachado + mão vazia tira de volta."),
+    "jei.atomcraft.ender_frame_info": ("Found in End-themed structures. Build a rectangle of frames (corners optional; inside from 2x3 standing or 2x2 lying down, up to 21x21) and put an Eye of Ender in each: the portal to the End opens. The frame faces whoever places it.",
+                                       "Encontrada em estruturas do Fim. Monte um retângulo de molduras (cantos opcionais; por dentro de 2x3 em pé ou 2x2 deitado, até 21x21) e coloque um Olho do Ender em cada: o portal para o Fim abre. A moldura fica virada para quem a coloca."),
+})
 # ---------- Traduções ----------
 MODULE_NAMES = {"containment": ("Magnetic Containment", "Confinamento Magnético"), "injector": ("Fuel Injector", "Injetor de Combustível"),
                 "recycler": ("Hydrogen Recycler", "Reciclador de Hidrogênio"), "ignition": ("Plasma Ignition", "Ignição a Plasma")}

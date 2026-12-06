@@ -1,0 +1,56 @@
+{
+  "variants": {
+    "eye=false,facing=up": {
+      "model": "atomcraft:block/ancient_ender_frame"
+    },
+    "eye=true,facing=up": {
+      "model": "atomcraft:block/ancient_ender_frame_eye"
+    },
+    "eye=false,facing=down": {
+      "model": "atomcraft:block/ancient_ender_frame",
+      "x": 180
+    },
+    "eye=true,facing=down": {
+      "model": "atomcraft:block/ancient_ender_frame_eye",
+      "x": 180
+    },
+    "eye=false,facing=north": {
+      "model": "atomcraft:block/ancient_ender_frame",
+      "x": 90
+    },
+    "eye=true,facing=north": {
+      "model": "atomcraft:block/ancient_ender_frame_eye",
+      "x": 90
+    },
+    "eye=false,facing=south": {
+      "model": "atomcraft:block/ancient_ender_frame",
+      "x": 90,
+      "y": 180
+    },
+    "eye=true,facing=south": {
+      "model": "atomcraft:block/ancient_ender_frame_eye",
+      "x": 90,
+      "y": 180
+    },
+    "eye=false,facing=east": {
+      "model": "atomcraft:block/ancient_ender_frame",
+      "x": 90,
+      "y": 90
+    },
+    "eye=true,facing=east": {
+      "model": "atomcraft:block/ancient_ender_frame_eye",
+      "x": 90,
+      "y": 90
+    },
+    "eye=false,facing=west": {
+      "model": "atomcraft:block/ancient_ender_frame",
+      "x": 90,
+      "y": 270
+    },
+    "eye=true,facing=west": {
+      "model": "atomcraft:block/ancient_ender_frame_eye",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

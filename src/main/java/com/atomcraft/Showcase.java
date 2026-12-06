@@ -413,6 +413,22 @@ final class Showcase {
         level.setBlock(origin.offset(4, 0, 2), com.atomcraft.decor.ModDecor.LABORATORY_TILE_SLAB.get().defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(origin.offset(7, 0, 2), com.atomcraft.decor.ModDecor.LABORATORY_TILE_SLAB.get().defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(origin.offset(-7, 0, 2), com.atomcraft.decor.ModDecor.LABORATORY_CACHE.get().defaultBlockState(), Block.UPDATE_ALL);
+        // Portal do Fim de Molduras Ender Antigas (4x5 em pé, viradas para a câmera), aberto
+        var frame = com.atomcraft.endportal.ModEnderPortal.FRAME.get().defaultBlockState()
+                .setValue(com.atomcraft.endportal.EnderFrameBlock.FACING, net.minecraft.core.Direction.NORTH)
+                .setValue(com.atomcraft.endportal.EnderFrameBlock.EYE, true);
+        for (int y = 0; y <= 4; y++) {
+            for (int x = 4; x <= 7; x++) level.setBlock(origin.offset(x, y, 2), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        for (int x = 5; x <= 6; x++) {
+            level.setBlock(origin.offset(x, 0, 2), frame, Block.UPDATE_ALL);
+            level.setBlock(origin.offset(x, 4, 2), frame, Block.UPDATE_ALL);
+        }
+        for (int y = 1; y <= 3; y++) {
+            level.setBlock(origin.offset(4, y, 2), frame, Block.UPDATE_ALL);
+            level.setBlock(origin.offset(7, y, 2), frame, Block.UPDATE_ALL);
+        }
+        com.atomcraft.endportal.EnderRiftShape.tryOpen(level, origin.offset(5, 0, 2));
         // Bomba com lava dentro (visível pelo vidro) e cabos nas duas laterais
         BlockPos pumpPos = origin.offset(-5, 0, 0);
         level.setBlock(pumpPos.west(), ModBlocks.CABLE.get().defaultBlockState(), Block.UPDATE_ALL);

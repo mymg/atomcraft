@@ -351,6 +351,29 @@ final class SelfTest {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
 
+        // Portal: anel 4x5 em pé de Molduras Ender Antigas (sem cantos); o último olho abre a fenda
+        BlockPos ring = base.east(40).above(10);
+        var frameState = com.atomcraft.endportal.ModEnderPortal.FRAME.get().defaultBlockState()
+                .setValue(com.atomcraft.endportal.EnderFrameBlock.FACING, net.minecraft.core.Direction.NORTH);
+        List<BlockPos> frames = new java.util.ArrayList<>();
+        for (int x = 1; x <= 2; x++) { frames.add(ring.offset(x, 0, 0)); frames.add(ring.offset(x, 4, 0)); }
+        for (int y = 1; y <= 3; y++) { frames.add(ring.offset(0, y, 0)); frames.add(ring.offset(3, y, 0)); }
+        for (int i = 0; i < frames.size() - 1; i++) {
+            level.setBlock(frames.get(i), frameState.setValue(com.atomcraft.endportal.EnderFrameBlock.EYE, true), Block.UPDATE_ALL);
+        }
+        BlockPos lastFrame = frames.getLast();
+        level.setBlock(lastFrame, frameState, Block.UPDATE_ALL);
+        boolean opened = com.atomcraft.endportal.EnderFrameBlock.insertEye(level, lastFrame, frameState);
+        int rifts = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(ring.offset(1, 1, 0), ring.offset(2, 3, 0))) {
+            if (level.getBlockState(pos).is(com.atomcraft.endportal.ModEnderPortal.RIFT.get())) rifts++;
+        }
+        check(failures, opened && rifts == 6, "anel 4x5 com olhos abre a fenda do Fim (" + rifts + " blocos)");
+        level.setBlock(ring.offset(0, 2, 0), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        check(failures, !level.getBlockState(ring.offset(2, 2, 0)).is(com.atomcraft.endportal.ModEnderPortal.RIFT.get()),
+                "fenda some quando a moldura é quebrada");
+        for (BlockPos pos : BlockPos.betweenClosed(ring, ring.offset(3, 4, 0))) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+
         // Bomba: puxa a água de baixo (fonte infinita por padrão) e empurra para o tanque do lado
         BlockPos pump = base.east(12).above(2), pool = pump.below(), side = pump.east();
         level.setBlock(pool, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);

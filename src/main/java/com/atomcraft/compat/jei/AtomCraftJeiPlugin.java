@@ -50,6 +50,13 @@ public class AtomCraftJeiPlugin implements IModPlugin {
         return AtomCraft.id("jei");
     }
 
+    /** Façades com aparências diferentes são itens diferentes no JEI. */
+    @Override
+    public void registerItemSubtypes(mezz.jei.api.registration.ISubtypeRegistration registration) {
+        registration.registerFromDataComponentTypes(com.atomcraft.facade.ModFacades.FACADE.get(),
+                com.atomcraft.registry.ModComponents.FACADE_LOOK.get());
+    }
+
     @Override
     public void registerIngredients(mezz.jei.api.registration.IModIngredientRegistration registration) {
         registration.register(ElementIngredient.TYPE, ElementIngredient.all(), new ElementIngredient.Helper(),
@@ -72,6 +79,10 @@ public class AtomCraftJeiPlugin implements IModPlugin {
         registration.addRecipes(JeiRecipes.ALLOY, shownAlloys);
         registration.addRecipes(JeiRecipes.FUEL, shownFuels);
         registration.addRecipes(JeiRecipes.ATOMIZE, shownAtomize);
+        registration.addIngredientInfo(com.atomcraft.facade.ModFacades.FACADE.get(),
+                net.minecraft.network.chat.Component.translatable("jei.atomcraft.facade_info"));
+        registration.addIngredientInfo(com.atomcraft.endportal.ModEnderPortal.FRAME.get(),
+                net.minecraft.network.chat.Component.translatable("jei.atomcraft.ender_frame_info"));
     }
 
     @Override
