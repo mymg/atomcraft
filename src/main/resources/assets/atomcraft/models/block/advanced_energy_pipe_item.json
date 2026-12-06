@@ -1,0 +1,7 @@
+{
+  "parent": "atomcraft:block/advanced_fluid_pipe_item",
+  "textures": {
+    "pipe": "atomcraft:block/advanced_energy_pipe",
+    "particle": "atomcraft:block/advanced_energy_pipe"
+  }
+}

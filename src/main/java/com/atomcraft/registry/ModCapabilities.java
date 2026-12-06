@@ -13,6 +13,8 @@ public final class ModCapabilities {
         // Fluidos: tanques, canos, bomba e entrada de fluido do Atomizador
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.FLUID_TANK.get(), (be, side) -> be.tank());
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.FLUID_PIPE.get(), (be, side) -> be.handler(side));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.FLUID_PIPE.get(), (be, side) -> be.itemHandler(side));
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.FLUID_PIPE.get(), (be, side) -> be.energyHandler(side));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.PUMP.get(), (be, side) -> be.automation());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.PUMP.get(), (be, side) -> be.energy());
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.ATOMIZER.get(), (be, side) -> be.fluidAutomation());

@@ -378,6 +378,16 @@ final class Showcase {
             level.setBlock(firstPipe, state.setValue(com.atomcraft.fluid.PipeBlock.PROPERTIES.get(net.minecraft.core.Direction.WEST),
                     com.atomcraft.fluid.PipeConnection.PULL), Block.UPDATE_ALL);
         }
+        // Tubos de energia (em cima dos tanques) e de itens (acima deles), um de cada nível; o último com Façade de ouro
+        com.atomcraft.fluid.FluidTier[] pipeTiers = com.atomcraft.fluid.FluidTier.values();
+        for (int x = -3; x <= 3; x++) {
+            var tierHere = pipeTiers[Math.min(3, (x + 3) / 2)];
+            level.setBlock(origin.offset(x, 1, 0), com.atomcraft.fluid.ModFluids.ENERGY_PIPES.get(tierHere).get().defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(origin.offset(x, 2, 0), com.atomcraft.fluid.ModFluids.ITEM_PIPES.get(tierHere).get().defaultBlockState(), Block.UPDATE_ALL);
+        }
+        if (level.getBlockEntity(origin.offset(-3, 2, 0)) instanceof com.atomcraft.facade.FacadeHolder covered) {
+            covered.applyFacade(net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState());
+        }
         // Parede de ladrilhos de laboratório com ladrilhos iluminados (textura conectada): painel 3x3, faixa, coluna e um solto
         net.minecraft.world.level.block.state.BlockState labTile = com.atomcraft.decor.ModDecor.LABORATORY_TILE.get().defaultBlockState();
         net.minecraft.world.level.block.state.BlockState lit = com.atomcraft.decor.ModDecor.LABORATORY_ILLUMINATED_TILE.get().defaultBlockState();

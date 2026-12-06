@@ -1,0 +1,7 @@
+{
+  "parent": "atomcraft:block/basic_fluid_pipe_item",
+  "textures": {
+    "pipe": "atomcraft:block/basic_item_pipe",
+    "particle": "atomcraft:block/basic_item_pipe"
+  }
+}
