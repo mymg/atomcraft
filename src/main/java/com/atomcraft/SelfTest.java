@@ -308,6 +308,49 @@ final class SelfTest {
                         && sourceTank.tank().amount() == 4_000 - com.atomcraft.fluid.FluidTier.BASIC.pipeRate(),
                 "cano básico move 250 mB por tick (" + targetTank.tank().amount() + ")");
 
+        // Tubo de energia: energia inserida no tubo vai para a bomba do outro lado
+        BlockPos energyPipeA = base.east(4).above(4), energyPipeB = energyPipeA.east(), energyTarget = energyPipeB.east();
+        var energyPipe = com.atomcraft.fluid.ModFluids.ENERGY_PIPES.get(com.atomcraft.fluid.FluidTier.BASIC).get();
+        place(level, energyTarget, com.atomcraft.fluid.ModFluids.PUMP.get());
+        level.setBlock(energyPipeA, energyPipe.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(energyPipeB, energyPipe.defaultBlockState(), Block.UPDATE_ALL);
+        var energyIn = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Energy.BLOCK, energyPipeA, net.minecraft.core.Direction.WEST);
+        int energyMoved = 0;
+        if (energyIn != null) {
+            try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+                energyMoved = energyIn.insert(5_000, tx);
+                tx.commit();
+            }
+        }
+        var energyPump = (com.atomcraft.fluid.PumpBlockEntity) level.getBlockEntity(energyTarget);
+        check(failures, energyMoved > 0 && energyMoved <= 1_000 && energyPump.energy().getAmountAsInt() == energyMoved,
+                "tubo de energia básico entrega até 1.000 FE/t na máquina (" + energyMoved + ")");
+        // Tubo de itens: baú (puxar) → tubo → baú
+        BlockPos chestA = base.east(4).above(6), itemPipePos = chestA.east(), chestB = itemPipePos.east();
+        level.setBlock(chestA, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(chestB, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
+        ((net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(chestA)).setItem(0, new net.minecraft.world.item.ItemStack(Items.COBBLESTONE, 10));
+        var itemPipe = com.atomcraft.fluid.ModFluids.ITEM_PIPES.get(com.atomcraft.fluid.FluidTier.BASIC).get();
+        level.setBlock(itemPipePos, itemPipe.defaultBlockState(), Block.UPDATE_ALL);
+        var itemPipeState = level.getBlockState(itemPipePos);
+        level.setBlock(itemPipePos, itemPipeState.setValue(com.atomcraft.fluid.PipeBlock.PROPERTIES.get(net.minecraft.core.Direction.WEST),
+                com.atomcraft.fluid.PipeConnection.PULL), Block.UPDATE_ALL);
+        var itemPipeEntity = (com.atomcraft.fluid.PipeBlockEntity) level.getBlockEntity(itemPipePos);
+        itemPipeEntity.network().transfer(level);
+        var chestBEntity = (net.minecraft.world.level.block.entity.ChestBlockEntity) level.getBlockEntity(chestB);
+        int movedItems = 0;
+        for (int slot = 0; slot < chestBEntity.getContainerSize(); slot++) movedItems += chestBEntity.getItem(slot).getCount();
+        check(failures, movedItems == 4, "tubo de itens básico move 4 itens por vez (" + movedItems + ")");
+        // Façade: tubo coberto vira bloco inteiro; sem ela volta ao formato do tubo
+        itemPipeEntity.applyFacade(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        boolean coveredFull = level.getBlockState(itemPipePos).getShape(level, itemPipePos).equals(net.minecraft.world.phys.shapes.Shapes.block());
+        itemPipeEntity.applyFacade(null);
+        boolean uncovered = !level.getBlockState(itemPipePos).getShape(level, itemPipePos).equals(net.minecraft.world.phys.shapes.Shapes.block());
+        check(failures, coveredFull && uncovered, "façade deixa o tubo com colisão de bloco inteiro");
+        for (BlockPos pos : List.of(energyPipeA, energyPipeB, energyTarget, chestA, itemPipePos, chestB)) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+
         // Bomba: puxa a água de baixo (fonte infinita por padrão) e empurra para o tanque do lado
         BlockPos pump = base.east(12).above(2), pool = pump.below(), side = pump.east();
         level.setBlock(pool, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);

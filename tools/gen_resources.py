@@ -1124,7 +1124,7 @@ MAT_LANG.update({
     "tooltip.atomcraft.tank_mode_bucket": ("Mode: bucket (picks up and places fluids)", "Modo: balde (pega e coloca fluidos)"),
     "tooltip.atomcraft.tank_mode_block": ("Mode: block (places the tank)", "Modo: bloco (coloca o tanque)"),
     "tooltip.atomcraft.tank_hint": ("Sneak + use in the air: switch mode", "Agachado + clique no ar: troca o modo"),
-    "message.atomcraft.pipe_info": ("%2$s: %1$s · %3$s mB/t (sneak + empty hand: change)", "%2$s: %1$s · %3$s mB/t (agachado + mão vazia: muda)"),
+    "message.atomcraft.pipe_info": ("%2$s: %1$s · %3$s (sneak + empty hand: change)", "%2$s: %1$s · %3$s (agachado + mão vazia: muda)"),
     "message.atomcraft.pipe_mode": ("%s side: %s", "Lado %s: %s"),
     "pipe_mode.atomcraft.none": ("not connected", "sem conexão"),
     "pipe_mode.atomcraft.normal": ("connected (delivers)", "ligado (entrega)"),
@@ -1377,6 +1377,50 @@ w("data/atomcraft/loot_table/blocks/restoration_pod.json", {"type": "minecraft:b
                    {"condition": "minecraft:block_state_property", "block": "atomcraft:restoration_pod", "properties": {"part": "4"}}]}]})
 shaped("restoration_pod", ["SGS", "CTC", "SBS"], {"S": "atomcraft:stainless_steel_plate", "G": "minecraft:glass", "C": CIRCUIT,
        "T": "atomcraft:wireless_transmitter", "B": "minecraft:white_bed"}, "atomcraft:restoration_pod")
+
+# ---------- Tubos de energia e de itens (mesmos modelos dos canos de fluido, com outra textura) + Façade ----------
+PIPE_KINDS = [("energy_pipe", "Energy Pipe", "Tubo de Energia", "minecraft:redstone"),
+              ("item_pipe", "Item Pipe", "Tubo de Itens", "minecraft:hopper")]
+for kind, kind_en, kind_pt, ingredient in PIPE_KINDS:
+    prev = None
+    for tid, en, pt, color, metal in FLUID_TIERS:
+        pipe = f"{tid}_{kind}"
+        textures = {"pipe": f"atomcraft:block/{pipe}", "particle": f"atomcraft:block/{pipe}"}
+        for part in ("core", "side", "item"):
+            # Herda a geometria do cano de fluido do mesmo nível (modelo do usuário); só troca a textura
+            w(f"assets/atomcraft/models/block/{pipe}_{part}.json", {"parent": f"atomcraft:block/{tid}_fluid_pipe_{part}", "textures": textures})
+        parts = [{"apply": {"model": f"atomcraft:block/{pipe}_core"}}]
+        for d, rot in (("north", {}), ("east", {"y": 90}), ("south", {"y": 180}), ("west", {"y": 270}), ("up", {"x": 270}), ("down", {"x": 90})):
+            parts.append({"when": {d: "normal|pull"}, "apply": {"model": f"atomcraft:block/{pipe}_side", "uvlock": True} | rot})
+            parts.append({"when": {d: "pull"}, "apply": {"model": "atomcraft:block/fluid_pipe_pull"} | rot})
+        wf(f"assets/atomcraft/blockstates/{pipe}.json", {"multipart": parts})
+        w(f"assets/atomcraft/items/{pipe}.json", {"model": {"type": "minecraft:model", "model": f"atomcraft:block/{pipe}_item"}})
+        self_drop(pipe)
+        MAT_LANG[f"block.atomcraft.{pipe}"] = (f"{en} {kind_en}", f"{kind_pt} {pt}")
+        if prev is None:
+            shaped(pipe, ["PIP"], {"P": pl(metal), "I": ingredient}, f"atomcraft:{pipe}", 8)
+        else:
+            shaped(pipe, ["CCC", "CPC", "CCC"], {"C": f"atomcraft:{prev}", "P": pl(metal)}, f"atomcraft:{pipe}", 8)
+        prev = pipe
+w("data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"atomcraft:{b}" for b in MACHINES + ["atomic_cable", "module_bench"] + REACTOR_PARTS + MATERIAL_BLOCKS + ORE_BLOCKS + ENERGY_BLOCKS + DECOR_BLOCKS + ["restoration_pod"]]
+    + [f"atomcraft:{t}_fluid_{k}" for t, *_ in FLUID_TIERS for k in ("tank", "pipe")]
+    + [f"atomcraft:{t}_{kind}" for t, *_ in FLUID_TIERS for kind, *_ in PIPE_KINDS]})
+item_model("facade")
+shaped("facade", ["SG", "GS"], {"S": pl("steel"), "G": "minecraft:glass_pane"}, "atomcraft:facade", 8)
+MAT_LANG.update({
+    "unit.atomcraft.pipe_fluid": ("mB/t", "mB/t"),
+    "unit.atomcraft.pipe_energy": ("FE/t", "FE/t"),
+    "unit.atomcraft.pipe_item": ("items/s", "itens/s"),
+    "item.atomcraft.facade": ("Facade", "Façade"),
+    "item.atomcraft.facade_blank": ("Blank Facade", "Façade (vazia)"),
+    "item.atomcraft.facade_of": ("Facade (%s)", "Façade (%s)"),
+    "tooltip.atomcraft.facade_blank": ("Sneak + right-click a full block to copy its look", "Agachado + clique num bloco inteiro para copiar a aparência"),
+    "tooltip.atomcraft.facade_apply": ("Right-click a pipe or cable to cover it", "Clique num tubo ou cabo para cobri-lo"),
+    "tooltip.atomcraft.facade_remove": ("Sneak + empty hand on the pipe/cable: take it back", "Agachado + mão vazia no tubo/cabo: tira de volta"),
+    "message.atomcraft.facade_blank": ("Copy a block first (sneak + right-click a full block)", "Copie um bloco antes (agachado + clique num bloco inteiro)"),
+    "message.atomcraft.facade_invalid": ("Only full blocks without inventory can be facades", "Só blocos inteiros sem inventário servem de Façade"),
+    "message.atomcraft.facade_copied": ("Facade: %s", "Façade: %s"),
+})
 
 # ---------- Traduções ----------
 MODULE_NAMES = {"containment": ("Magnetic Containment", "Confinamento Magnético"), "injector": ("Fuel Injector", "Injetor de Combustível"),
@@ -2093,5 +2137,18 @@ d.rectangle([16, 0, 31, 15], fill=(170, 225, 240, 80)); d.line([18, 2, 18, 13], 
 d.rectangle([0, 16, 15, 31], fill=(40, 44, 52, 255)); d.line([7, 16, 7, 31], fill=(70, 200, 230, 255))
 d.rectangle([16, 16, 31, 31], fill=(60, 220, 240, 255))
 save(img, "block/restoration_pod.png")
+# Tubos de energia (faixa amarela) e de itens (faixa verde), provisórios
+for kind, stripe in (("energy_pipe", (240, 200, 60)), ("item_pipe", (90, 200, 110))):
+    for tid, en, pt, color, metal in FLUID_TIERS:
+        c = color + (255,)
+        img = Image.new("RGBA", (16, 16), (64, 68, 78, 255)); d = ImageDraw.Draw(img)
+        d.rectangle([5, 5, 10, 10], fill=(46, 50, 58, 255))
+        d.rectangle([6, 0, 9, 15], fill=c); d.rectangle([0, 6, 15, 9], fill=c)
+        d.rectangle([7, 0, 8, 15], fill=stripe + (255,)); d.rectangle([0, 7, 15, 8], fill=stripe + (255,))
+        save(img, f"block/{tid}_{kind}.png")
+img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+d.rectangle([2, 2, 13, 13], fill=(120, 126, 138, 255), outline=(60, 64, 72, 255))
+d.rectangle([4, 4, 11, 11], outline=(170, 230, 245, 255)); d.line([4, 11, 11, 4], fill=(170, 230, 245, 255))
+save(img, "item/facade.png")
 print("ok", len(BASE), "itens base,", len(TAGS), "tags vanilla,", len(COMPAT), "tags de compatibilidade,",
       len(kept), "arquivos de aparência preservados")

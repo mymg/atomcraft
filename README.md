@@ -236,6 +236,30 @@ Cada chunk escolhida custa 25 FE/t; sem energia, desligado ou sem permissão da 
 Na configuração (`chunkLoader`) dá para desativar o bloco por completo (útil em modpacks com FTB Chunks e afins),
 limitar o raio (0–2), o número máximo de chunks por bloco, o custo por chunk e a capacidade de energia.
 
+## Tubos de energia e de itens
+
+Mesmos níveis, modelos e modos dos canos de fluido (agachado + mão vazia no lado: normal → puxar → desligado).
+Ligam só em tubos do mesmo tipo e nível. O que entra no tubo (empurrado por um gerador, funil etc.) ou é puxado
+de um bloco em modo "puxar" vai para os blocos em modo normal, em rodízio.
+
+| Nível | Energia | Itens |
+|---|---|---|
+| Básico | 1.000 FE/t | 8 itens/s |
+| Avançado | 4.000 FE/t | 32 itens/s |
+| Elite | 16.000 FE/t | 64 itens/s |
+| Supremo | 64.000 FE/t | 128 itens/s |
+
+Receitas: 2 placas + redstone (energia) ou funil (itens) → 8; cada nível seguinte: 8 do anterior + 1 placa.
+Os modelos herdam a geometria dos canos de fluido; as texturas (`<nível>_energy_pipe.png`, `<nível>_item_pipe.png`)
+são provisórias.
+
+## Façades
+
+Cobrem tubos e cabos com a aparência de outro bloco (e colisão de bloco inteiro), sem mudar o funcionamento.
+- Receita: 2 placas de aço + 2 painéis de vidro → 8 Façades vazias.
+- Agachado + clique num bloco inteiro (sem inventário): a pilha copia a aparência dele.
+- Clique num tubo ou cabo: aplica (gasta uma). Agachado + mão vazia: tira de volta. Quebrar o tubo solta a Façade.
+
 ## Cápsula de Restauração
 
 Máquina de 3×3×3 (o bloco colocado é o meio da base; precisa do espaço livre). Funciona como uma cama: o jogador

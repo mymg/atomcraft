@@ -21,8 +21,8 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Cabo Atômico: liga máquinas e Drives numa mesma rede de elementos. */
-public class CableBlock extends Block implements NetworkNode {
+/** Cabo Atômico: liga máquinas e Drives numa mesma rede de elementos. Aceita Façade (aparência de outro bloco). */
+public class CableBlock extends Block implements NetworkNode, net.minecraft.world.level.block.EntityBlock {
 
     public static final Map<Direction, BooleanProperty> PROPERTIES = new EnumMap<>(Map.of(
             Direction.NORTH, BlockStateProperties.NORTH,
@@ -71,7 +71,30 @@ public class CableBlock extends Block implements NetworkNode {
     }
 
     @Override
+    public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new com.atomcraft.facade.CableBlockEntity(pos, state);
+    }
+
+    /** Segurando uma Façade, o clique vai para o item (aplica a Façade). */
+    @Override
+    protected net.minecraft.world.InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state,
+            net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        if (stack.getItem() instanceof com.atomcraft.facade.FacadeItem) return net.minecraft.world.InteractionResult.PASS;
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
+    /** Agachado + mão vazia tira a Façade. */
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
+            net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        if (com.atomcraft.facade.FacadeHolder.tryRemove(level, pos, player)) return net.minecraft.world.InteractionResult.SUCCESS;
+        return super.useWithoutItem(state, level, pos, player, hit);
+    }
+
+    @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (com.atomcraft.facade.FacadeHolder.covered(level, pos)) return Shapes.block();
         return shapeCache.computeIfAbsent(state, s -> {
             VoxelShape shape = CORE;
             for (var entry : PROPERTIES.entrySet()) {

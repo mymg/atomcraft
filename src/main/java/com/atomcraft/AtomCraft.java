@@ -41,6 +41,7 @@ public class AtomCraft {
         com.atomcraft.fluid.ModFluids.init();
         com.atomcraft.decor.ModDecor.init();
         com.atomcraft.restoration.ModRestoration.init();
+        com.atomcraft.facade.ModFacades.init();
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);

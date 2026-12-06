@@ -19,6 +19,11 @@ public final class ModComponents {
                     builder -> builder.persistent(Composition.CODEC).networkSynchronized(Composition.STREAM_CODEC));
 
     /** Partição de um disco (quais elementos aceita e quanto de cada). */
+    /** Aparência guardada numa Façade. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.world.level.block.state.BlockState>> FACADE_LOOK =
+            COMPONENTS.registerComponentType("facade_look", builder -> builder.persistent(net.minecraft.world.level.block.state.BlockState.CODEC)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.idMapper(net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY)));
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<DiskPartition>> DISK_PARTITION =
             COMPONENTS.registerComponentType("disk_partition",
                     builder -> builder.persistent(DiskPartition.CODEC).networkSynchronized(DiskPartition.STREAM_CODEC));

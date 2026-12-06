@@ -131,6 +131,14 @@
     "atomcraft:elite_fluid_tank",
     "atomcraft:elite_fluid_pipe",
     "atomcraft:ultimate_fluid_tank",
-    "atomcraft:ultimate_fluid_pipe"
+    "atomcraft:ultimate_fluid_pipe",
+    "atomcraft:basic_energy_pipe",
+    "atomcraft:basic_item_pipe",
+    "atomcraft:advanced_energy_pipe",
+    "atomcraft:advanced_item_pipe",
+    "atomcraft:elite_energy_pipe",
+    "atomcraft:elite_item_pipe",
+    "atomcraft:ultimate_energy_pipe",
+    "atomcraft:ultimate_item_pipe"
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "atomcraft:block/ultimate_fluid_pipe_side",
+  "textures": {
+    "pipe": "atomcraft:block/ultimate_energy_pipe",
+    "particle": "atomcraft:block/ultimate_energy_pipe"
+  }
+}

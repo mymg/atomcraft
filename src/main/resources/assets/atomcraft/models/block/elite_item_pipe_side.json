@@ -1,0 +1,7 @@
+{
+  "parent": "atomcraft:block/elite_fluid_pipe_side",
+  "textures": {
+    "pipe": "atomcraft:block/elite_item_pipe",
+    "particle": "atomcraft:block/elite_item_pipe"
+  }
+}

@@ -22,6 +22,9 @@ public final class ModFluids {
     public static final Map<FluidTier, DeferredItem<TankItem>> TANK_ITEMS = new EnumMap<>(FluidTier.class);
     public static final Map<FluidTier, DeferredBlock<PipeBlock>> PIPES = new EnumMap<>(FluidTier.class);
     public static final Map<FluidTier, DeferredItem<BlockItem>> PIPE_ITEMS = new EnumMap<>(FluidTier.class);
+    /** Tubos de energia e de itens (os de fluido estão em {@link #PIPES}). */
+    public static final Map<FluidTier, DeferredBlock<PipeBlock>> ENERGY_PIPES = new EnumMap<>(FluidTier.class);
+    public static final Map<FluidTier, DeferredBlock<PipeBlock>> ITEM_PIPES = new EnumMap<>(FluidTier.class);
     public static final List<DeferredItem<? extends Item>> TAB_ORDER = new ArrayList<>();
 
     public static final DeferredBlock<PumpBlock> PUMP = ModBlocks.BLOCKS.registerBlock("pump", PumpBlock::new,
@@ -42,14 +45,22 @@ public final class ModFluids {
             TANK_ITEMS.put(tier, tankItem);
             TAB_ORDER.add(tankItem);
         }
-        for (FluidTier tier : FluidTier.values()) {
-            DeferredBlock<PipeBlock> pipe = ModBlocks.BLOCKS.registerBlock(tier.id() + "_fluid_pipe",
-                    properties -> new PipeBlock(tier, properties),
-                    properties -> properties.mapColor(MapColor.METAL).strength(0.5f).sound(SoundType.METAL).noOcclusion());
-            PIPES.put(tier, pipe);
-            DeferredItem<BlockItem> pipeItem = ModItems.ITEMS.registerSimpleBlockItem(pipe);
-            PIPE_ITEMS.put(tier, pipeItem);
-            TAB_ORDER.add(pipeItem);
+        for (PipeType type : PipeType.values()) {
+            for (FluidTier tier : FluidTier.values()) {
+                DeferredBlock<PipeBlock> pipe = ModBlocks.BLOCKS.registerBlock(tier.id() + "_" + type.suffix(),
+                        properties -> new PipeBlock(type, tier, properties),
+                        properties -> properties.mapColor(MapColor.METAL).strength(0.5f).sound(SoundType.METAL).noOcclusion());
+                DeferredItem<BlockItem> pipeItem = ModItems.ITEMS.registerSimpleBlockItem(pipe);
+                switch (type) {
+                    case FLUID -> {
+                        PIPES.put(tier, pipe);
+                        PIPE_ITEMS.put(tier, pipeItem);
+                    }
+                    case ENERGY -> ENERGY_PIPES.put(tier, pipe);
+                    case ITEM -> ITEM_PIPES.put(tier, pipe);
+                }
+                TAB_ORDER.add(pipeItem);
+            }
         }
     }
 
@@ -58,7 +69,8 @@ public final class ModFluids {
     }
 
     public static Block[] pipeBlocks() {
-        return PIPES.values().stream().map(DeferredBlock::get).toArray(Block[]::new);
+        return java.util.stream.Stream.of(PIPES, ENERGY_PIPES, ITEM_PIPES).flatMap(map -> map.values().stream())
+                .map(DeferredBlock::get).toArray(Block[]::new);
     }
 
     public static void init() {}

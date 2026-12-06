@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "CPC",
+    "CCC"
+  ],
+  "key": {
+    "C": "atomcraft:elite_energy_pipe",
+    "P": "atomcraft:superalloy_plate"
+  },
+  "result": {
+    "id": "atomcraft:ultimate_energy_pipe",
+    "count": 8
+  }
+}

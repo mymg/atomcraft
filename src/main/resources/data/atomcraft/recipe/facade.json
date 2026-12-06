@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SG",
+    "GS"
+  ],
+  "key": {
+    "S": "atomcraft:steel_plate",
+    "G": "minecraft:glass_pane"
+  },
+  "result": {
+    "id": "atomcraft:facade",
+    "count": 8
+  }
+}
