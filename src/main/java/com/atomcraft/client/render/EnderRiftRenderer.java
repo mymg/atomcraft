@@ -15,9 +15,29 @@ import net.minecraft.core.Direction;
  */
 public class EnderRiftRenderer extends TheEndPortalRenderer {
 
+    /** Estado com o eixo da fenda. */
+    public static class RiftState extends EndPortalRenderState {
+        public Direction.Axis axis = Direction.Axis.Y;
+    }
+
+    @Override
+    public EndPortalRenderState createRenderState() {
+        return new RiftState();
+    }
+
+    @Override
+    public void extractRenderState(net.minecraft.world.level.block.entity.TheEndPortalBlockEntity blockEntity, EndPortalRenderState state,
+                                   float partialTick, net.minecraft.world.phys.Vec3 cameraPos,
+                                   net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+        super.extractRenderState(blockEntity, state, partialTick, cameraPos, breakProgress);
+        if (state instanceof RiftState rift && blockEntity.getBlockState().hasProperty(EnderRiftBlock.AXIS)) {
+            rift.axis = blockEntity.getBlockState().getValue(EnderRiftBlock.AXIS);
+        }
+    }
+
     @Override
     public void submit(EndPortalRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        Direction.Axis axis = state.blockState.hasProperty(EnderRiftBlock.AXIS) ? state.blockState.getValue(EnderRiftBlock.AXIS) : Direction.Axis.Y;
+        Direction.Axis axis = state instanceof RiftState rift ? rift.axis : Direction.Axis.Y;
         poseStack.pushPose();
         if (axis != Direction.Axis.Y) {
             poseStack.translate(0.5, 0.5, 0.5);
