@@ -40,6 +40,7 @@ public final class ModCreativeTab {
                 output.accept(ModItems.ALLOY_FORGE.get());
                 output.accept(ModItems.CHUNK_LOADER.get());
                 output.accept(com.atomcraft.restoration.ModRestoration.POD_ITEM.get());
+                output.accept(com.atomcraft.endportal.ModEnderPortal.FRAME_ITEM.get());
                 for (var item : com.atomcraft.fluid.ModFluids.TAB_ORDER) output.accept(item.get());
                 for (var cell : java.util.List.of(ModItems.BASIC_ENERGY_CELL, ModItems.ADVANCED_ENERGY_CELL, ModItems.ELITE_ENERGY_CELL)) {
                     output.accept(cell.get());
@@ -103,4 +104,25 @@ public final class ModCreativeTab {
             .build());
 
     private ModCreativeTab() {}
+
+    /** Façades: uma de cada bloco que pode servir de aparência (o JEI mostra todas a partir desta aba). */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> FACADES = TABS.register("facades", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.atomcraft.facades"))
+            .icon(() -> com.atomcraft.facade.FacadeItem.of(net.minecraft.world.level.block.Blocks.BRICKS.defaultBlockState(), 1))
+            .withTabsBefore(EQUIPMENT.getKey())
+            .displayItems((parameters, output) -> {
+                output.accept(com.atomcraft.facade.ModFacades.FACADE.get());
+                for (net.minecraft.world.level.block.Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+                    if (block.asItem() == net.minecraft.world.item.Items.AIR) continue;
+                    var state = block.defaultBlockState();
+                    try {
+                        if (com.atomcraft.facade.FacadeHolder.validLook(state, net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO)) {
+                            output.accept(com.atomcraft.facade.FacadeItem.of(state, 1));
+                        }
+                    } catch (RuntimeException ignored) {
+                        // bloco de outro mod que não aceita ser consultado fora do mundo
+                    }
+                }
+            })
+            .build());
 }

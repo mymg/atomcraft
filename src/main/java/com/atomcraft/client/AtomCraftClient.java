@@ -59,6 +59,12 @@ public class AtomCraftClient {
         EquipmentClient.register(modBus);
     }
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void registerRift(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer((net.minecraft.world.level.block.entity.BlockEntityType) com.atomcraft.endportal.ModEnderPortal.RIFT_ENTITY.get(),
+                context -> new com.atomcraft.client.render.EnderRiftRenderer());
+    }
+
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.FUSION_REACTOR.get(), FusionReactorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ANALYZER.get(), AnalyzerRenderer::new);
@@ -70,6 +76,7 @@ public class AtomCraftClient {
         event.registerBlockEntityRenderer(ModBlockEntities.PUMP.get(), com.atomcraft.client.render.FluidBoxRenderer::pump);
         event.registerBlockEntityRenderer(ModBlockEntities.ENERGY_MATRIX.get(), com.atomcraft.client.render.EnergyMatrixRenderer::new);
         event.registerBlockEntityRenderer(com.atomcraft.restoration.ModRestoration.POD_ENTITY.get(), com.atomcraft.client.render.RestorationPodRenderer::new);
+        registerRift(event);
         event.registerBlockEntityRenderer(ModBlockEntities.QUANTUM_REPLICATOR.get(), com.atomcraft.client.render.QuantumReplicatorRenderer::new);
     }
 
