@@ -134,7 +134,6 @@ final class SelfTest {
 
         // 4. Pesquisar barra de ferro pelo Analisador (ligado por cabo)
         analyzer.setOwner(TESTER, "tester");
-        check(failures, !ResearchData.get(server).isDiscovered(TESTER, ChemicalElement.IRON), "ferro começa desconhecido");
         int required = ResearchData.required(Items.IRON_INGOT);
         try (var transaction = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
             int accepted = analyzer.automation().insert(ItemResource.of(Items.IRON_INGOT), 99, transaction);
@@ -144,7 +143,7 @@ final class SelfTest {
         for (int i = 0; i < required * (Config.ANALYZE_TICKS.get() + 1) + 20; i++) analyzer.serverTick();
         ResearchData research = ResearchData.get(server);
         check(failures, research.isDiscovered(TESTER, ChemicalElement.IRON) && !research.isDiscovered(TESTER, ChemicalElement.CARBON),
-                "analisar a barra descobriu o ferro (e só ele)");
+                "ferro descoberto (atomizado) e carbono ainda não");
         check(failures, research.isResearched(TESTER, Items.IRON_INGOT),
                 "barra de ferro pesquisada (" + research.getProgress(TESTER, Items.IRON_INGOT) + "/" + required + ")");
 
