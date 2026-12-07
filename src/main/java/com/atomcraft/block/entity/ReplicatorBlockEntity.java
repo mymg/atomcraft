@@ -81,7 +81,7 @@ public class ReplicatorBlockEntity extends MachineBlockEntity implements EnergyR
     /** Replicador Quântico: estrutura montada (verificada a cada segundo; os outros níveis estão sempre "formados"). */
     private boolean formed;
     private int structureTimer;
-    /** Portas Quânticas da estrutura (ligam o multibloco à rede, energia e itens). */
+    /** Pontos de conexão da estrutura (ligam o multibloco à rede, energia e itens). */
     private final java.util.List<BlockPos> ports = new java.util.ArrayList<>();
 
     private final ContainerData data = new ContainerData() {
@@ -151,9 +151,14 @@ public class ReplicatorBlockEntity extends MachineBlockEntity implements EnergyR
         formed = result.formed();
         if (formed) com.atomcraft.block.StructurePartBlock.setFormed(level, result.members(), true);
         ports.clear();
-        ports.addAll(result.ports());
+        if (formed) ports.addAll(result.ports());
+        // Lado de fora de cada ponto de conexão (o centro da camada de baixo fica atrás dele)
+        BlockPos center = com.atomcraft.replication.QuantumStructure.toWorld(worldPosition,
+                state.getValue(com.atomcraft.block.MachineBlock.FACING), 1, 0, 1);
         for (BlockPos pos : ports) {
-            if (level.getBlockEntity(pos) instanceof QuantumPortBlockEntity port) port.setController(worldPosition);
+            for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                if (center.relative(direction).equals(pos)) com.atomcraft.block.QuantumPartBlock.setPort(level, pos, direction);
+            }
         }
         setStateFlag(com.atomcraft.block.QuantumReplicatorBlock.FORMED, formed);
         if (changed) {
@@ -170,6 +175,7 @@ public class ReplicatorBlockEntity extends MachineBlockEntity implements EnergyR
         for (var slot : com.atomcraft.replication.QuantumStructure.blueprint(worldPosition,
                 getBlockState().getValue(com.atomcraft.block.MachineBlock.FACING))) all.add(slot.pos());
         com.atomcraft.block.StructurePartBlock.setFormed(level, all, false);
+        for (BlockPos pos : all) com.atomcraft.block.QuantumPartBlock.setPort(level, pos, null);
     }
 
     public java.util.List<BlockPos> ports() {

@@ -20,10 +20,10 @@ import java.util.Map;
  * y 0..2 (de baixo para cima) e z 0..2 (da frente para o fundo). O controlador fica
  * no meio da face da frente da camada de baixo (1, 0, 0), virado para fora.
  * <pre>
- * 'C' carcaça   'P' carcaça ou Porta Quântica   'G' vidro quântico (ou carcaça)   'X' núcleo   'K' controlador
+ * 'C' carcaça   'P' carcaça que vira ponto de conexão   'G' vidro quântico (ou carcaça)   'X' núcleo   'K' controlador
  * </pre>
- * Camada de baixo: carcaça, com Portas Quânticas possíveis só no meio das outras três faces (onde o
- * modelo tem os conectores). Camada do meio: carcaça nos cantos, vidro no meio das faces e o núcleo no
+ * Camada de baixo: carcaça; as do meio das outras três faces (onde o modelo tem os conectores) viram,
+ * com a estrutura formada, pontos de conexão para cabos e canos. Camada do meio: carcaça nos cantos, vidro no meio das faces e o núcleo no
  * centro. Camada de cima: só carcaça.
  */
 public final class QuantumStructure {
@@ -71,13 +71,11 @@ public final class QuantumStructure {
 
     private static boolean accepts(char c, @Nullable QuantumPart actual) {
         if (actual == null) return false;
-        // Portas Quânticas só no meio das faces da camada de baixo
-        if (actual == QuantumPart.PORT) return c == 'P';
         if (c == 'G') return actual == QuantumPart.GLASS || actual == QuantumPart.CASING;
         return actual == expected(c);
     }
 
-    /** Posições onde pode ir uma Porta Quântica (meio das faces da camada de baixo). */
+    /** Pontos de conexão (meio das faces da camada de baixo). */
     public static List<BlockPos> portSlots(BlockPos controller, Direction facing) {
         List<BlockPos> slots = new ArrayList<>();
         for (int z = 0; z < SIZE; z++) {
@@ -124,7 +122,7 @@ public final class QuantumStructure {
                     if (!accepts(c, actual)) {
                         missing.add(new Slot(pos, want));
                     } else {
-                        if (actual == QuantumPart.PORT) ports.add(pos);
+                        if (c == 'P') ports.add(pos);
                         if (actual != QuantumPart.CONTROLLER) members.add(pos);
                     }
                 }

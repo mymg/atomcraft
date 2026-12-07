@@ -36,9 +36,6 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.atomcraft.block.entity.MatrixPortBlockEntity>> MATRIX_PORT =
             BLOCK_ENTITIES.register("matrix_port", () -> new BlockEntityType<>(com.atomcraft.block.entity.MatrixPortBlockEntity::new,
                     ModBlocks.MATRIX_PORT.get()));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.atomcraft.block.entity.QuantumPortBlockEntity>> QUANTUM_PORT =
-            BLOCK_ENTITIES.register("quantum_port", () -> new BlockEntityType<>(com.atomcraft.block.entity.QuantumPortBlockEntity::new,
-                    ModBlocks.QUANTUM_PORT.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.atomcraft.block.entity.ModuleBenchBlockEntity>> MODULE_BENCH =
             BLOCK_ENTITIES.register("module_bench", () -> new BlockEntityType<>(com.atomcraft.block.entity.ModuleBenchBlockEntity::new,
                     com.atomcraft.equipment.ModEquipment.MODULE_BENCH.get()));

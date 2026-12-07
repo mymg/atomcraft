@@ -193,9 +193,26 @@ public class AtomizerBlockEntity extends MachineBlockEntity implements EnergyRec
                 } else {
                     buffer.shrink(currentSlot, 1);
                 }
+                discoverElements(result);
             }
         }
         setChanged();
+    }
+
+    /** Atomizar também revela ao dono os elementos que ainda não conhecia (como analisar). */
+    private void discoverElements(com.atomcraft.chemistry.Composition result) {
+        if (owner == null || level == null || level.getServer() == null) return;
+        var research = com.atomcraft.research.ResearchData.get(level.getServer());
+        java.util.List<com.atomcraft.chemistry.ChemicalElement> discovered = research.discover(owner, result);
+        if (discovered.isEmpty()) return;
+        net.minecraft.server.level.ServerPlayer player = onlineOwner();
+        if (player != null) {
+            for (var element : discovered) {
+                player.sendSystemMessage(Component.translatable("message.atomcraft.element_discovered",
+                        Component.translatable(element.translationKey()), element.symbol()).withStyle(net.minecraft.ChatFormatting.AQUA));
+            }
+            com.atomcraft.network.ModNetwork.syncResearch(player);
+        }
     }
 
     @Override
