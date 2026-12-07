@@ -275,7 +275,7 @@ for b in MACHINES:
 
 # Peças do Reator de Fusão (cubos simples; somem quando o reator forma)
 REACTOR_PARTS = ["reactor_casing", "reactor_glass", "magnetic_coil", "central_solenoid", "reactor_port",
-                 "quantum_casing", "quantum_glass", "quantum_core", "quantum_port"]
+                 "quantum_casing", "quantum_glass", "quantum_core"]
 for b in REACTOR_PARTS:
     w(f"assets/atomcraft/blockstates/{b}.json", {"variants": {"": {"model": f"atomcraft:block/{b}"}}})
     model = {"parent": "minecraft:block/cube_all", "textures": {"all": f"atomcraft:block/{b}"}}
@@ -484,7 +484,6 @@ shaped("advanced_replicator", ["PCP", "DRD", "PCP"], {"P": plate("stainless_stee
 shaped("quantum_replicator", ["SCS", "EAE", "SCS"], {"S": plate("superalloy"), "C": CIRCUIT, "E": "minecraft:echo_shard", "A": "atomcraft:advanced_replicator"}, "atomcraft:quantum_replicator")
 shaped("quantum_casing", ["TDT", "DRD", "TDT"], {"T": plate("titanium_alloy"), "D": plate("duralumin"), "R": RED}, "atomcraft:quantum_casing", 8)
 shaped("quantum_glass", ["CGC", "GAG", "CGC"], {"C": "atomcraft:quantum_casing", "G": "minecraft:glass", "A": AME}, "atomcraft:quantum_glass", 4)
-shaped("quantum_port", ["CWC", "HBH", "CWC"], {"C": "atomcraft:quantum_casing", "W": WIRE, "H": "minecraft:hopper", "B": "atomcraft:atomic_cable"}, "atomcraft:quantum_port", 2)
 shaped("quantum_core", ["TCT", "ENE", "TCT"], {"T": plate("tungsten_carbide"), "C": CIRCUIT, "E": "minecraft:echo_shard", "N": "minecraft:nether_star"}, "atomcraft:quantum_core")
 shaped("replicator", ["PCP", "ERE", "PDP"], {"P": plate("steel"), "C": CIRCUIT, "E": "minecraft:ender_pearl", "R": "minecraft:redstone_block", "D": "minecraft:diamond"}, "atomcraft:replicator")
 shaped("drive", ["IRI", "ICI", "IAI"], {"I": IRON, "R": RED, "C": "minecraft:chest", "A": AME}, "atomcraft:drive")
@@ -1323,24 +1322,33 @@ LAB_NANO_POOL = {"rolls": 1, "entries":
     [{"type": "minecraft:item", "name": f"atomcraft:{item}", "weight": 1, "functions": [] if item.endswith("katana") else [
         {"function": "minecraft:set_damage", "damage": {"type": "minecraft:uniform", "min": 0.35, "max": 0.8}}]} for item in _nano]
     + [{"type": "minecraft:empty", "weight": round(len(_nano) * (1 - NANO_LAB_CHANCE) / NANO_LAB_CHANCE)}]}
-wf("data/atomcraft/loot_table/chests/research_lab_nether.json", {"type": "minecraft:chest", "pools": LAB_COMMON_POOLS + LAB_SCHEMATIC_POOLS})
-wf("data/atomcraft/loot_table/chests/research_lab_nether_rare.json", {"type": "minecraft:chest",
-    "pools": LAB_COMMON_POOLS + LAB_SCHEMATIC_POOLS + [LAB_NANO_POOL]})
-# Worldgen: subterrâneo (y -40 a 0, onde há mais cavernas), em qualquer bioma do Overworld
-wf("data/atomcraft/worldgen/processor_list/research_lab_nether.json", {"processors": [
-    {"processor_type": "atomcraft:rare_cache", "loot_table": "atomcraft:chests/research_lab_nether_rare"}]})
-wf("data/atomcraft/worldgen/template_pool/research_lab_nether.json", {"fallback": "minecraft:empty", "elements": [
-    {"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": "atomcraft:research_lab_nether",
-                              "processors": "atomcraft:research_lab_nether", "projection": "rigid"}}]})
-wf("data/atomcraft/worldgen/structure/research_lab_nether.json", {
-    "type": "minecraft:jigsaw", "biomes": "#atomcraft:has_structure/research_lab_nether", "step": "underground_structures",
-    "spawn_overrides": {}, "terrain_adaptation": "beard_box", "start_pool": "atomcraft:research_lab_nether", "size": 1,
-    "start_height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": -40}, "max_inclusive": {"absolute": 0}},
-    "max_distance_from_center": 80, "use_expansion_hack": False})
-wf("data/atomcraft/worldgen/structure_set/research_lab_nether.json", {
-    "structures": [{"structure": "atomcraft:research_lab_nether", "weight": 1}],
-    "placement": {"type": "minecraft:random_spread", "spacing": 32, "separation": 12, "salt": 1874203561}})
-wf("data/atomcraft/tags/worldgen/biome/has_structure/research_lab_nether.json", {"values": ["#minecraft:is_overworld"]})
+def research_lab(name, schematic_sources, salt):
+    """Laboratório subterrâneo (NBT do usuário): loot comum + esquemas das estruturas indicadas (mesma chance) e um
+    Cache "raro" por laboratório com chance de peça Nano Desgastada; worldgen no Overworld, y -40 a 0."""
+    schematics = [{"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": round(c, 4)}],
+                   "entries": [{"type": "minecraft:item", "name": f"atomcraft:{item}"}]}
+                  for item, c in _schematic_chances(schematic_sources).items()]
+    wf(f"data/atomcraft/loot_table/chests/{name}.json", {"type": "minecraft:chest", "pools": LAB_COMMON_POOLS + schematics})
+    wf(f"data/atomcraft/loot_table/chests/{name}_rare.json", {"type": "minecraft:chest",
+        "pools": LAB_COMMON_POOLS + schematics + [LAB_NANO_POOL]})
+    wf(f"data/atomcraft/worldgen/processor_list/{name}.json", {"processors": [
+        {"processor_type": "atomcraft:rare_cache", "loot_table": f"atomcraft:chests/{name}_rare"}]})
+    wf(f"data/atomcraft/worldgen/template_pool/{name}.json", {"fallback": "minecraft:empty", "elements": [
+        {"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": f"atomcraft:{name}",
+                                  "processors": f"atomcraft:{name}", "projection": "rigid"}}]})
+    wf(f"data/atomcraft/worldgen/structure/{name}.json", {
+        "type": "minecraft:jigsaw", "biomes": f"#atomcraft:has_structure/{name}", "step": "underground_structures",
+        "spawn_overrides": {}, "terrain_adaptation": "beard_box", "start_pool": f"atomcraft:{name}", "size": 1,
+        "start_height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": -40}, "max_inclusive": {"absolute": 0}},
+        "max_distance_from_center": 80, "use_expansion_hack": False})
+    wf(f"data/atomcraft/worldgen/structure_set/{name}.json", {
+        "structures": [{"structure": f"atomcraft:{name}", "weight": 1}],
+        "placement": {"type": "minecraft:random_spread", "spacing": 32, "separation": 12, "salt": salt}})
+    wf(f"data/atomcraft/tags/worldgen/biome/has_structure/{name}.json", {"values": ["#minecraft:is_overworld"]})
+
+# Laboratório de Pesquisa do Nether (Fortaleza + Bastião) e do Fim (Cidade do Fim)
+research_lab("research_lab_nether", ["fortress", "bastion"], 1874203561)
+research_lab("research_lab_end", ["end"], 562918407)
 
 # ---------- Cápsula de Restauração (3x3x3, GeckoLib) ----------
 # O bloco não tem modelo próprio (o controlador desenha o modelo GeckoLib); o "" vale para todos os estados.
@@ -1520,7 +1528,6 @@ common = {
     "block.atomcraft.quantum_casing": ("Quantum Casing", "Carcaça Quântica"),
     "block.atomcraft.quantum_glass": ("Quantum Glass", "Vidro Quântico"),
     "block.atomcraft.quantum_core": ("Quantum Core", "Núcleo Quântico"),
-    "block.atomcraft.quantum_port": ("Quantum Port", "Porta Quântica"),
     "replicator_tier.atomcraft.basic": ("Atomic", "Atômico"),
     "replicator_tier.atomcraft.advanced": ("Advanced", "Avançado"),
     "replicator_tier.atomcraft.quantum": ("Quantum", "Quântico"),
@@ -1989,9 +1996,6 @@ for suffix, glow in (("", (90, 80, 40, 255)), ("_on", MC)):
     d.rectangle([4, 4, 11, 11], outline=glow); d.polygon([(8, 4), (5, 8), (8, 8), (7, 11), (10, 7), (7, 7)], fill=glow)
     save(img, f"block/energy_matrix_front{suffix}.png")
 
-img, d = frame(); d.rectangle([3, 3, 12, 12], fill=(20, 30, 28, 255), outline=(90, 208, 160, 255))
-d.rectangle([6, 6, 9, 9], fill=(90, 208, 160, 255)); d.line([(3, 8), (5, 8)], fill=(190, 110, 255, 255)); d.line([(10, 8), (12, 8)], fill=(190, 110, 255, 255))
-save(img, "block/quantum_port.png")
 
 # Ferramentas, armaduras e equipamentos (provisórios)
 WOOD = (120, 84, 46, 255)

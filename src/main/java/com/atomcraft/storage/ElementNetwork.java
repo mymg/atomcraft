@@ -70,6 +70,11 @@ public final class ElementNetwork {
                 }
             }
             BlockState here = level.getBlockState(pos);
+            if (here.getBlock() instanceof NetworkNode node && node.isNetworkNode(here)) {
+                for (BlockPos linked : node.linkedNodes(level, pos, here)) {
+                    if (visited.size() < MAX_NODES && level.isLoaded(linked) && visited.add(linked.immutable())) queue.add(linked.immutable());
+                }
+            }
             for (Direction direction : Direction.values()) {
                 BlockPos next = pos.relative(direction);
                 if (visited.contains(next) || visited.size() >= MAX_NODES || !level.isLoaded(next)) continue;

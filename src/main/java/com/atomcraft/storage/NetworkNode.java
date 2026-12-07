@@ -19,6 +19,12 @@ public interface NetworkNode {
         return true;
     }
 
+    /** Outros nós ligados a este sem se encostar (ex.: pontos de conexão de um multibloco → controlador). */
+    default java.util.Collection<net.minecraft.core.BlockPos> linkedNodes(net.minecraft.world.level.Level level,
+            net.minecraft.core.BlockPos pos, BlockState state) {
+        return java.util.List.of();
+    }
+
     static boolean connects(BlockState state) {
         return state.getBlock() instanceof NetworkNode node && node.isNetworkNode(state);
     }

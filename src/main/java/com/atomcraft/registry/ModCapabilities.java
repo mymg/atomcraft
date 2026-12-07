@@ -34,8 +34,15 @@ public final class ModCapabilities {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MODULE_BENCH.get(), (be, side) -> be.energy());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.CHUNK_LOADER.get(), (be, side) -> be.energy());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, com.atomcraft.restoration.ModRestoration.POD_ENTITY.get(), (be, side) -> be.energy());
-        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.QUANTUM_PORT.get(), (be, side) -> be.energy());
-        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntities.QUANTUM_PORT.get(), (be, side) -> be.items());
+        // Pontos de conexão do Replicador Quântico (carcaças do meio das faces de baixo, com a estrutura formada)
+        event.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) -> {
+            var replicator = com.atomcraft.block.QuantumPartBlock.controllerOf(level, pos, state);
+            return replicator == null ? null : replicator.energy();
+        }, ModBlocks.QUANTUM_CASING.get());
+        event.registerBlock(Capabilities.Item.BLOCK, (level, pos, state, be, side) -> {
+            var replicator = com.atomcraft.block.QuantumPartBlock.controllerOf(level, pos, state);
+            return replicator == null ? null : replicator.automation();
+        }, ModBlocks.QUANTUM_CASING.get());
         for (var type : java.util.List.of(ModBlockEntities.ADVANCED_REPLICATOR.get(), ModBlockEntities.QUANTUM_REPLICATOR.get())) {
             event.registerBlockEntity(Capabilities.Item.BLOCK, type, (be, side) -> be.automation());
             event.registerBlockEntity(Capabilities.Energy.BLOCK, type, (be, side) -> be.energy());

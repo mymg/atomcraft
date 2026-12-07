@@ -10,7 +10,8 @@ copiar e usa o **Replicador Atômico** para criá-los de novo a partir dos eleme
    Máquinas, Drives e **Cabos Atômicos** que se encostam formam uma única rede, como no Applied Energistics.
 2. **Atomize.** O **Atomizador** tem um buffer de 21 slots. Coloque itens à mão ou por hopper, pipe ou esteira.
    Cada item é decomposto e seus elementos vão para os discos, gastando um pouco de energia FE.
-   Itens danificados rendem proporcionalmente à durabilidade.
+   Itens danificados rendem proporcionalmente à durabilidade. Atomizar um item com um elemento que você ainda
+   não conhece **descobre** esse elemento (como no Analisador), então dá para chegar ao aço sem consultar nada.
 3. **Pesquise.** O **Analisador** pesquisa itens para quem colocou a máquina, como no modo Journey do Terraria.
    Cada unidade analisada é **consumida**. A quantidade exigida depende da raridade do item, e o Analisador
    só aceita a quantidade que ainda falta (se faltam 23 pedras, entram no máximo 23).
@@ -153,7 +154,6 @@ O resto pede ligas e circuitos, numa progressão aço → inox/invar → liga de
 | **Replicador Quântico** (controlador) | chapas de superliga, placas de circuito, fragmentos de eco, Replicador Avançado |
 | **Carcaça Quântica** ×8 | chapas de liga de titânio, chapas de duralumínio, redstone |
 | **Vidro Quântico** ×4 | carcaça quântica, vidro, ametista |
-| **Porta Quântica** ×2 | carcaças quânticas, fio de cobre, funis, Cabo Atômico |
 | **Núcleo Quântico** | chapas de carbeto de tungstênio, placas de circuito, fragmentos de eco, estrela do Nether |
 | **Sintetizador** | ouro, placas de circuito, redstone, mesa de trabalho, chapas de latão |
 | **Gerador de Carbono** | chapas de aço, ametista, Gerador de Combustão, alto-forno |
@@ -199,16 +199,17 @@ Os limites ficam na configuração (`config/atomcraft-common.toml`), seções `r
 
 O controlador fica no meio da face da frente da **camada de baixo**; a estrutura fica atrás dele:
 
-- camada de baixo: **Carcaças Quânticas**; no meio das outras três faces pode ir uma **Porta Quântica**;
+- camada de baixo: **Carcaças Quânticas** (as do meio das outras três faces são os pontos de conexão);
 - camada do meio: carcaças nos 4 cantos, **Vidro Quântico** no meio das faces (ou carcaça) e o **Núcleo Quântico**
   no centro;
 - camada de cima: 9 carcaças.
 
-Cabos só ligam no controlador e nas Portas Quânticas (os blocos do meio da camada de baixo). Um Cabo Atômico ligado a
-uma porta põe o replicador na rede (elementos e energia), e canos de itens retiram os itens replicados por ela. Com a
+Cabos só ligam no controlador e nos 3 pontos de conexão (as carcaças do meio das faces da camada de baixo, onde o
+modelo tem os conectores), que já vêm com a estrutura formada. Um Cabo Atômico ligado a
+um ponto põe o replicador na rede (elementos e energia), e canos de itens retiram os itens replicados por ela. Com a
 estrutura incompleta, a interface lista as peças que faltam e o botão **Mostrar estrutura** mostra um holograma de
-cada peça no lugar onde ela vai. Formado, os blocos somem e aparece o modelo do replicador (com os conectores das
-portas), animado enquanto replica.
+cada peça no lugar onde ela vai. Formado, os blocos somem e aparece o modelo do replicador (com os conectores dos
+pontos de conexão), animado enquanto replica.
 
 ## JEI (opcional)
 
@@ -324,6 +325,13 @@ pelo processador `atomcraft:rare_cache`, usa `chests/research_lab_nether_rare`, 
 Nano Desgastada (elmo, peitoral, calças, botas ou katana): no máximo uma peça por laboratório.
 
 Para trocar o prédio, salve outro `research_lab_nether.nbt` em `data/atomcraft/structure/`.
+
+### Laboratório de Pesquisa do Fim
+
+O mesmo tipo de estrutura, com o tema do Fim (anel de molduras ancestrais, cristais e shulkers), também subterrânea no
+Overworld (`worldgen/structure_set/research_lab_end.json`, com outro sorteio de posição). Os 10 Caches usam
+`chests/research_lab_end`: o mesmo loot comum e os esquemas encontrados nas Cidades do Fim, com a mesma chance de lá.
+Um Cache sorteado usa `chests/research_lab_end_rare`, com 25% de chance de uma peça Nano Desgastada.
 
 ### Como fazer uma textura conectada
 

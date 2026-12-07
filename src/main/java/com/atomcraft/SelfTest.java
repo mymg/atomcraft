@@ -129,10 +129,11 @@ final class SelfTest {
         ElementNetwork network = ElementNetwork.scan(level, drivePos);
         check(failures, atomizer.buffer().getAmountAsInt(0) == 0, "atomizador consumiu as 4 barras");
         check(failures, network.totals().get(ChemicalElement.IRON) == 36, "rede tem Fe36 (" + network.totals().get(ChemicalElement.IRON) + ")");
+        check(failures, com.atomcraft.research.ResearchData.get(level.getServer()).isDiscovered(TESTER, ChemicalElement.IRON),
+                "atomizar descobre os elementos do item (Fe)");
 
         // 4. Pesquisar barra de ferro pelo Analisador (ligado por cabo)
         analyzer.setOwner(TESTER, "tester");
-        check(failures, !ResearchData.get(server).isDiscovered(TESTER, ChemicalElement.IRON), "ferro começa desconhecido");
         int required = ResearchData.required(Items.IRON_INGOT);
         try (var transaction = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
             int accepted = analyzer.automation().insert(ItemResource.of(Items.IRON_INGOT), 99, transaction);
@@ -142,7 +143,7 @@ final class SelfTest {
         for (int i = 0; i < required * (Config.ANALYZE_TICKS.get() + 1) + 20; i++) analyzer.serverTick();
         ResearchData research = ResearchData.get(server);
         check(failures, research.isDiscovered(TESTER, ChemicalElement.IRON) && !research.isDiscovered(TESTER, ChemicalElement.CARBON),
-                "analisar a barra descobriu o ferro (e só ele)");
+                "ferro descoberto (atomizado) e carbono ainda não");
         check(failures, research.isResearched(TESTER, Items.IRON_INGOT),
                 "barra de ferro pesquisada (" + research.getProgress(TESTER, Items.IRON_INGOT) + "/" + required + ")");
 
@@ -432,30 +433,37 @@ final class SelfTest {
         }
         level.setBlock(cachePos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 
-        // Laboratório de Pesquisa do Nether: worldgen carregado e só um Cache "raro" (peça Nano) por laboratório
-        check(failures, level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(AtomCraft.id("research_lab_nether")).isPresent()
-                        && level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).get(AtomCraft.id("research_lab_nether")).isPresent(),
-                "estrutura research_lab_nether registrada");
-        var labTemplate = level.getServer().getStructureManager().get(AtomCraft.id("research_lab_nether"));
-        if (labTemplate.isPresent()) {
-            BlockPos labPos = base.offset(0, 40, 90);
-            var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings()
-                    .addProcessor(new com.atomcraft.worldgen.RareCacheProcessor("atomcraft:chests/research_lab_nether_rare"));
-            labTemplate.get().placeInWorld(level, labPos, labPos, settings, level.getRandom(), Block.UPDATE_CLIENTS);
-            var size = labTemplate.get().getSize();
-            int caches = 0, rare = 0;
-            for (BlockPos pos : BlockPos.betweenClosed(labPos, labPos.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1))) {
-                if (level.getBlockEntity(pos) instanceof com.atomcraft.decor.LaboratoryCacheBlockEntity cache) {
-                    caches++;
-                    if (String.valueOf(cache.getLootTable()).contains("research_lab_nether_rare")) rare++;
+        // Laboratórios de Pesquisa (Nether e Fim): worldgen carregado e só um Cache "raro" (peça Nano) por laboratório
+        int labIndex = 0;
+        for (String lab : java.util.List.of("research_lab_nether", "research_lab_end")) {
+            check(failures, level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(AtomCraft.id(lab)).isPresent()
+                            && level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).get(AtomCraft.id(lab)).isPresent(),
+                    "estrutura " + lab + " registrada");
+            var labTemplate = level.getServer().getStructureManager().get(AtomCraft.id(lab));
+            if (labTemplate.isPresent()) {
+                BlockPos labPos = base.offset(60 * labIndex, 40, 90);
+                var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setIgnoreEntities(true)
+                        .addProcessor(new com.atomcraft.worldgen.RareCacheProcessor("atomcraft:chests/" + lab + "_rare"));
+                labTemplate.get().placeInWorld(level, labPos, labPos, settings, level.getRandom(), Block.UPDATE_CLIENTS);
+                var size = labTemplate.get().getSize();
+                int caches = 0, rare = 0, wrong = 0;
+                for (BlockPos pos : BlockPos.betweenClosed(labPos, labPos.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1))) {
+                    if (level.getBlockEntity(pos) instanceof com.atomcraft.decor.LaboratoryCacheBlockEntity cache) {
+                        caches++;
+                        String table = String.valueOf(cache.getLootTable());
+                        if (table.contains(lab + "_rare")) rare++;
+                        else if (!table.contains(lab)) wrong++;
+                    }
                 }
+                check(failures, caches == 10 && rare == 1 && wrong == 0,
+                        lab + ": 10 caches e 1 raro (" + caches + "/" + rare + ", outra tabela: " + wrong + ")");
+                for (BlockPos pos : BlockPos.betweenClosed(labPos, labPos.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1))) {
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            } else {
+                check(failures, false, "modelo da estrutura " + lab + ".nbt carregado");
             }
-            check(failures, caches == 10 && rare == 1, "laboratório com 10 caches e 1 raro (" + caches + "/" + rare + ")");
-            for (BlockPos pos : BlockPos.betweenClosed(labPos, labPos.offset(size.getX() - 1, size.getY() - 1, size.getZ() - 1))) {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-            }
-        } else {
-            check(failures, false, "modelo da estrutura research_lab_nether.nbt carregado");
+            labIndex++;
         }
 
         // Cápsula de Restauração: 27 blocos, backup do inventário/experiência e devolução no mesmo espaço
@@ -985,22 +993,27 @@ final class SelfTest {
                 case CASING -> ModBlocks.QUANTUM_CASING.get();
                 case GLASS -> ModBlocks.QUANTUM_GLASS.get();
                 case CORE -> ModBlocks.QUANTUM_CORE.get();
-                case CONTROLLER, PORT -> null;
+                case CONTROLLER -> null;
             };
             if (block != null) level.setBlock(slot.pos(), block.defaultBlockState(), Block.UPDATE_ALL);
         }
-        // Porta Quântica no lugar de uma carcaça, com um Drive encostado: a rede chega ao controlador
+        // Ponto de conexão no lugar de uma carcaça, com um Drive encostado: a rede chega ao controlador
         BlockPos qPort = com.atomcraft.replication.QuantumStructure.toWorld(controller, net.minecraft.core.Direction.NORTH, 0, 0, 1);
-        level.setBlock(qPort, ModBlocks.QUANTUM_PORT.get().defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(qPort.east(), ModBlocks.DRIVE.get().defaultBlockState(), Block.UPDATE_ALL);
         ((DriveBlockEntity) level.getBlockEntity(qPort.east())).disks().set(0, ItemResource.of(ModItems.DISK_64K.get()), 1);
-        check(failures, quantumBe.checkStructure() && quantumBe.ports().size() == 1, "quântico forma com uma Porta Quântica");
+        check(failures, level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Energy.BLOCK, qPort, net.minecraft.core.Direction.EAST) == null
+                && !com.atomcraft.storage.NetworkNode.connects(level.getBlockState(qPort)), "carcaça solta não é ponto de conexão");
+        check(failures, quantumBe.checkStructure() && quantumBe.ports().size() == 3, "quântico forma com 3 pontos de conexão");
+        check(failures, com.atomcraft.block.QuantumPartBlock.portSide(level.getBlockState(qPort)) == net.minecraft.core.Direction.EAST
+                && com.atomcraft.storage.NetworkNode.connects(level.getBlockState(qPort), net.minecraft.core.Direction.EAST)
+                && !com.atomcraft.storage.NetworkNode.connects(level.getBlockState(qPort), net.minecraft.core.Direction.DOWN),
+                "ponto de conexão só aceita cabo pelo lado de fora");
         check(failures, com.atomcraft.storage.ElementNetwork.scan(level, qPort.east()).receivers().contains(quantumBe),
                 "rede do Drive chega ao Replicador Quântico pela porta");
         check(failures, quantumBe.network().hasStorage(), "Replicador Quântico vê o Drive (elementos) pela porta");
         check(failures, level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Energy.BLOCK, qPort, net.minecraft.core.Direction.EAST) != null
                 && level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK, qPort, net.minecraft.core.Direction.EAST) != null,
-                "Porta Quântica expõe energia e itens");
+                "ponto de conexão expõe energia e itens");
         check(failures, quantumBe.checkStructure() && quantumBe.isFormed()
                 && level.getBlockState(controller).getValue(com.atomcraft.block.QuantumReplicatorBlock.FORMED), "quântico forma com a estrutura 3×3×3");
         check(failures, level.getBlockState(controller.south()).getValue(com.atomcraft.block.StructurePartBlock.FORMED)
