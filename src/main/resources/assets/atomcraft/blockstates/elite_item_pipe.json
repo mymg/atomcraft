@@ -10,8 +10,7 @@
         "north": "normal|pull"
       },
       "apply": {
-        "model": "atomcraft:block/elite_item_pipe_side",
-        "uvlock": true
+        "model": "atomcraft:block/elite_item_pipe_side"
       }
     },
     {
@@ -28,7 +27,6 @@
       },
       "apply": {
         "model": "atomcraft:block/elite_item_pipe_side",
-        "uvlock": true,
         "y": 90
       }
     },
@@ -47,7 +45,6 @@
       },
       "apply": {
         "model": "atomcraft:block/elite_item_pipe_side",
-        "uvlock": true,
         "y": 180
       }
     },
@@ -66,7 +63,6 @@
       },
       "apply": {
         "model": "atomcraft:block/elite_item_pipe_side",
-        "uvlock": true,
         "y": 270
       }
     },
@@ -85,7 +81,6 @@
       },
       "apply": {
         "model": "atomcraft:block/elite_item_pipe_side",
-        "uvlock": true,
         "x": 270
       }
     },
@@ -104,7 +99,6 @@
       },
       "apply": {
         "model": "atomcraft:block/elite_item_pipe_side",
-        "uvlock": true,
         "x": 90
       }
     },

@@ -385,6 +385,13 @@ final class Showcase {
             level.setBlock(origin.offset(x, 1, 0), com.atomcraft.fluid.ModFluids.ENERGY_PIPES.get(tierHere).get().defaultBlockState(), Block.UPDATE_ALL);
             level.setBlock(origin.offset(x, 2, 0), com.atomcraft.fluid.ModFluids.ITEM_PIPES.get(tierHere).get().defaultBlockState(), Block.UPDATE_ALL);
         }
+        // Colunas na ponta de cada fileira (mostram os braços na vertical)
+        for (int y = 1; y <= 3; y++) {
+            level.setBlock(origin.offset(4, y, 0), com.atomcraft.fluid.ModFluids.ENERGY_PIPES.get(pipeTiers[3]).get().defaultBlockState(), Block.UPDATE_ALL);
+        }
+        for (int y = 2; y <= 4; y++) {
+            level.setBlock(origin.offset(-4, y, 0), com.atomcraft.fluid.ModFluids.ITEM_PIPES.get(pipeTiers[0]).get().defaultBlockState(), Block.UPDATE_ALL);
+        }
         if (level.getBlockEntity(origin.offset(-3, 2, 0)) instanceof com.atomcraft.facade.FacadeHolder covered) {
             covered.applyFacade(net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState());
         }

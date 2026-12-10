@@ -52,15 +52,40 @@ public class PipeBlock extends BaseEntityBlock implements RatedTransport {
         }
     }
 
-    // Mesmas medidas do modelo: núcleo de 5 px, braço de 4 px com o aro de 5 px na ponta
-    private static final VoxelShape CORE = Block.box(5.5, 5.5, 5.5, 10.5, 10.5, 10.5);
-    private static final Map<Direction, VoxelShape> ARMS = new EnumMap<>(Map.of(
-            Direction.NORTH, Shapes.or(Block.box(6, 6, 0, 10, 10, 5.5), Block.box(5.5, 5.5, 0, 10.5, 10.5, 0.5)),
-            Direction.SOUTH, Shapes.or(Block.box(6, 6, 10.5, 10, 10, 16), Block.box(5.5, 5.5, 15.5, 10.5, 10.5, 16)),
-            Direction.WEST, Shapes.or(Block.box(0, 6, 6, 5.5, 10, 10), Block.box(0, 5.5, 5.5, 0.5, 10.5, 10.5)),
-            Direction.EAST, Shapes.or(Block.box(10.5, 6, 6, 16, 10, 10), Block.box(15.5, 5.5, 5.5, 16, 10.5, 10.5)),
-            Direction.DOWN, Shapes.or(Block.box(6, 0, 6, 10, 5.5, 10), Block.box(5.5, 0, 5.5, 10.5, 0.5, 10.5)),
-            Direction.UP, Shapes.or(Block.box(6, 10.5, 6, 10, 16, 10), Block.box(5.5, 15.5, 5.5, 10.5, 16, 10.5))));
+    // Mesmas medidas dos modelos. Cano de fluido: núcleo de 5 px, braço de 4 px com o aro de 5 px na ponta;
+    // conduíte (energia): 4 px em tudo; tubo de itens: 6 px em tudo.
+    private static VoxelShape cube(double min, double max) {
+        return Block.box(min, min, min, max, max, max);
+    }
+
+    /** Braço de largura {@code min..max} que sai da face {@code direction} e entra {@code depth} px no bloco. */
+    private static VoxelShape arm(Direction direction, double min, double max, double depth) {
+        double lo = 0, hi = depth;
+        return switch (direction) {
+            case NORTH -> Block.box(min, min, lo, max, max, hi);
+            case SOUTH -> Block.box(min, min, 16 - hi, max, max, 16 - lo);
+            case WEST -> Block.box(lo, min, min, hi, max, max);
+            case EAST -> Block.box(16 - hi, min, min, 16 - lo, max, max);
+            case DOWN -> Block.box(min, lo, min, max, hi, max);
+            case UP -> Block.box(min, 16 - hi, min, max, 16 - lo, max);
+        };
+    }
+
+    /** Braços até o núcleo (que começa em {@code core} px); com aro de 0,5 px na ponta se {@code rimMax > max}. */
+    private static Map<Direction, VoxelShape> arms(double core, double min, double max, double rimMin, double rimMax) {
+        Map<Direction, VoxelShape> arms = new EnumMap<>(Direction.class);
+        for (Direction direction : Direction.values()) {
+            VoxelShape shape = arm(direction, min, max, core);
+            if (rimMax > max) shape = Shapes.or(shape, arm(direction, rimMin, rimMax, 0.5));
+            arms.put(direction, shape);
+        }
+        return arms;
+    }
+
+    private static final Map<PipeType, VoxelShape> CORES = new EnumMap<>(Map.of(
+            PipeType.FLUID, cube(5.5, 10.5), PipeType.ENERGY, cube(6, 10), PipeType.ITEM, cube(5, 11)));
+    private static final Map<PipeType, Map<Direction, VoxelShape>> ARMS = new EnumMap<>(Map.of(
+            PipeType.FLUID, arms(5.5, 6, 10, 5.5, 10.5), PipeType.ENERGY, arms(6, 6, 10, 6, 10), PipeType.ITEM, arms(5, 5, 11, 5, 11)));
     private final Map<BlockState, VoxelShape> shapeCache = new ConcurrentHashMap<>();
 
     private final PipeType type;
@@ -238,9 +263,9 @@ public class PipeBlock extends BaseEntityBlock implements RatedTransport {
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if (com.atomcraft.facade.FacadeHolder.covered(level, pos)) return Shapes.block();
         return shapeCache.computeIfAbsent(state, s -> {
-            VoxelShape shape = CORE;
+            VoxelShape shape = CORES.get(type);
             for (Direction direction : Direction.values()) {
-                if (side(s, direction).hasArm()) shape = Shapes.or(shape, ARMS.get(direction));
+                if (side(s, direction).hasArm()) shape = Shapes.or(shape, ARMS.get(type).get(direction));
             }
             return shape;
         });

@@ -96,6 +96,14 @@ public class AtomCraftJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
         runtime = jeiRuntime;
+        // Só a Façade vazia aparece no JEI (as com aparência continuam na aba criativa de Façades)
+        var items = jeiRuntime.getIngredientManager();
+        java.util.List<net.minecraft.world.item.ItemStack> looks = items.getAllIngredients(mezz.jei.api.constants.VanillaTypes.ITEM_STACK).stream()
+                .filter(stack -> stack.is(com.atomcraft.facade.ModFacades.FACADE.get())
+                        && stack.has(com.atomcraft.registry.ModComponents.FACADE_LOOK.get()))
+                .toList();
+        if (!looks.isEmpty()) items.removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, looks);
+        AtomCraft.LOGGER.info("AtomCraft JEI: {} façades com aparência ocultas", looks.size());
         JeiBridge.onDataChanged = this::refresh;
         JeiBridge.showCategory = this::show;
         refresh();
