@@ -9,7 +9,6 @@ import com.atomcraft.upgrade.UpgradeType;
 import com.atomcraft.upgrade.Upgrades;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
@@ -51,9 +50,9 @@ import java.util.UUID;
 /**
  * Máquina de Pesca: simula a pesca de um jogador com a vara do slot.
  * <p>
- * A "boia" fica na água encostada na máquina (até 3 blocos de distância, em qualquer lado). A espera segue a do
- * vanilla (Isca encurta, chuva acelera, sem céu atrasa) e a fisgada usa a tabela de loot de pesca com a vara como
- * ferramenta: Sorte do Mar, águas abertas (lago de 5×5 e 2 de fundo, com ar em cima) para tesouros, bioma etc.
+ * A máquina fica em cima da água e a "boia" na superfície logo abaixo dela. A espera segue a do vanilla (Isca
+ * encurta, chuva acelera, sem céu atrasa) e a fisgada usa a tabela de loot de pesca com a vara como ferramenta:
+ * Sorte do Mar, águas abertas (5×5 e 2 de fundo em volta da boia, com ar em cima) para tesouros, bioma etc.
  * Modificadores globais de loot e o {@link ItemFishedEvent} de outros mods também valem. Cada fisgada gasta
  * durabilidade (Inquebrável conta) e a experiência conserta a vara com Remendo.
  */
@@ -273,27 +272,25 @@ public class FishingMachineBlockEntity extends MachineBlockEntity implements Ene
         return fisher;
     }
 
-    /** Procura a água da boia: a mais longe (até 3 blocos) em linha reta de cada lado; águas abertas têm prioridade. */
+    /**
+     * A boia fica na superfície da água logo abaixo da máquina (a máquina fica em cima da água, até 2 blocos de ar
+     * entre ela e a água).
+     */
     private void findWater(ServerLevel serverLevel) {
         waterCheckedAt = serverLevel.getGameTime();
-        BlockPos best = null;
-        int bestState = WATER_NONE;
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            for (int distance = 3; distance >= 1; distance--) {
-                BlockPos pos = worldPosition.relative(direction, distance);
-                if (!isWaterSource(serverLevel, pos)) continue;
-                int state = isOpenWater(serverLevel, pos) ? WATER_OPEN : WATER_SMALL;
-                if (state > bestState) {
-                    best = pos;
-                    bestState = state;
-                }
+        BlockPos found = null;
+        for (int depth = 1; depth <= 3; depth++) {
+            BlockPos pos = worldPosition.below(depth);
+            if (isWaterSource(serverLevel, pos)) {
+                found = pos;
                 break;
             }
-            if (bestState == WATER_OPEN) break;
+            if (!serverLevel.getBlockState(pos).isAir()) break;
         }
-        if (bestState != water) setChanged();
-        bobber = best;
-        water = bestState;
+        int state = found == null ? WATER_NONE : isOpenWater(serverLevel, found, worldPosition) ? WATER_OPEN : WATER_SMALL;
+        if (state != water) setChanged();
+        bobber = found;
+        water = state;
     }
 
     private static boolean isWaterSource(Level level, BlockPos pos) {
@@ -301,35 +298,28 @@ public class FishingMachineBlockEntity extends MachineBlockEntity implements Ene
         return fluid.is(FluidTags.WATER) && fluid.isSource();
     }
 
-    /** Mesma regra das águas abertas do vanilla (área de 5×5 do bloco de baixo até 2 acima). */
-    public static boolean isOpenWater(Level level, BlockPos bobber) {
-        int previous = -1; // -1 inválido, 0 acima da água, 1 dentro da água
-        for (int dy = -1; dy <= 2; dy++) {
-            int type = layerType(level, bobber.offset(-2, dy, -2), bobber.offset(2, dy, 2));
-            if (type == -1) return false;
-            if (type == 0 && previous == -1) return false;
-            if (type == 1 && previous == 0) return false;
-            previous = type;
+    /**
+     * Águas abertas (como no vanilla, adaptado para a máquina em cima da água): em volta da boia, 5×5 de água-fonte na
+     * superfície e na camada de baixo (2 de fundo), e a camada logo acima da água livre (ar ou vitória-régia). A
+     * coluna da própria máquina não conta, então ela e o que estiver em cima dela (cabos, canos) não atrapalham.
+     */
+    public static boolean isOpenWater(Level level, BlockPos bobber, BlockPos machine) {
+        for (BlockPos pos : BlockPos.betweenClosed(bobber.offset(-2, -1, -2), bobber.offset(2, 1, 2))) {
+            int dy = pos.getY() - bobber.getY();
+            if (dy <= 0) {
+                if (!isOpenWaterBlock(level, pos)) return false;
+            } else if (pos.getX() != machine.getX() || pos.getZ() != machine.getZ()) {
+                BlockState state = level.getBlockState(pos);
+                if (!state.isAir() && !state.is(Blocks.LILY_PAD)) return false;
+            }
         }
         return true;
     }
 
-    private static int layerType(Level level, BlockPos from, BlockPos to) {
-        int result = -2;
-        for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
-            int type = blockType(level, pos);
-            if (result == -2) result = type;
-            else if (result != type) return -1;
-            if (result == -1) return -1;
-        }
-        return result;
-    }
-
-    private static int blockType(Level level, BlockPos pos) {
+    private static boolean isOpenWaterBlock(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (state.isAir() || state.is(Blocks.LILY_PAD)) return 0;
         FluidState fluid = state.getFluidState();
-        return fluid.is(FluidTags.WATER) && fluid.isSource() && state.getCollisionShape(level, pos).isEmpty() ? 1 : -1;
+        return fluid.is(FluidTags.WATER) && fluid.isSource() && state.getCollisionShape(level, pos).isEmpty();
     }
 
     private boolean hasFreeOutput() {
