@@ -1462,15 +1462,15 @@ w("data/atomcraft/tags/item/fishing_bait.json", {"values": ["minecraft:rotten_fl
 MAT_LANG.update({
     "block.atomcraft.fishing_machine": ("Fishing Machine", "Máquina de Pesca"),
     "status.atomcraft.no_rod": ("Insert a fishing rod", "Coloque uma vara de pescar"),
-    "status.atomcraft.no_water": ("No water source next to the machine", "Sem água-fonte encostada na máquina"),
+    "status.atomcraft.no_water": ("No water source below the machine", "Sem água-fonte embaixo da máquina"),
     "gui.atomcraft.fishing_rod": ("Rod", "Vara"),
     "gui.atomcraft.fishing_bait": ("Bait", "Isca"),
     "gui.atomcraft.fishing_wait": ("Waiting for a bite", "Esperando a fisgada"),
     "gui.atomcraft.fishing_open_water": ("Open water: treasure possible", "Águas abertas: dá tesouro"),
     "gui.atomcraft.fishing_water": ("Small water: no treasure", "Água pequena: sem tesouro"),
     "gui.atomcraft.fishing_no_water": ("No water to fish in", "Sem água para pescar"),
-    "gui.atomcraft.fishing_water_hint": ("Fishes in still water up to 3 blocks from any side. Open water (5×5, 2 deep, air above) allows treasure.",
-        "Pesca em água-fonte a até 3 blocos de qualquer lado. Águas abertas (5×5, 2 de fundo, ar em cima) liberam tesouros."),
+    "gui.atomcraft.fishing_water_hint": ("Place it above the water (up to 2 air blocks between). Open water: 5×5 around the spot below the machine, 2 deep, with nothing right above the water (the machine's own column doesn't count). Open water allows treasure.",
+        "Coloque em cima da água (até 2 blocos de ar entre elas). Águas abertas: 5×5 em volta do ponto embaixo da máquina, 2 de fundo, sem nada logo acima da água (a coluna da máquina não conta). Águas abertas liberam tesouros."),
 })
 
 # ---------- Traduções ----------

@@ -281,9 +281,9 @@ final class Showcase {
             pump.setClearSources(true);
         }
         fluidDisplay(level, base.offset(0, 0, 14));
-        // Máquina de Pesca (interface) com uma fonte de água do lado, vara encantada e algo já pescado
+        // Máquina de Pesca (interface) em cima de uma fonte de água, vara encantada e algo já pescado
         BlockPos fishingPos = base.south(10);
-        level.setBlock(fishingPos.east(), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(fishingPos.below(), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(fishingPos, com.atomcraft.fishing.ModFishing.FISHING_MACHINE.get().defaultBlockState(), Block.UPDATE_ALL);
         if (level.getBlockEntity(fishingPos) instanceof com.atomcraft.fishing.FishingMachineBlockEntity fishing) {
             fishing.setOwner(player);

@@ -246,7 +246,7 @@ final class SelfTest {
     /** Fluidos: tanque (capability, despejo para baixo, item), canos (puxar → entregar), bomba e Atomizador. */
     /** Máquina de Pesca: lago de 5×5 com 2 de fundo encostado (águas abertas), vara normal, fisga e gasta a vara. */
     private static void fishing(ServerLevel level, List<String> failures) {
-        BlockPos machinePos = new BlockPos(-40, 140, 40), center = machinePos.east(3);
+        BlockPos center = new BlockPos(-37, 140, 40), machinePos = center;
         level.getChunk(machinePos);
         level.getChunk(center.east(4));
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-3, -2, -3), center.offset(3, 3, 3))) {
@@ -258,9 +258,15 @@ final class SelfTest {
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-2, -1, -2), center.offset(2, 0, 2))) {
             level.setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
+        // Máquina em cima do meio do lago, com um cabo em cima dela (a coluna da máquina não conta)
+        machinePos = center.above();
         place(level, machinePos, com.atomcraft.fishing.ModFishing.FISHING_MACHINE.get());
+        level.setBlock(machinePos.above(), ModBlocks.CABLE.get().defaultBlockState(), Block.UPDATE_ALL);
         var machine = (com.atomcraft.fishing.FishingMachineBlockEntity) level.getBlockEntity(machinePos);
-        check(failures, com.atomcraft.fishing.FishingMachineBlockEntity.isOpenWater(level, center), "lago 5×5 conta como águas abertas");
+        check(failures, com.atomcraft.fishing.FishingMachineBlockEntity.isOpenWater(level, center, machinePos), "lago 5×5 conta como águas abertas");
+        level.setBlock(center.offset(2, 1, 0), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        check(failures, !com.atomcraft.fishing.FishingMachineBlockEntity.isOpenWater(level, center, machinePos), "bloco logo acima da água tira as águas abertas");
+        level.setBlock(center.offset(2, 1, 0), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         check(failures, !machine.items().isValid(com.atomcraft.fishing.FishingMachineBlockEntity.SLOT_ROD, ItemResource.of(Items.STICK))
                 && machine.items().isValid(com.atomcraft.fishing.FishingMachineBlockEntity.SLOT_ROD, ItemResource.of(Items.FISHING_ROD)),
                 "slot da vara só aceita varas de pescar");
@@ -278,6 +284,7 @@ final class SelfTest {
         var rod = machine.items().getStack(com.atomcraft.fishing.FishingMachineBlockEntity.SLOT_ROD);
         check(failures, rod.is(Items.FISHING_ROD) && rod.getDamageValue() == 1, "fisgada gasta 1 de durabilidade (" + rod.getDamageValue() + ")");
         check(failures, machine.energy().getAmountAsInt() < machine.energy().getCapacityAsInt(), "máquina de pesca gasta energia");
+        level.removeBlock(machinePos.above(), false);
         level.removeBlock(machinePos, false);
     }
 

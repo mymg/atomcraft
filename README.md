@@ -256,9 +256,11 @@ espessura de cada um (conduíte 4 px, tubo de itens 6 px).
 
 ## Máquina de Pesca
 
-Pesca sozinha, como um jogador com a vara que estiver no slot. A "boia" fica na **água-fonte** encostada na máquina
-(até 3 blocos em linha reta, de qualquer lado). Se esse ponto for **águas abertas** (lago de 5×5, 2 de fundo, com ar
-em cima, a mesma regra do vanilla), saem tesouros; senão só peixes e lixo.
+Pesca sozinha, como um jogador com a vara que estiver no slot. A máquina fica **em cima da água** (encostada na
+superfície ou com até 2 blocos de ar entre elas) e a "boia" fica na água-fonte logo abaixo dela. Se ali for **águas
+abertas**, saem tesouros; senão só peixes e lixo. Águas abertas: 5×5 em volta da boia com 2 de fundo (água-fonte) e
+a camada logo acima da água livre (ar ou vitória-régia). A coluna da própria máquina não conta, então cabos e canos
+em cima dela não atrapalham; o resto acima da água sim (inclusive cabos passando a 1 bloco da água).
 - Espera igual à do vanilla (100–600 ticks + a mordida); **Isca** encurta, chuva acelera, sem céu atrasa.
 - A vara conta inteira: Sorte do Mar, Isca, Inquebrável e **Remendo** (a experiência da fisgada conserta a vara).
   Cada fisgada gasta 1 de durabilidade. Aceita qualquer vara (também de outros mods).
