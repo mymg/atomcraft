@@ -34,6 +34,8 @@ public final class ModCapabilities {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.MODULE_BENCH.get(), (be, side) -> be.energy());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntities.CHUNK_LOADER.get(), (be, side) -> be.energy());
         event.registerBlockEntity(Capabilities.Energy.BLOCK, com.atomcraft.restoration.ModRestoration.POD_ENTITY.get(), (be, side) -> be.energy());
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, com.atomcraft.fishing.ModFishing.FISHING_MACHINE_ENTITY.get(), (be, side) -> be.energy());
+        event.registerBlockEntity(Capabilities.Item.BLOCK, com.atomcraft.fishing.ModFishing.FISHING_MACHINE_ENTITY.get(), (be, side) -> be.automation());
         // Pontos de conexão do Replicador Quântico (carcaças do meio das faces de baixo, com a estrutura formada)
         event.registerBlock(Capabilities.Energy.BLOCK, (level, pos, state, be, side) -> {
             var replicator = com.atomcraft.block.QuantumPartBlock.controllerOf(level, pos, state);

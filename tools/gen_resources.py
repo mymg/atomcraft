@@ -240,7 +240,7 @@ for tag, formula, rarity in COMPAT:
     w(f"data/atomcraft/atomcraft/compositions/compat/{tag.replace(':', '_').replace('/', '_')}.json", entry)
 
 # ---------- Blocos ----------
-MACHINES = ["atomizer", "analyzer", "replicator", "advanced_replicator", "drive", "terminal", "combustion_generator", "carbon_generator", "fusion_reactor", "synthesizer", "alloy_forge", "quantum_replicator", "wireless_transmitter", "chunk_loader", "pump"]
+MACHINES = ["atomizer", "analyzer", "replicator", "advanced_replicator", "drive", "terminal", "combustion_generator", "carbon_generator", "fusion_reactor", "synthesizer", "alloy_forge", "quantum_replicator", "wireless_transmitter", "chunk_loader", "pump", "fishing_machine"]
 GENERATORS = ["combustion_generator", "carbon_generator"]
 for b in MACHINES:
     if b == "quantum_replicator":
@@ -1453,6 +1453,26 @@ MAT_LANG.update({
     "jei.atomcraft.ender_frame_info": ("Found in End-themed structures. Build a rectangle of frames (corners optional; inside from 2x3 standing or 2x2 lying down, up to 21x21) and put an Eye of Ender in each: the portal to the End opens. The frame faces whoever places it.",
                                        "Encontrada em estruturas do Fim. Monte um retângulo de molduras (cantos opcionais; por dentro de 2x3 em pé ou 2x2 deitado, até 21x21) e coloque um Olho do Ender em cada: o portal para o Fim abre. A moldura fica virada para quem a coloca."),
 })
+# ---------- Máquina de Pesca ----------
+shaped("fishing_machine", ["PRP", "CXC", "PBP"], {"P": pl("steel"), "R": "minecraft:fishing_rod", "C": CIRCUIT, "X": "minecraft:barrel", "B": "minecraft:water_bucket"},
+    "atomcraft:fishing_machine")
+# Iscas: +1 de sorte e espera menor; outros mods/datapacks podem acrescentar
+w("data/atomcraft/tags/item/fishing_bait.json", {"values": ["minecraft:rotten_flesh", "minecraft:spider_eye", "minecraft:glow_berries",
+    {"id": "aquaculture:worm", "required": False}]})
+MAT_LANG.update({
+    "block.atomcraft.fishing_machine": ("Fishing Machine", "Máquina de Pesca"),
+    "status.atomcraft.no_rod": ("Insert a fishing rod", "Coloque uma vara de pescar"),
+    "status.atomcraft.no_water": ("No water source next to the machine", "Sem água-fonte encostada na máquina"),
+    "gui.atomcraft.fishing_rod": ("Rod", "Vara"),
+    "gui.atomcraft.fishing_bait": ("Bait", "Isca"),
+    "gui.atomcraft.fishing_wait": ("Waiting for a bite", "Esperando a fisgada"),
+    "gui.atomcraft.fishing_open_water": ("Open water: treasure possible", "Águas abertas: dá tesouro"),
+    "gui.atomcraft.fishing_water": ("Small water: no treasure", "Água pequena: sem tesouro"),
+    "gui.atomcraft.fishing_no_water": ("No water to fish in", "Sem água para pescar"),
+    "gui.atomcraft.fishing_water_hint": ("Fishes in still water up to 3 blocks from any side. Open water (5×5, 2 deep, air above) allows treasure.",
+        "Pesca em água-fonte a até 3 blocos de qualquer lado. Águas abertas (5×5, 2 de fundo, ar em cima) liberam tesouros."),
+})
+
 # ---------- Traduções ----------
 MODULE_NAMES = {"containment": ("Magnetic Containment", "Confinamento Magnético"), "injector": ("Fuel Injector", "Injetor de Combustível"),
                 "recycler": ("Hydrogen Recycler", "Reciclador de Hidrogênio"), "ignition": ("Plasma Ignition", "Ignição a Plasma")}
@@ -1724,7 +1744,7 @@ def atom(d, c, cx=7.5, cy=7.5):
     d.point((int(cx), int(cy)), fill=(255, 255, 255, 255)); d.point((int(cx) + 1, int(cy) + 1), fill=(255, 255, 255, 255))
 
 COLORS = {"atomizer": (80, 220, 255, 255), "analyzer": (190, 110, 240, 255), "replicator": (255, 170, 60, 255), "drive": (90, 220, 120, 255),
-    "terminal": (39, 201, 181, 255), "synthesizer": (120, 230, 140, 255), "combustion_generator": (255, 120, 30, 255), "carbon_generator": (226, 50, 50, 255), "fusion_reactor": (255, 90, 190, 255), "alloy_forge": (255, 140, 40, 255), "advanced_replicator": (190, 110, 255, 255), "wireless_transmitter": (80, 220, 255, 255), "chunk_loader": (255, 192, 64, 255), "pump": (70, 140, 255, 255)}
+    "terminal": (39, 201, 181, 255), "synthesizer": (120, 230, 140, 255), "combustion_generator": (255, 120, 30, 255), "carbon_generator": (226, 50, 50, 255), "fusion_reactor": (255, 90, 190, 255), "alloy_forge": (255, 140, 40, 255), "advanced_replicator": (190, 110, 255, 255), "wireless_transmitter": (80, 220, 255, 255), "chunk_loader": (255, 192, 64, 255), "pump": (70, 140, 255, 255), "fishing_machine": (80, 200, 230, 255)}
 img, d = frame(); d.line([4, 5, 11, 5], fill=(60, 63, 70, 255)); d.line([4, 10, 11, 10], fill=(60, 63, 70, 255)); save(img, "block/machine_side.png")
 for name, c in COLORS.items():
     if name not in GENERATORS:  # os geradores usam generator_top.png / generator_side.png
@@ -1765,6 +1785,10 @@ for name, c in COLORS.items():
         # Gota de fluido sobre um cano
         d.polygon([(7, 3), (10, 8), (9, 10), (6, 10), (5, 8)], fill=c); d.point((6, 7), fill=(200, 230, 255, 255))
         d.rectangle([3, 11, 12, 12], fill=(90, 96, 108, 255))
+    elif name == "fishing_machine":
+        # Anzol com linha e ondas embaixo (provisório)
+        d.line([7, 2, 7, 9], fill=(200, 210, 220, 255)); d.arc([5, 7, 11, 13], 0, 180, fill=c); d.point((11, 9), fill=c)
+        d.line([2, 14, 4, 13], fill=c); d.line([4, 13, 6, 14], fill=c); d.line([9, 14, 11, 13], fill=c); d.line([11, 13, 13, 14], fill=c)
     elif name == "alloy_forge":
         # Cadinho com metal derretido
         d.polygon([(4, 5), (11, 5), (10, 12), (5, 12)], fill=(60, 62, 70, 255), outline=(120, 124, 136, 255))

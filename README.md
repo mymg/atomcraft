@@ -254,6 +254,22 @@ Receitas: 2 placas + redstone (conduíte) ou funil (tubo de itens) → 8; cada n
 Modelos e texturas próprios (`<nível>_energy_pipe_*` = conduíte, `<nível>_item_pipe_*`); a colisão segue a
 espessura de cada um (conduíte 4 px, tubo de itens 6 px).
 
+## Máquina de Pesca
+
+Pesca sozinha, como um jogador com a vara que estiver no slot. A "boia" fica na **água-fonte** encostada na máquina
+(até 3 blocos em linha reta, de qualquer lado). Se esse ponto for **águas abertas** (lago de 5×5, 2 de fundo, com ar
+em cima, a mesma regra do vanilla), saem tesouros; senão só peixes e lixo.
+- Espera igual à do vanilla (100–600 ticks + a mordida); **Isca** encurta, chuva acelera, sem céu atrasa.
+- A vara conta inteira: Sorte do Mar, Isca, Inquebrável e **Remendo** (a experiência da fisgada conserta a vara).
+  Cada fisgada gasta 1 de durabilidade. Aceita qualquer vara (também de outros mods).
+- **Isca** (opcional, tag `atomcraft:fishing_bait`: carne podre, olho de aranha, bagas brilhantes e a minhoca do
+  Aquaculture se estiver instalado): +1 de sorte e 5 s a menos de espera; gasta 1 por fisgada.
+- Usa a tabela de loot `minecraft:gameplay/fishing`, os modificadores globais de loot e o evento de pesca do
+  NeoForge, então mods que mudam a pesca também valem para a máquina.
+- Gasta 20 FE/t enquanto espera (`fishing` na configuração); chips de velocidade e eficiência.
+- Automação: vara e isca entram por cima/lados; o pescado sai pela mesma face (3×3 de saída).
+- Receita: placas de aço, vara de pescar, 2 circuitos, barril e balde de água.
+
 ## Façades
 
 Cobrem tubos e cabos com a aparência de outro bloco (e colisão de bloco inteiro), sem mudar o funcionamento.
