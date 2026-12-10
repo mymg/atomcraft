@@ -14,11 +14,7 @@ jobs:
           JAR=$(for j in $(find ~/.gradle build .gradle -name "*.jar" 2>/dev/null); do unzip -l "$j" 2>/dev/null | grep -q "templatesystem/StructureProcessor.class" && echo "$j" && break; done)
           NF=$(find ~/.gradle -name "neoforge-*.jar" 2>/dev/null | grep -v sources | tr '\n' ':')
           CP="$JAR:$NF"
-          for c in net.minecraft.world.entity.projectile.FishingHook net.neoforged.neoforge.event.entity.player.ItemFishedEvent net.neoforged.neoforge.common.util.FakePlayerFactory net.minecraft.world.level.storage.loot.LootParams\$Builder net.minecraft.world.level.storage.loot.parameters.LootContextParamSets net.neoforged.neoforge.common.ItemAbilities; do echo "== $c"; javap -p -cp "$CP" "$c" 2>&1 | grep -v "lambda" | head -70; done
-          javap -cp "$CP" net.minecraft.world.item.enchantment.EnchantmentHelper | grep -i "fish\|repair\|xp" || true
-          javap -cp "$CP" net.minecraft.world.level.storage.loot.LootTable | grep -i "getRandomItems" || true
-          javap -cp "$CP" net.minecraft.server.ReloadableServerRegistries\$Holder | grep -i "loot" || true
-          javap -cp "$CP" net.minecraft.world.item.ItemStack | grep -i "hurtAndBreak\|isDamage\|canPerformAction" || true
-          javap -cp "$CP" net.minecraft.world.level.storage.loot.BuiltInLootTables | grep -i "FISHING" || true
-          javap -cp "$CP" net.minecraft.world.level.Level | grep -i "isRainingAt\|canSeeSky" || true
-          javap -p -cp "$CP" net.minecraft.world.entity.projectile.FishingHook\$OpenWaterType || true
+          for c in net.minecraft.world.item.alchemy.PotionBrewing net.minecraft.world.item.alchemy.PotionContents net.minecraft.world.item.alchemy.Potion net.minecraft.world.item.alchemy.Potions; do echo "== $c"; javap -cp "$CP" "$c" 2>&1 | grep -v "lambda" | head -80; done
+          javap -cp "$CP" net.minecraft.world.level.Level | grep -i "potionBrewing\|brewing" || true
+          javap -cp "$CP" net.minecraft.server.MinecraftServer | grep -i "potionBrewing\|brewing" || true
+          javap -cp "$CP" net.minecraft.world.effect.MobEffectInstance | grep -i "getEffect" || true
