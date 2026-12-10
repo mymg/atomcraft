@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PRP",
+    "CXC",
+    "PBP"
+  ],
+  "key": {
+    "P": "atomcraft:steel_plate",
+    "R": "minecraft:fishing_rod",
+    "C": "atomcraft:circuit_board",
+    "X": "minecraft:barrel",
+    "B": "minecraft:water_bucket"
+  },
+  "result": {
+    "id": "atomcraft:fishing_machine",
+    "count": 1
+  }
+}

@@ -281,6 +281,25 @@ final class Showcase {
             pump.setClearSources(true);
         }
         fluidDisplay(level, base.offset(0, 0, 14));
+        // Máquina de Pesca (interface) com uma fonte de água do lado, vara encantada e algo já pescado
+        BlockPos fishingPos = base.south(10);
+        level.setBlock(fishingPos.east(), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(fishingPos, com.atomcraft.fishing.ModFishing.FISHING_MACHINE.get().defaultBlockState(), Block.UPDATE_ALL);
+        if (level.getBlockEntity(fishingPos) instanceof com.atomcraft.fishing.FishingMachineBlockEntity fishing) {
+            fishing.setOwner(player);
+            fishing.energy().set(32_000);
+            var rod = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FISHING_ROD);
+            var enchantments = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+            rod.enchant(enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.LURE), 3);
+            rod.enchant(enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.LUCK_OF_THE_SEA), 3);
+            fishing.items().set(com.atomcraft.fishing.FishingMachineBlockEntity.SLOT_ROD, net.neoforged.neoforge.transfer.item.ItemResource.of(rod), 1);
+            fishing.items().set(com.atomcraft.fishing.FishingMachineBlockEntity.SLOT_BAIT,
+                    net.neoforged.neoforge.transfer.item.ItemResource.of(net.minecraft.world.item.Items.ROTTEN_FLESH), 12);
+            int slot = com.atomcraft.fishing.FishingMachineBlockEntity.OUTPUT_START;
+            fishing.items().set(slot, net.neoforged.neoforge.transfer.item.ItemResource.of(net.minecraft.world.item.Items.COD), 7);
+            fishing.items().set(slot + 1, net.neoforged.neoforge.transfer.item.ItemResource.of(net.minecraft.world.item.Items.SALMON), 3);
+            fishing.items().set(slot + 2, net.neoforged.neoforge.transfer.item.ItemResource.of(net.minecraft.world.item.Items.NAME_TAG), 1);
+        }
         // Laboratório de Pesquisa do Nether (estrutura), para o print de dentro dele
         level.getServer().getStructureManager().get(AtomCraft.id("research_lab_nether")).ifPresent(template -> {
             BlockPos labPos = base.offset(60, -1, -20);
@@ -480,10 +499,11 @@ final class Showcase {
             case 2720 -> base.south(6);
             case 3120 -> base.south(8);
             case 3240 -> base.south(9);
+            case 3300 -> base.south(10);
             default -> null;
         };
         if (target != null) {
-            if (ticks == 3120 || ticks == 3240) {
+            if (ticks == 3120 || ticks == 3240 || ticks == 3300) {
                 // O carregador fica longe do ponto inicial: o menu fecharia por distância.
                 player.connection.teleport(target.getX() - 1.5, target.getY(), target.getZ() + 0.5, player.getYRot(), player.getXRot());
             } else {

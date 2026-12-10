@@ -273,6 +273,20 @@ public final class Config {
             .defineInRange("capacity", 100_000, 1_000, Integer.MAX_VALUE);
 
     static {
+        BUILDER.pop().push("fishing");
+    }
+
+    public static final ModConfigSpec.IntValue FISHING_ENERGY = BUILDER
+            .comment("Máquina de Pesca: FE gastos por tick enquanto espera a fisgada")
+            .defineInRange("energyPerTick", 20, 0, 100_000);
+    public static final ModConfigSpec.IntValue FISHING_CAPACITY = BUILDER
+            .comment("Energia guardada na Máquina de Pesca (FE)")
+            .defineInRange("capacity", 50_000, 1_000, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue FISHING_BAIT_TICKS = BUILDER
+            .comment("Máquina de Pesca: ticks a menos de espera com isca (além de +1 de sorte); a isca gasta 1 por fisgada")
+            .defineInRange("baitTicks", 100, 0, 600);
+
+    static {
         BUILDER.pop();
     }
 

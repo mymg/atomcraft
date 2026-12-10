@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "atomcraft:block/fishing_machine"
+    },
+    "facing=east": {
+      "model": "atomcraft:block/fishing_machine",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "atomcraft:block/fishing_machine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "atomcraft:block/fishing_machine",
+      "y": 270
+    }
+  }
+}

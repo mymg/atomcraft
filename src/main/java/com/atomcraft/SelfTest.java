@@ -183,6 +183,7 @@ final class SelfTest {
         equipment(level, failures);
         chunkLoader(level, failures);
         fluids(level, failures);
+        fishing(level, failures);
     }
 
     /** Ferramentas/armaduras de liga, Cartão de Rede + Transmissor Sem Fio e o Desintegrador Atômico. */
@@ -243,6 +244,43 @@ final class SelfTest {
     }
 
     /** Fluidos: tanque (capability, despejo para baixo, item), canos (puxar → entregar), bomba e Atomizador. */
+    /** Máquina de Pesca: lago de 5×5 com 2 de fundo encostado (águas abertas), vara normal, fisga e gasta a vara. */
+    private static void fishing(ServerLevel level, List<String> failures) {
+        BlockPos machinePos = new BlockPos(-40, 140, 40), center = machinePos.east(3);
+        level.getChunk(machinePos);
+        level.getChunk(center.east(4));
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-3, -2, -3), center.offset(3, 3, 3))) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-3, -2, -3), center.offset(3, -2, 3))) {
+            level.setBlock(pos, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-2, -1, -2), center.offset(2, 0, 2))) {
+            level.setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        place(level, machinePos, com.atomcraft.fishing.ModFishing.FISHING_MACHINE.get());
+        var machine = (com.atomcraft.fishing.FishingMachineBlockEntity) level.getBlockEntity(machinePos);
+        check(failures, com.atomcraft.fishing.FishingMachineBlockEntity.isOpenWater(level, center), "lago 5×5 conta como águas abertas");
+        check(failures, !machine.items().isValid(com.atomcraft.fishing.FishingMachineBlockEntity.SLOT_ROD, ItemResource.of(Items.STICK))
+                && machine.items().isValid(com.atomcraft.fishing.FishingMachineBlockEntity.SLOT_ROD, ItemResource.of(Items.FISHING_ROD)),
+                "slot da vara só aceita varas de pescar");
+        machine.items().set(com.atomcraft.fishing.FishingMachineBlockEntity.SLOT_ROD, ItemResource.of(Items.FISHING_ROD), 1);
+        machine.energy().set(machine.energy().getCapacityAsInt());
+        int caught = 0;
+        for (int i = 0; i < 1_500 && caught == 0; i++) {
+            machine.tick();
+            for (int slot = com.atomcraft.fishing.FishingMachineBlockEntity.OUTPUT_START; slot < com.atomcraft.fishing.FishingMachineBlockEntity.SLOTS; slot++) {
+                caught += machine.items().getAmountAsInt(slot);
+            }
+        }
+        check(failures, machine.waterState() == com.atomcraft.fishing.FishingMachineBlockEntity.WATER_OPEN, "máquina de pesca acha as águas abertas");
+        check(failures, caught > 0, "máquina de pesca fisgou algo");
+        var rod = machine.items().getStack(com.atomcraft.fishing.FishingMachineBlockEntity.SLOT_ROD);
+        check(failures, rod.is(Items.FISHING_ROD) && rod.getDamageValue() == 1, "fisgada gasta 1 de durabilidade (" + rod.getDamageValue() + ")");
+        check(failures, machine.energy().getAmountAsInt() < machine.energy().getCapacityAsInt(), "máquina de pesca gasta energia");
+        level.removeBlock(machinePos, false);
+    }
+
     private static void fluids(ServerLevel level, List<String> failures) {
         var water = net.neoforged.neoforge.transfer.fluid.FluidResource.of(net.minecraft.world.level.material.Fluids.WATER);
         var fluidCap = net.neoforged.neoforge.capabilities.Capabilities.Fluid.BLOCK;

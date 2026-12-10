@@ -97,6 +97,7 @@ public class AtomCraftClient {
         event.register(ModMenus.MODULE_BENCH.get(), com.atomcraft.client.screen.ModuleBenchScreen::new);
         event.register(ModMenus.CHUNK_LOADER.get(), com.atomcraft.client.screen.ChunkLoaderScreen::new);
         event.register(com.atomcraft.restoration.ModRestoration.POD_MENU.get(), com.atomcraft.client.screen.RestorationPodScreen::new);
+        event.register(com.atomcraft.fishing.ModFishing.FISHING_MACHINE_MENU.get(), com.atomcraft.client.screen.FishingMachineScreen::new);
     }
 
     /** Mostra a fórmula, a raridade e o progresso de pesquisa no tooltip de cada item. */

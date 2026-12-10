@@ -20,7 +20,9 @@ public enum MachineStatus {
     TOO_COMPLEX(0xFFB03030),
     WAITING_REDSTONE(0xFFB06000),
     BACKUP_READY(0xFF2E8B2E),
-    NO_TRANSMITTER(0xFFB03030);
+    NO_TRANSMITTER(0xFFB03030),
+    NO_ROD(0xFFB06000),
+    NO_WATER(0xFFB03030);
 
     private static final MachineStatus[] VALUES = values();
 

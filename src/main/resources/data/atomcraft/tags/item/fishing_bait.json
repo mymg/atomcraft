@@ -1,0 +1,11 @@
+{
+  "values": [
+    "minecraft:rotten_flesh",
+    "minecraft:spider_eye",
+    "minecraft:glow_berries",
+    {
+      "id": "aquaculture:worm",
+      "required": false
+    }
+  ]
+}
