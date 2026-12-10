@@ -118,7 +118,7 @@ public class OrganicReconstructorScreen extends MachineScreen<OrganicReconstruct
         }
 
         storageRow(graphics, 9, 108, 169);
-        graphics.text(font, font.plainSubstrByWidth(menu.status().label().getString(), 158), leftPos + 9, topPos + 119,
+        graphics.text(font, font.plainSubstrByWidth(menu.status().label().getString(), 96), leftPos + 9, topPos + 119,
                 statusColor(menu.status()), false);
     }
 
@@ -188,6 +188,8 @@ public class OrganicReconstructorScreen extends MachineScreen<OrganicReconstruct
             tooltip(graphics, mouseX, mouseY, energyTooltip(menu.energy(), menu.capacity()));
         } else if (hovering(mouseX, mouseY, 158, 21, 11, 60)) {
             tooltip(graphics, mouseX, mouseY, menu.status().label(), Component.literal(Math.round(menu.progress() * 100) + "%"));
+        } else if (hovering(mouseX, mouseY, 9, 118, 96, 10)) {
+            tooltip(graphics, mouseX, mouseY, menu.status().label());
         } else if (hovering(mouseX, mouseY, 9, 108, 160, 20)) {
             tooltip(graphics, mouseX, mouseY, storageTooltip());
         }
