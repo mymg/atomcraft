@@ -42,6 +42,7 @@ public class AtomCraft {
         com.atomcraft.decor.ModDecor.init();
         com.atomcraft.restoration.ModRestoration.init();
         com.atomcraft.fishing.ModFishing.init();
+        com.atomcraft.brewing.ModBrewing.init();
         com.atomcraft.facade.ModFacades.init();
         com.atomcraft.endportal.ModEnderPortal.init();
         ModBlocks.BLOCKS.register(modBus);

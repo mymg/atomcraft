@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "CBC",
+    "PRP"
+  ],
+  "key": {
+    "P": "atomcraft:steel_plate",
+    "G": "minecraft:glass",
+    "C": "atomcraft:circuit_board",
+    "B": "minecraft:brewing_stand",
+    "R": "atomcraft:atomic_cable"
+  },
+  "result": {
+    "id": "atomcraft:brewing_machine",
+    "count": 1
+  }
+}

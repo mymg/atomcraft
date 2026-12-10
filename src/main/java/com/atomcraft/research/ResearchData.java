@@ -35,14 +35,18 @@ public class ResearchData extends SavedData {
     private static final Codec<Map<UUID, List<ChemicalElement>>> DISCOVERED_CODEC = Codec.unboundedMap(
             UUIDUtil.STRING_CODEC, ChemicalElement.CODEC.listOf());
 
+    private static final Codec<Map<UUID, List<net.minecraft.resources.Identifier>>> EFFECTS_CODEC = Codec.unboundedMap(
+            UUIDUtil.STRING_CODEC, net.minecraft.resources.Identifier.CODEC.listOf());
+
     private static final Codec<ResearchData> CURRENT_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             PROGRESS_CODEC.optionalFieldOf("progress", Map.of()).forGetter(data -> data.progress),
-            DISCOVERED_CODEC.optionalFieldOf("discovered", Map.of()).forGetter(ResearchData::discoveredLists)
+            DISCOVERED_CODEC.optionalFieldOf("discovered", Map.of()).forGetter(ResearchData::discoveredLists),
+            EFFECTS_CODEC.optionalFieldOf("potion_effects", Map.of()).forGetter(ResearchData::effectLists)
     ).apply(instance, ResearchData::new));
 
     /** Aceita também o formato antigo (só o mapa de progresso). */
     public static final Codec<ResearchData> CODEC = Codec.withAlternative(CURRENT_CODEC,
-            PROGRESS_CODEC.xmap(progress -> new ResearchData(progress, Map.of()), data -> data.progress));
+            PROGRESS_CODEC.xmap(progress -> new ResearchData(progress, Map.of(), Map.of()), data -> data.progress));
 
     public static final SavedDataType<ResearchData> TYPE =
             new SavedDataType<>(AtomCraft.id("research"), ResearchData::create, CODEC);
@@ -51,7 +55,12 @@ public class ResearchData extends SavedData {
     /** Elementos que cada jogador já descobriu analisando itens. */
     private final Map<UUID, Set<ChemicalElement>> discovered = new HashMap<>();
 
-    private ResearchData(Map<UUID, Map<Item, Integer>> loaded, Map<UUID, List<ChemicalElement>> loadedDiscovered) {
+    /** Efeitos de poção que cada jogador já desbloqueou analisando poções (para a Máquina de Poções). */
+    private final Map<UUID, Set<net.minecraft.resources.Identifier>> effects = new HashMap<>();
+
+    private ResearchData(Map<UUID, Map<Item, Integer>> loaded, Map<UUID, List<ChemicalElement>> loadedDiscovered,
+            Map<UUID, List<net.minecraft.resources.Identifier>> loadedEffects) {
+        loadedEffects.forEach((player, ids) -> effects.put(player, new java.util.HashSet<>(ids)));
         loaded.forEach((player, items) -> progress.put(player, new HashMap<>(items)));
         loadedDiscovered.forEach((player, elements) -> {
             Set<ChemicalElement> set = EnumSet.noneOf(ChemicalElement.class);
@@ -61,7 +70,7 @@ public class ResearchData extends SavedData {
     }
 
     private static ResearchData create() {
-        return new ResearchData(Map.of(), Map.of());
+        return new ResearchData(Map.of(), Map.of(), Map.of());
     }
 
     private Map<UUID, List<ChemicalElement>> discoveredLists() {
@@ -94,6 +103,26 @@ public class ResearchData extends SavedData {
     public Set<ChemicalElement> discovered(UUID player) {
         Set<ChemicalElement> elements = discovered.get(player);
         return elements == null ? Set.of() : Set.copyOf(elements);
+    }
+
+    private Map<UUID, List<net.minecraft.resources.Identifier>> effectLists() {
+        Map<UUID, List<net.minecraft.resources.Identifier>> result = new HashMap<>();
+        effects.forEach((player, ids) -> result.put(player, List.copyOf(ids)));
+        return result;
+    }
+
+    /** Desbloqueia os efeitos da poção e retorna os que eram novos. */
+    public List<net.minecraft.resources.Identifier> unlockEffects(UUID player, java.util.Collection<net.minecraft.resources.Identifier> ids) {
+        Set<net.minecraft.resources.Identifier> known = effects.computeIfAbsent(player, p -> new java.util.HashSet<>());
+        List<net.minecraft.resources.Identifier> added = new ArrayList<>();
+        for (var id : ids) if (known.add(id)) added.add(id);
+        if (!added.isEmpty()) setDirty();
+        return added;
+    }
+
+    public Set<net.minecraft.resources.Identifier> effects(UUID player) {
+        Set<net.minecraft.resources.Identifier> known = effects.get(player);
+        return known == null ? Set.of() : Set.copyOf(known);
     }
 
     public static ResearchData get(MinecraftServer server) {

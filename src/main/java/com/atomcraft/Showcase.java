@@ -281,6 +281,30 @@ final class Showcase {
             pump.setClearSources(true);
         }
         fluidDisplay(level, base.offset(0, 0, 14));
+        // Máquina de Poções (interface) com alguns efeitos liberados e a velocidade escolhida
+        BlockPos brewingPos = base.south(11);
+        level.setBlock(brewingPos, com.atomcraft.brewing.ModBrewing.BREWING_MACHINE.get().defaultBlockState(), Block.UPDATE_ALL);
+        if (level.getBlockEntity(brewingPos) instanceof com.atomcraft.brewing.BrewingMachineBlockEntity brewing) {
+            brewing.setOwner(player);
+            brewing.energy().set(60_000);
+            var brewResearch = com.atomcraft.research.ResearchData.get(level.getServer());
+            var effects = new java.util.ArrayList<net.minecraft.resources.Identifier>();
+            for (String effect : List.of("speed", "fire_resistance", "night_vision", "regeneration", "strength", "instant_health", "water_breathing", "invisibility")) {
+                effects.add(net.minecraft.resources.Identifier.withDefaultNamespace(effect));
+            }
+            brewResearch.unlockEffects(player.getUUID(), effects);
+            com.atomcraft.network.ModNetwork.syncResearch(player);
+            brewing.select(new com.atomcraft.brewing.PotionRecipes.Target(net.minecraft.world.item.Items.POTION,
+                    net.minecraft.world.item.alchemy.Potions.SWIFTNESS), brewResearch.effects(player.getUUID()));
+            brewing.items().set(com.atomcraft.brewing.BrewingMachineBlockEntity.SLOT_BOTTLES,
+                    net.neoforged.neoforge.transfer.item.ItemResource.of(net.minecraft.world.item.Items.GLASS_BOTTLE), 16);
+            var made = net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION,
+                    net.minecraft.world.item.alchemy.Potions.SWIFTNESS);
+            for (int i = 0; i < 3; i++) {
+                brewing.items().set(com.atomcraft.brewing.BrewingMachineBlockEntity.OUTPUT_START + i,
+                        net.neoforged.neoforge.transfer.item.ItemResource.of(made), 1);
+            }
+        }
         // Máquina de Pesca (interface) em cima de uma fonte de água, vara encantada e algo já pescado
         BlockPos fishingPos = base.south(10);
         level.setBlock(fishingPos.below(), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
@@ -498,12 +522,13 @@ final class Showcase {
             case 2520 -> base.offset(-6, 1, -3);
             case 2720 -> base.south(6);
             case 3120 -> base.south(8);
-            case 3240 -> base.south(9);
-            case 3300 -> base.south(10);
+            case 3180 -> base.south(9);
+            case 3240 -> base.south(10);
+            case 3300 -> base.south(11);
             default -> null;
         };
         if (target != null) {
-            if (ticks == 3120 || ticks == 3240 || ticks == 3300) {
+            if (ticks == 3120 || ticks == 3180 || ticks == 3240 || ticks == 3300) {
                 // O carregador fica longe do ponto inicial: o menu fecharia por distância.
                 player.connection.teleport(target.getX() - 1.5, target.getY(), target.getZ() + 0.5, player.getYRot(), player.getXRot());
             } else {

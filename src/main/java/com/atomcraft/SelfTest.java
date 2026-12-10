@@ -184,6 +184,7 @@ final class SelfTest {
         chunkLoader(level, failures);
         fluids(level, failures);
         fishing(level, failures);
+        brewing(level, failures);
     }
 
     /** Ferramentas/armaduras de liga, Cartão de Rede + Transmissor Sem Fio e o Desintegrador Atômico. */
@@ -244,6 +245,60 @@ final class SelfTest {
     }
 
     /** Fluidos: tanque (capability, despejo para baixo, item), canos (puxar → entregar), bomba e Atomizador. */
+    /** Máquina de Poções: caminhos da alquimia, desbloqueio pelo Analisador e uma leva de 3 poções de velocidade. */
+    private static void brewing(ServerLevel level, List<String> failures) {
+        var brewingRules = level.potionBrewing();
+        var swiftness = new com.atomcraft.brewing.PotionRecipes.Target(Items.POTION, net.minecraft.world.item.alchemy.Potions.SWIFTNESS);
+        var splash = new com.atomcraft.brewing.PotionRecipes.Target(Items.SPLASH_POTION, net.minecraft.world.item.alchemy.Potions.SWIFTNESS);
+        var recipe = com.atomcraft.brewing.PotionRecipes.get(brewingRules, false, swiftness);
+        var splashRecipe = com.atomcraft.brewing.PotionRecipes.get(brewingRules, false, splash);
+        check(failures, recipe != null && recipe.ingredients().equals(List.of(Items.NETHER_WART, Items.SUGAR)) && recipe.cost() != null,
+                "poção de velocidade: verruga + açúcar (" + (recipe == null ? "nenhum" : recipe.ingredients()) + ")");
+        check(failures, splashRecipe != null && splashRecipe.ingredients().contains(Items.GUNPOWDER), "arremesso usa pólvora");
+        check(failures, com.atomcraft.brewing.PotionRecipes.all(brewingRules, false).size() >= 60,
+                "alquimia tem as poções do jogo (" + com.atomcraft.brewing.PotionRecipes.all(brewingRules, false).size() + ")");
+
+        BlockPos drivePos = new BlockPos(20, 120, 36);
+        level.getChunk(drivePos);
+        place(level, drivePos, ModBlocks.DRIVE.get());
+        place(level, drivePos.west(), com.atomcraft.brewing.ModBrewing.BREWING_MACHINE.get());
+        place(level, drivePos.north(), ModBlocks.ANALYZER.get());
+        ((DriveBlockEntity) level.getBlockEntity(drivePos)).disks().set(0, ItemResource.of(ModItems.DISK_64K.get()), 1);
+        var machine = (com.atomcraft.brewing.BrewingMachineBlockEntity) level.getBlockEntity(drivePos.west());
+        var analyzer = (AnalyzerBlockEntity) level.getBlockEntity(drivePos.north());
+        machine.setOwner(TESTER, "tester");
+        analyzer.setOwner(TESTER, "tester");
+        var research = com.atomcraft.research.ResearchData.get(level.getServer());
+
+        machine.select(swiftness, research.effects(TESTER));
+        check(failures, machine.selected() == null, "sem analisar uma poção de velocidade, não dá para escolhê-la");
+        var potion = net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.SWIFTNESS);
+        check(failures, analyzer.buffer().isValid(0, ItemResource.of(potion)), "analisador aceita poção com efeito novo");
+        analyzer.buffer().set(0, ItemResource.of(potion), 1);
+        for (int i = 0; i < 400 && analyzer.buffer().getAmountAsInt(0) > 0; i++) analyzer.tick();
+        check(failures, research.effects(TESTER).contains(net.minecraft.resources.Identifier.withDefaultNamespace("speed")),
+                "analisar a poção libera o efeito de velocidade");
+
+        machine.select(swiftness, research.effects(TESTER));
+        check(failures, swiftness.equals(machine.selected()), "poção de velocidade escolhida");
+        if (recipe != null && recipe.cost() != null) ElementNetwork.scan(level, drivePos).insert(recipe.cost(), 2);
+        machine.energy().set(100_000);
+        machine.items().set(com.atomcraft.brewing.BrewingMachineBlockEntity.SLOT_BOTTLES, ItemResource.of(Items.GLASS_BOTTLE), 5);
+        for (int i = 0; i < 400; i++) machine.tick();
+        int made = 0;
+        for (int slot = com.atomcraft.brewing.BrewingMachineBlockEntity.OUTPUT_START; slot < com.atomcraft.brewing.BrewingMachineBlockEntity.SLOTS; slot++) {
+            var stack = machine.items().getStack(slot);
+            var contents = stack.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+            if (stack.is(Items.POTION) && contents != null && contents.is(net.minecraft.world.item.alchemy.Potions.SWIFTNESS)) made++;
+        }
+        check(failures, made == 3, "máquina de poções fez 3 poções de velocidade (" + made + ")");
+        check(failures, machine.items().getAmountAsInt(com.atomcraft.brewing.BrewingMachineBlockEntity.SLOT_BOTTLES) == 2,
+                "gastou 3 garrafas (sobraram " + machine.items().getAmountAsInt(com.atomcraft.brewing.BrewingMachineBlockEntity.SLOT_BOTTLES) + ")");
+        level.removeBlock(drivePos.west(), false);
+        level.removeBlock(drivePos.north(), false);
+        level.removeBlock(drivePos, false);
+    }
+
     /** Máquina de Pesca: lago de 5×5 com 2 de fundo encostado (águas abertas), vara normal, fisga e gasta a vara. */
     private static void fishing(ServerLevel level, List<String> failures) {
         BlockPos center = new BlockPos(-37, 140, 40), machinePos = center;

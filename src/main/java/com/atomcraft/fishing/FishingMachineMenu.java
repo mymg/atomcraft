@@ -56,6 +56,11 @@ public class FishingMachineMenu extends BaseMenu {
     }
 
     @Override
+    protected boolean syncsNetwork() {
+        return false;
+    }
+
+    @Override
     protected Block block() {
         return ModFishing.FISHING_MACHINE.get();
     }
