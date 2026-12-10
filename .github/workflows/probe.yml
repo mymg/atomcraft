@@ -14,7 +14,7 @@ jobs:
           JAR=$(for j in $(find ~/.gradle build .gradle -name "*.jar" 2>/dev/null); do unzip -l "$j" 2>/dev/null | grep -q "templatesystem/StructureProcessor.class" && echo "$j" && break; done)
           NF=$(find ~/.gradle -name "neoforge-*.jar" 2>/dev/null | grep -v sources | tr '\n' ':')
           CP="$JAR:$NF"
-          for c in net.minecraft.world.item.alchemy.PotionBrewing net.minecraft.world.item.alchemy.PotionContents net.minecraft.world.item.alchemy.Potion net.minecraft.world.item.alchemy.Potions; do echo "== $c"; javap -cp "$CP" "$c" 2>&1 | grep -v "lambda" | head -80; done
-          javap -cp "$CP" net.minecraft.world.level.Level | grep -i "potionBrewing\|brewing" || true
-          javap -cp "$CP" net.minecraft.server.MinecraftServer | grep -i "potionBrewing\|brewing" || true
-          javap -cp "$CP" net.minecraft.world.effect.MobEffectInstance | grep -i "getEffect" || true
+          unzip -l "$JAR" | grep -o "net/minecraft/world/entity/EntityType[A-Za-z$]*.class" | sort -u
+          javap -cp "$CP" net.minecraft.world.entity.EntityTypes 2>&1 | grep -E " COW| ZOMBIE| WITHER" || true
+          javap -cp "$CP" net.minecraft.world.entity.EntityType | grep -E " COW;| is\(|getTags|builtInRegistryHolder" || true
+          javap -cp "$CP" net.minecraft.world.item.SpawnEggItem | grep -i "static" || true
