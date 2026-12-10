@@ -41,12 +41,13 @@ public class ResearchData extends SavedData {
     private static final Codec<ResearchData> CURRENT_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             PROGRESS_CODEC.optionalFieldOf("progress", Map.of()).forGetter(data -> data.progress),
             DISCOVERED_CODEC.optionalFieldOf("discovered", Map.of()).forGetter(ResearchData::discoveredLists),
-            EFFECTS_CODEC.optionalFieldOf("potion_effects", Map.of()).forGetter(ResearchData::effectLists)
+            EFFECTS_CODEC.optionalFieldOf("potion_effects", Map.of()).forGetter(ResearchData::effectLists),
+            EFFECTS_CODEC.optionalFieldOf("scanned_mobs", Map.of()).forGetter(ResearchData::mobLists)
     ).apply(instance, ResearchData::new));
 
     /** Aceita também o formato antigo (só o mapa de progresso). */
     public static final Codec<ResearchData> CODEC = Codec.withAlternative(CURRENT_CODEC,
-            PROGRESS_CODEC.xmap(progress -> new ResearchData(progress, Map.of(), Map.of()), data -> data.progress));
+            PROGRESS_CODEC.xmap(progress -> new ResearchData(progress, Map.of(), Map.of(), Map.of()), data -> data.progress));
 
     public static final SavedDataType<ResearchData> TYPE =
             new SavedDataType<>(AtomCraft.id("research"), ResearchData::create, CODEC);
@@ -57,10 +58,14 @@ public class ResearchData extends SavedData {
 
     /** Efeitos de poção que cada jogador já desbloqueou analisando poções (para a Máquina de Poções). */
     private final Map<UUID, Set<net.minecraft.resources.Identifier>> effects = new HashMap<>();
+    /** Mobs que cada jogador já escaneou (para o Reconstrutor Orgânico). */
+    private final Map<UUID, Set<net.minecraft.resources.Identifier>> mobs = new HashMap<>();
 
     private ResearchData(Map<UUID, Map<Item, Integer>> loaded, Map<UUID, List<ChemicalElement>> loadedDiscovered,
-            Map<UUID, List<net.minecraft.resources.Identifier>> loadedEffects) {
+            Map<UUID, List<net.minecraft.resources.Identifier>> loadedEffects,
+            Map<UUID, List<net.minecraft.resources.Identifier>> loadedMobs) {
         loadedEffects.forEach((player, ids) -> effects.put(player, new java.util.HashSet<>(ids)));
+        loadedMobs.forEach((player, ids) -> mobs.put(player, new java.util.HashSet<>(ids)));
         loaded.forEach((player, items) -> progress.put(player, new HashMap<>(items)));
         loadedDiscovered.forEach((player, elements) -> {
             Set<ChemicalElement> set = EnumSet.noneOf(ChemicalElement.class);
@@ -70,7 +75,7 @@ public class ResearchData extends SavedData {
     }
 
     private static ResearchData create() {
-        return new ResearchData(Map.of(), Map.of(), Map.of());
+        return new ResearchData(Map.of(), Map.of(), Map.of(), Map.of());
     }
 
     private Map<UUID, List<ChemicalElement>> discoveredLists() {
@@ -118,6 +123,24 @@ public class ResearchData extends SavedData {
         for (var id : ids) if (known.add(id)) added.add(id);
         if (!added.isEmpty()) setDirty();
         return added;
+    }
+
+    private Map<UUID, List<net.minecraft.resources.Identifier>> mobLists() {
+        Map<UUID, List<net.minecraft.resources.Identifier>> result = new HashMap<>();
+        mobs.forEach((player, ids) -> result.put(player, List.copyOf(ids)));
+        return result;
+    }
+
+    /** Registra o mob escaneado; true se era novo. */
+    public boolean scanMob(UUID player, net.minecraft.resources.Identifier type) {
+        boolean added = mobs.computeIfAbsent(player, p -> new java.util.HashSet<>()).add(type);
+        if (added) setDirty();
+        return added;
+    }
+
+    public Set<net.minecraft.resources.Identifier> scannedMobs(UUID player) {
+        Set<net.minecraft.resources.Identifier> known = mobs.get(player);
+        return known == null ? Set.of() : Set.copyOf(known);
     }
 
     public Set<net.minecraft.resources.Identifier> effects(UUID player) {

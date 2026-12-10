@@ -45,6 +45,7 @@ public final class AtomicValues {
     public static void setClientValues(Map<Item, AtomicValue> values) {
         clientValues = Map.copyOf(values);
         com.atomcraft.brewing.PotionRecipes.invalidate();
+        com.atomcraft.organic.MobCompositions.invalidate();
     }
 
     /**
@@ -69,6 +70,7 @@ public final class AtomicValues {
     /** Recalcula a tabela. Chamado ao iniciar o servidor e a cada /reload. */
     public static void recompute(MinecraftServer server) {
         com.atomcraft.brewing.PotionRecipes.invalidate();
+        com.atomcraft.organic.MobCompositions.invalidate();
         Map<Item, AtomicValue> base = new HashMap<>();
         var entries = CompositionManager.entries();
 

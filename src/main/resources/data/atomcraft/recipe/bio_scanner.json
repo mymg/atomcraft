@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "PCP",
+    "PRP"
+  ],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "P": "atomcraft:steel_plate",
+    "C": "atomcraft:circuit_board",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "atomcraft:bio_scanner",
+    "count": 1
+  }
+}

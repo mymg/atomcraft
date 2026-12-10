@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "CEC",
+    "PRP"
+  ],
+  "key": {
+    "P": "atomcraft:steel_plate",
+    "S": "atomcraft:bio_scanner",
+    "C": "atomcraft:circuit_board",
+    "E": "minecraft:egg",
+    "R": "atomcraft:replicator"
+  },
+  "result": {
+    "id": "atomcraft:organic_reconstructor",
+    "count": 1
+  }
+}

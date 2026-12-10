@@ -328,6 +328,21 @@
           "weight": 15
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.3
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "atomcraft:simulation_upgrade_schematic"
+        }
+      ]
     }
   ]
 }

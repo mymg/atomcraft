@@ -41,6 +41,8 @@ public final class ModCreativeTab {
                 output.accept(com.atomcraft.restoration.ModRestoration.POD_ITEM.get());
                 output.accept(com.atomcraft.fishing.ModFishing.FISHING_MACHINE_ITEM.get());
                 output.accept(com.atomcraft.brewing.ModBrewing.BREWING_MACHINE_ITEM.get());
+                output.accept(com.atomcraft.organic.ModOrganic.RECONSTRUCTOR_ITEM.get());
+                output.accept(com.atomcraft.organic.ModOrganic.BIO_SCANNER.get());
                 output.accept(com.atomcraft.endportal.ModEnderPortal.FRAME_ITEM.get());
                 for (var item : com.atomcraft.fluid.ModFluids.TAB_ORDER) output.accept(item.get());
                 for (var cell : java.util.List.of(ModItems.BASIC_ENERGY_CELL, ModItems.ADVANCED_ENERGY_CELL, ModItems.ELITE_ENERGY_CELL)) {
@@ -56,6 +58,8 @@ public final class ModCreativeTab {
                 output.accept(ModItems.SPEED_UPGRADE.get());
                 output.accept(ModItems.EFFICIENCY_UPGRADE.get());
                 output.accept(ModItems.SPEED_UPGRADE_SCHEMATIC.get());
+                output.accept(com.atomcraft.organic.ModOrganic.SIMULATION_UPGRADE.get());
+                output.accept(com.atomcraft.organic.ModOrganic.SIMULATION_UPGRADE_SCHEMATIC.get());
                 output.accept(ModItems.EFFICIENCY_UPGRADE_SCHEMATIC.get());
                 ModItems.MODULES.values().forEach(list -> list.forEach(item -> output.accept(item.get())));
                 ModItems.MODULE_SCHEMATICS.values().forEach(list -> list.forEach(item -> output.accept(item.get())));
