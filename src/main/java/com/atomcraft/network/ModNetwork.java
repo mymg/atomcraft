@@ -31,6 +31,7 @@ public final class ModNetwork {
         registrar.playToClient(ResearchSyncPayload.TYPE, ResearchSyncPayload.STREAM_CODEC,
                 (payload, context) -> {
                     // Elemento novo descoberto: o JEI passa a mostrá-lo (sai do "?")
+                    ClientState.setPotionEffects(payload.effects());
                     if (ClientState.setResearch(payload.progress(), payload.discovered())) com.atomcraft.compat.JeiBridge.dataChanged();
                 });
         registrar.playToClient(AlloySyncPayload.TYPE, AlloySyncPayload.STREAM_CODEC,
@@ -49,6 +50,13 @@ public final class ModNetwork {
             }
         });
         registrar.playToServer(SynthesizePayload.TYPE, SynthesizePayload.STREAM_CODEC, ModNetwork::handleSynthesize);
+        registrar.playToServer(BrewSelectPayload.TYPE, BrewSelectPayload.STREAM_CODEC, (payload, context) -> {
+            if (!(context.player() instanceof ServerPlayer player) || !inReach(player, payload.pos())) return;
+            if (player.level().getBlockEntity(payload.pos()) instanceof com.atomcraft.brewing.BrewingMachineBlockEntity machine) {
+                machine.select(com.atomcraft.brewing.BrewingMachineBlockEntity.target(payload.potion(), payload.form()),
+                        ResearchData.get(player.level().getServer()).effects(player.getUUID()));
+            }
+        });
         registrar.playToServer(SideConfigPayload.TYPE, SideConfigPayload.STREAM_CODEC, (payload, context) -> {
             if (!(context.player() instanceof ServerPlayer player) || !inReach(player, payload.pos())) return;
             if (player.level().getBlockEntity(payload.pos()) instanceof com.atomcraft.block.entity.EnergyCellBlockEntity cell) {
@@ -130,7 +138,7 @@ public final class ModNetwork {
     public static void syncResearch(ServerPlayer player) {
         var research = ResearchData.get(player.level().getServer());
         PacketDistributor.sendToPlayer(player, new ResearchSyncPayload(research.snapshot(player.getUUID()),
-                List.copyOf(research.discovered(player.getUUID()))));
+                List.copyOf(research.discovered(player.getUUID())), List.copyOf(research.effects(player.getUUID()))));
     }
 
     private ModNetwork() {}

@@ -54,7 +54,7 @@ public class AnalyzerBlockEntity extends MachineBlockEntity implements GeoBlockE
             DATA_RESEARCHED = 4, DATA_REQUIRED = 5, DATA_COUNT = 6;
 
     private final FilteredItemHandler buffer = new FilteredItemHandler(SLOTS, 99,
-            (slot, resource) -> canAccept(resource.getItem()), this::setChanged)
+            (slot, resource) -> canAccept(resource.getItem()) || unlocksPotion(resource), this::setChanged)
             .withCapacityLimit(this::researchCapacity);
     private final ResourceHandler<ItemResource> automation = buffer.insertOnly();
 
@@ -109,12 +109,23 @@ public class AnalyzerBlockEntity extends MachineBlockEntity implements GeoBlockE
         return !ResearchData.get(level.getServer()).isResearched(owner, item);
     }
 
+    /** Poção (ou flecha com efeito) com algum efeito que o dono ainda não desbloqueou para a Máquina de Poções. */
+    private boolean unlocksPotion(ItemResource resource) {
+        if (resource.isEmpty()) return false;
+        var effects = com.atomcraft.brewing.PotionRecipes.effectsOf(resource.toStack(1));
+        if (effects.isEmpty()) return false;
+        if (isClientSide() || owner == null || level == null || level.getServer() == null) return true;
+        return !ResearchData.get(level.getServer()).effects(owner).containsAll(effects);
+    }
+
     /** Quanto deste item ainda cabe no slot: o que falta pesquisar menos o que já está no buffer. */
     private int researchCapacity(int slot, ItemResource resource) {
         if (isClientSide() || owner == null || level == null || level.getServer() == null) return Integer.MAX_VALUE;
         Item item = resource.getItem();
         ResearchData research = ResearchData.get(level.getServer());
-        int missing = ResearchData.required(item) - research.getProgress(owner, item);
+        int missing = Math.max(0, ResearchData.required(item) - research.getProgress(owner, item));
+        // Uma poção com efeito novo basta para desbloqueá-lo
+        if (unlocksPotion(resource)) missing = Math.max(missing, 1);
         return missing - buffer.countOf(resource, slot);
     }
 
@@ -130,7 +141,8 @@ public class AnalyzerBlockEntity extends MachineBlockEntity implements GeoBlockE
         int slot = -1;
         for (int i = 0; i < SLOTS; i++) {
             Item item = buffer.getResource(i).getItem();
-            if (buffer.getAmountAsInt(i) > 0 && AtomicValues.get(item, false) != null && !research.isResearched(owner, item)) {
+            if (buffer.getAmountAsInt(i) > 0 && (AtomicValues.get(item, false) != null && !research.isResearched(owner, item)
+                    || unlocksPotion(buffer.getResource(i)))) {
                 slot = i;
                 break;
             }
@@ -161,7 +173,10 @@ public class AnalyzerBlockEntity extends MachineBlockEntity implements GeoBlockE
         if (++progress >= analyzeTicks()) {
             progress = 0;
             buffer.shrink(slot, 1);
-            currentResearched = research.addProgress(owner, item, 1);
+            boolean wasResearched = research.isResearched(owner, item);
+            if (!wasResearched) currentResearched = research.addProgress(owner, item, 1);
+            // Poção: desbloqueia os efeitos dela para a Máquina de Poções
+            var newEffects = research.unlockEffects(owner, com.atomcraft.brewing.PotionRecipes.effectsOf(stack));
             // Analisar uma unidade já revela os elementos que o item contém.
             AtomicValue value = AtomicValues.get(item, false);
             List<ChemicalElement> discovered = value == null ? List.of() : research.discover(owner, value.composition());
@@ -171,8 +186,13 @@ public class AnalyzerBlockEntity extends MachineBlockEntity implements GeoBlockE
                     player.sendSystemMessage(Component.translatable("message.atomcraft.element_discovered",
                             Component.translatable(element.translationKey()), element.symbol()).withStyle(ChatFormatting.AQUA));
                 }
+                for (var effectId : newEffects) {
+                    var effect = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getValue(effectId);
+                    if (effect != null) player.sendSystemMessage(Component.translatable("message.atomcraft.potion_unlocked",
+                            effect.getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+                }
                 ModNetwork.syncResearch(player);
-                if (currentResearched >= currentRequired) {
+                if (!wasResearched && currentResearched >= currentRequired) {
                     player.sendSystemMessage(Component.translatable("message.atomcraft.research_complete",
                             stack.getHoverName()).withStyle(ChatFormatting.GREEN));
                 }

@@ -31,6 +31,17 @@ public final class ClientState {
         return changed;
     }
 
+    private static Set<net.minecraft.resources.Identifier> potionEffects = Set.of();
+
+    public static void setPotionEffects(List<net.minecraft.resources.Identifier> effects) {
+        potionEffects = Set.copyOf(effects);
+    }
+
+    /** Efeitos de poção desbloqueados (analisando poções). */
+    public static Set<net.minecraft.resources.Identifier> potionEffects() {
+        return potionEffects;
+    }
+
     public static Set<ChemicalElement> discovered() {
         return discovered;
     }

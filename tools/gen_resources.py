@@ -240,7 +240,7 @@ for tag, formula, rarity in COMPAT:
     w(f"data/atomcraft/atomcraft/compositions/compat/{tag.replace(':', '_').replace('/', '_')}.json", entry)
 
 # ---------- Blocos ----------
-MACHINES = ["atomizer", "analyzer", "replicator", "advanced_replicator", "drive", "terminal", "combustion_generator", "carbon_generator", "fusion_reactor", "synthesizer", "alloy_forge", "quantum_replicator", "wireless_transmitter", "chunk_loader", "pump", "fishing_machine"]
+MACHINES = ["atomizer", "analyzer", "replicator", "advanced_replicator", "drive", "terminal", "combustion_generator", "carbon_generator", "fusion_reactor", "synthesizer", "alloy_forge", "quantum_replicator", "wireless_transmitter", "chunk_loader", "pump", "fishing_machine", "brewing_machine"]
 GENERATORS = ["combustion_generator", "carbon_generator"]
 for b in MACHINES:
     if b == "quantum_replicator":
@@ -1473,6 +1473,18 @@ MAT_LANG.update({
         "Coloque em cima da água (até 2 blocos de ar entre elas). Águas abertas: 5×5 em volta do ponto embaixo da máquina, 2 de fundo, sem nada logo acima da água (a coluna da máquina não conta). Águas abertas liberam tesouros."),
 })
 
+# ---------- Máquina de Poções ----------
+shaped("brewing_machine", ["PGP", "CBC", "PRP"], {"P": pl("steel"), "G": "minecraft:glass", "C": CIRCUIT, "B": "minecraft:brewing_stand", "R": "atomcraft:atomic_cable"},
+    "atomcraft:brewing_machine")
+MAT_LANG.update({
+    "block.atomcraft.brewing_machine": ("Brewing Machine", "Máquina de Poções"),
+    "status.atomcraft.no_bottles": ("Needs 3 glass bottles", "Faltam 3 garrafas de vidro"),
+    "gui.atomcraft.brewing_none_1": ("Analyze a potion to", "Analise uma poção para"),
+    "gui.atomcraft.brewing_none_2": ("unlock its effect", "liberar o efeito dela"),
+    "gui.atomcraft.brewing_batch": ("Batch of %s (glass bottles + elements):", "Leva de %s (garrafas + elementos):"),
+    "message.atomcraft.potion_unlocked": ("Potion effect unlocked for the Brewing Machine: %s", "Efeito de poção liberado na Máquina de Poções: %s"),
+})
+
 # ---------- Traduções ----------
 MODULE_NAMES = {"containment": ("Magnetic Containment", "Confinamento Magnético"), "injector": ("Fuel Injector", "Injetor de Combustível"),
                 "recycler": ("Hydrogen Recycler", "Reciclador de Hidrogênio"), "ignition": ("Plasma Ignition", "Ignição a Plasma")}
@@ -1744,7 +1756,7 @@ def atom(d, c, cx=7.5, cy=7.5):
     d.point((int(cx), int(cy)), fill=(255, 255, 255, 255)); d.point((int(cx) + 1, int(cy) + 1), fill=(255, 255, 255, 255))
 
 COLORS = {"atomizer": (80, 220, 255, 255), "analyzer": (190, 110, 240, 255), "replicator": (255, 170, 60, 255), "drive": (90, 220, 120, 255),
-    "terminal": (39, 201, 181, 255), "synthesizer": (120, 230, 140, 255), "combustion_generator": (255, 120, 30, 255), "carbon_generator": (226, 50, 50, 255), "fusion_reactor": (255, 90, 190, 255), "alloy_forge": (255, 140, 40, 255), "advanced_replicator": (190, 110, 255, 255), "wireless_transmitter": (80, 220, 255, 255), "chunk_loader": (255, 192, 64, 255), "pump": (70, 140, 255, 255), "fishing_machine": (80, 200, 230, 255)}
+    "terminal": (39, 201, 181, 255), "synthesizer": (120, 230, 140, 255), "combustion_generator": (255, 120, 30, 255), "carbon_generator": (226, 50, 50, 255), "fusion_reactor": (255, 90, 190, 255), "alloy_forge": (255, 140, 40, 255), "advanced_replicator": (190, 110, 255, 255), "wireless_transmitter": (80, 220, 255, 255), "chunk_loader": (255, 192, 64, 255), "pump": (70, 140, 255, 255), "fishing_machine": (80, 200, 230, 255), "brewing_machine": (200, 90, 230, 255)}
 img, d = frame(); d.line([4, 5, 11, 5], fill=(60, 63, 70, 255)); d.line([4, 10, 11, 10], fill=(60, 63, 70, 255)); save(img, "block/machine_side.png")
 for name, c in COLORS.items():
     if name not in GENERATORS:  # os geradores usam generator_top.png / generator_side.png
@@ -1785,6 +1797,10 @@ for name, c in COLORS.items():
         # Gota de fluido sobre um cano
         d.polygon([(7, 3), (10, 8), (9, 10), (6, 10), (5, 8)], fill=c); d.point((6, 7), fill=(200, 230, 255, 255))
         d.rectangle([3, 11, 12, 12], fill=(90, 96, 108, 255))
+    elif name == "brewing_machine":
+        # Frasco de poção (provisório)
+        d.rectangle([7, 2, 8, 5], fill=(200, 210, 220, 255)); d.ellipse([3, 5, 12, 14], outline=(200, 210, 220, 255))
+        d.ellipse([4, 8, 11, 13], fill=c)
     elif name == "fishing_machine":
         # Anzol com linha e ondas embaixo (provisório)
         d.line([7, 2, 7, 9], fill=(200, 210, 220, 255)); d.arc([5, 7, 11, 13], 0, 180, fill=c); d.point((11, 9), fill=c)

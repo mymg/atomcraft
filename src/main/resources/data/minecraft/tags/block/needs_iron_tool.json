@@ -16,6 +16,7 @@
     "atomcraft:chunk_loader",
     "atomcraft:pump",
     "atomcraft:fishing_machine",
+    "atomcraft:brewing_machine",
     "atomcraft:reactor_casing",
     "atomcraft:reactor_glass",
     "atomcraft:magnetic_coil",

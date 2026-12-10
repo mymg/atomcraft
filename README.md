@@ -272,6 +272,19 @@ em cima dela não atrapalham; o resto acima da água sim (inclusive cabos passan
 - Automação: vara e isca entram por cima/lados; o pescado sai pela mesma face (3×3 de saída).
 - Receita: placas de aço, vara de pescar, 2 circuitos, barril e balde de água.
 
+## Máquina de Poções
+
+Monta poções direto dos elementos da rede, em levas de **3**, gastando 3 garrafas de vidro e energia. Escolha a poção
+na grade (roda do mouse rola; clique de novo para parar).
+- **Desbloqueio:** analisar no Analisador qualquer coisa com o efeito (poção, de arremesso, persistente, flecha com
+  efeito) libera aquele efeito; daí todas as poções com ele (normal, estendida, forte, de arremesso e persistente)
+  aparecem. As sem efeito (estranha, mundana, espessa) já vêm liberadas. Uma unidade basta.
+- **Custo:** a água das 3 garrafas + os elementos de cada ingrediente do caminho da alquimia (verruga, o ingrediente
+  do efeito, redstone/pó de glowstone, pólvora, bafo do dragão...), como no suporte de poções, onde 1 ingrediente vale
+  para 3 garrafas. O caminho é tirado da alquimia do jogo, então receitas de outros mods também entram.
+- **Tempo/energia:** 5 s e 2.000 FE por etapa do caminho; chips de velocidade e eficiência.
+- Automação: garrafas entram, poções saem. Receita: placas de aço, vidro, 2 circuitos, suporte de poções e Cabo Atômico.
+
 ## Façades
 
 Cobrem tubos e cabos com a aparência de outro bloco (e colisão de bloco inteiro), sem mudar o funcionamento.
