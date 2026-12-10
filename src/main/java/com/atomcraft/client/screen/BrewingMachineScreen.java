@@ -156,7 +156,7 @@ public class BrewingMachineScreen extends MachineScreen<BrewingMachineMenu> {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (hovering(mouseX, mouseY, GRID_X, GRID_Y, COLUMNS * CELL + 6, ROWS * CELL)) {
+        if (hovering((int) mouseX, (int) mouseY, GRID_X, GRID_Y, COLUMNS * CELL + 6, ROWS * CELL)) {
             scroll = Math.clamp(scroll - (int) Math.signum(scrollY), 0, maxScroll(recipes().size()));
             return true;
         }

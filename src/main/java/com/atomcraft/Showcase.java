@@ -287,15 +287,15 @@ final class Showcase {
         if (level.getBlockEntity(brewingPos) instanceof com.atomcraft.brewing.BrewingMachineBlockEntity brewing) {
             brewing.setOwner(player);
             brewing.energy().set(60_000);
-            var research = com.atomcraft.research.ResearchData.get(level.getServer());
+            var brewResearch = com.atomcraft.research.ResearchData.get(level.getServer());
             var effects = new java.util.ArrayList<net.minecraft.resources.Identifier>();
             for (String effect : List.of("speed", "fire_resistance", "night_vision", "regeneration", "strength", "instant_health", "water_breathing", "invisibility")) {
                 effects.add(net.minecraft.resources.Identifier.withDefaultNamespace(effect));
             }
-            research.unlockEffects(player.getUUID(), effects);
+            brewResearch.unlockEffects(player.getUUID(), effects);
             com.atomcraft.network.ModNetwork.syncResearch(player);
             brewing.select(new com.atomcraft.brewing.PotionRecipes.Target(net.minecraft.world.item.Items.POTION,
-                    net.minecraft.world.item.alchemy.Potions.SWIFTNESS), research.effects(player.getUUID()));
+                    net.minecraft.world.item.alchemy.Potions.SWIFTNESS), brewResearch.effects(player.getUUID()));
             brewing.items().set(com.atomcraft.brewing.BrewingMachineBlockEntity.SLOT_BOTTLES,
                     net.neoforged.neoforge.transfer.item.ItemResource.of(net.minecraft.world.item.Items.GLASS_BOTTLE), 16);
             var made = net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION,
