@@ -1094,7 +1094,7 @@ for tid, en, pt, color, metal in FLUID_TIERS:
             "up": tex_face([5.5, 0, 10.5, 16], "#pipe"), "down": tex_face([5.5, 0, 10.5, 16], "#pipe")}}]})
     parts = [{"apply": {"model": f"atomcraft:block/{pipe}_core"}}]
     for d, rot in (("north", {}), ("east", {"y": 90}), ("south", {"y": 180}), ("west", {"y": 270}), ("up", {"x": 270}), ("down", {"x": 90})):
-        parts.append({"when": {d: "normal|pull"}, "apply": {"model": f"atomcraft:block/{pipe}_side", "uvlock": True} | rot})
+        parts.append({"when": {d: "normal|pull"}, "apply": {"model": f"atomcraft:block/{pipe}_side"} | rot})
         parts.append({"when": {d: "pull"}, "apply": {"model": "atomcraft:block/fluid_pipe_pull"} | rot})
     w(f"assets/atomcraft/blockstates/{pipe}.json", {"multipart": parts})
     w(f"assets/atomcraft/items/{pipe}.json", {"model": {"type": "minecraft:model", "model": f"atomcraft:block/{pipe}_item"}})
@@ -1386,8 +1386,8 @@ w("data/atomcraft/loot_table/blocks/restoration_pod.json", {"type": "minecraft:b
 shaped("restoration_pod", ["SGS", "CTC", "SBS"], {"S": "atomcraft:stainless_steel_plate", "G": "minecraft:glass", "C": CIRCUIT,
        "T": "atomcraft:wireless_transmitter", "B": "minecraft:white_bed"}, "atomcraft:restoration_pod")
 
-# ---------- Tubos de energia e de itens (mesmos modelos dos canos de fluido, com outra textura) + Façade ----------
-PIPE_KINDS = [("energy_pipe", "Energy Pipe", "Tubo de Energia", "minecraft:redstone"),
+# ---------- Conduítes (energy_pipe) e tubos de itens + Façade ----------
+PIPE_KINDS = [("energy_pipe", "Conduit", "Conduíte", "minecraft:redstone"),
               ("item_pipe", "Item Pipe", "Tubo de Itens", "minecraft:hopper")]
 for kind, kind_en, kind_pt, ingredient in PIPE_KINDS:
     prev = None
@@ -1395,11 +1395,11 @@ for kind, kind_en, kind_pt, ingredient in PIPE_KINDS:
         pipe = f"{tid}_{kind}"
         textures = {"pipe": f"atomcraft:block/{pipe}", "particle": f"atomcraft:block/{pipe}"}
         for part in ("core", "side", "item"):
-            # Herda a geometria do cano de fluido do mesmo nível (modelo do usuário); só troca a textura
+            # Modelos do usuário (energy_pipe = Conduíte); sem eles, herda a geometria do cano de fluido do mesmo nível
             w(f"assets/atomcraft/models/block/{pipe}_{part}.json", {"parent": f"atomcraft:block/{tid}_fluid_pipe_{part}", "textures": textures})
         parts = [{"apply": {"model": f"atomcraft:block/{pipe}_core"}}]
         for d, rot in (("north", {}), ("east", {"y": 90}), ("south", {"y": 180}), ("west", {"y": 270}), ("up", {"x": 270}), ("down", {"x": 90})):
-            parts.append({"when": {d: "normal|pull"}, "apply": {"model": f"atomcraft:block/{pipe}_side", "uvlock": True} | rot})
+            parts.append({"when": {d: "normal|pull"}, "apply": {"model": f"atomcraft:block/{pipe}_side"} | rot})
             parts.append({"when": {d: "pull"}, "apply": {"model": "atomcraft:block/fluid_pipe_pull"} | rot})
         wf(f"assets/atomcraft/blockstates/{pipe}.json", {"multipart": parts})
         w(f"assets/atomcraft/items/{pipe}.json", {"model": {"type": "minecraft:model", "model": f"atomcraft:block/{pipe}_item"}})
@@ -2165,7 +2165,7 @@ d.rectangle([16, 0, 31, 15], fill=(170, 225, 240, 80)); d.line([18, 2, 18, 13], 
 d.rectangle([0, 16, 15, 31], fill=(40, 44, 52, 255)); d.line([7, 16, 7, 31], fill=(70, 200, 230, 255))
 d.rectangle([16, 16, 31, 31], fill=(60, 220, 240, 255))
 save(img, "block/restoration_pod.png")
-# Tubos de energia (faixa amarela) e de itens (faixa verde), provisórios
+# Conduítes (faixa amarela) e tubos de itens (faixa verde), provisórios (o usuário já tem os próprios)
 for kind, stripe in (("energy_pipe", (240, 200, 60)), ("item_pipe", (90, 200, 110))):
     for tid, en, pt, color, metal in FLUID_TIERS:
         c = color + (255,)
