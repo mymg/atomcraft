@@ -569,7 +569,6 @@
   "tooltip.atomcraft.tank_mode_bucket": "Modo: balde (pega e coloca fluidos)",
   "tooltip.atomcraft.tank_mode_block": "Modo: bloco (coloca o tanque)",
   "tooltip.atomcraft.tank_hint": "Agachado + clique no ar: troca o modo",
-  "message.atomcraft.pipe_info": "%2$s: %1$s · %3$s (agachado + mão vazia: muda)",
   "message.atomcraft.pipe_mode": "Lado %s: %s",
   "pipe_mode.atomcraft.none": "sem conexão",
   "pipe_mode.atomcraft.normal": "ligado (entrega)",

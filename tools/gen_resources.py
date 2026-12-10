@@ -1123,7 +1123,6 @@ MAT_LANG.update({
     "tooltip.atomcraft.tank_mode_bucket": ("Mode: bucket (picks up and places fluids)", "Modo: balde (pega e coloca fluidos)"),
     "tooltip.atomcraft.tank_mode_block": ("Mode: block (places the tank)", "Modo: bloco (coloca o tanque)"),
     "tooltip.atomcraft.tank_hint": ("Sneak + use in the air: switch mode", "Agachado + clique no ar: troca o modo"),
-    "message.atomcraft.pipe_info": ("%2$s: %1$s · %3$s (sneak + empty hand: change)", "%2$s: %1$s · %3$s (agachado + mão vazia: muda)"),
     "message.atomcraft.pipe_mode": ("%s side: %s", "Lado %s: %s"),
     "pipe_mode.atomcraft.none": ("not connected", "sem conexão"),
     "pipe_mode.atomcraft.normal": ("connected (delivers)", "ligado (entrega)"),
