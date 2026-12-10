@@ -211,8 +211,8 @@ public class FishingMachineBlockEntity extends MachineBlockEntity implements Ene
         // Mesmo ritmo do vanilla: a chuva às vezes adianta, ficar sem céu às vezes atrasa
         BlockPos above = bobber.above();
         int step = 1;
-        if (serverLevel.random.nextFloat() < 0.25f && serverLevel.isRainingAt(above)) step++;
-        if (serverLevel.random.nextFloat() < 0.5f && !serverLevel.canSeeSky(above)) step--;
+        if (serverLevel.getRandom().nextFloat() < 0.25f && serverLevel.isRainingAt(above)) step++;
+        if (serverLevel.getRandom().nextFloat() < 0.5f && !serverLevel.canSeeSky(above)) step--;
         progress = Math.min(maxProgress, progress + step);
         setChanged();
         if (progress >= maxProgress) {
@@ -225,7 +225,7 @@ public class FishingMachineBlockEntity extends MachineBlockEntity implements Ene
         int lure = (int) (EnchantmentHelper.getFishingTimeReduction(serverLevel, rod, fisher) * 20);
         if (!items.getStack(SLOT_BAIT).isEmpty()) lure += Config.FISHING_BAIT_TICKS.get();
         // Espera até o peixe aparecer (100–600 ticks menos a Isca) + o tempo até ele morder (20–80)
-        int wait = Math.max(1, serverLevel.random.nextIntBetweenInclusive(100, 600) - lure) + serverLevel.random.nextIntBetweenInclusive(20, 80);
+        int wait = Math.max(1, serverLevel.getRandom().nextIntBetweenInclusive(100, 600) - lure) + serverLevel.getRandom().nextIntBetweenInclusive(20, 80);
         maxProgress = Upgrades.ticks(wait, upgradeCount(UpgradeType.SPEED));
         progress = 0;
     }
@@ -253,7 +253,7 @@ public class FishingMachineBlockEntity extends MachineBlockEntity implements Ene
                 for (ItemStack stack : event.getDrops()) if (!stack.isEmpty()) pending.add(stack.copy());
                 if (bait) items.shrink(SLOT_BAIT, 1);
                 // Experiência da fisgada (1–6): só conserta a vara (Remendo)
-                int xp = serverLevel.random.nextInt(6) + 1;
+                int xp = serverLevel.getRandom().nextInt(6) + 1;
                 int repair = EnchantmentHelper.modifyDurabilityToRepairFromXp(serverLevel, rod, xp);
                 if (repair > 0 && rod.isDamaged()) rod.setDamageValue(Math.max(0, rod.getDamageValue() - repair));
             }
