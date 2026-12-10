@@ -212,15 +212,8 @@ public class PipeBlock extends BaseEntityBlock implements RatedTransport {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (com.atomcraft.facade.FacadeHolder.tryRemove(level, pos, player)) return InteractionResult.SUCCESS;
         Direction direction = clickedSide(pos, hit);
-        if (!player.isSecondaryUseActive()) {
-            if (!level.isClientSide()) {
-                player.sendOverlayMessage(Component.translatable("message.atomcraft.pipe_info",
-                        Component.translatable("pipe_mode.atomcraft." + side(state, direction).getSerializedName()),
-                        Component.translatable("direction.atomcraft." + direction.getSerializedName()),
-                        rateLine()).withStyle(ChatFormatting.AQUA));
-            }
-            return InteractionResult.SUCCESS;
-        }
+        // Sem agachar o clique passa direto (deixa colocar outro cano encostado); a taxa está na descrição do item
+        if (!player.isSecondaryUseActive()) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         PipeConnection current = side(state, direction);
         boolean pipeNeighbor = level.getBlockState(pos.relative(direction)).getBlock() instanceof PipeBlock;

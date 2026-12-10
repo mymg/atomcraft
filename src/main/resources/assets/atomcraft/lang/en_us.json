@@ -569,7 +569,6 @@
   "tooltip.atomcraft.tank_mode_bucket": "Mode: bucket (picks up and places fluids)",
   "tooltip.atomcraft.tank_mode_block": "Mode: block (places the tank)",
   "tooltip.atomcraft.tank_hint": "Sneak + use in the air: switch mode",
-  "message.atomcraft.pipe_info": "%2$s: %1$s · %3$s (sneak + empty hand: change)",
   "message.atomcraft.pipe_mode": "%s side: %s",
   "pipe_mode.atomcraft.none": "not connected",
   "pipe_mode.atomcraft.normal": "connected (delivers)",
