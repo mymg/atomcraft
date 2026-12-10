@@ -32,6 +32,7 @@ public final class ModNetwork {
                 (payload, context) -> {
                     // Elemento novo descoberto: o JEI passa a mostrá-lo (sai do "?")
                     ClientState.setPotionEffects(payload.effects());
+                    ClientState.setMobs(payload.mobs(), payload.mobCosts());
                     if (ClientState.setResearch(payload.progress(), payload.discovered())) com.atomcraft.compat.JeiBridge.dataChanged();
                 });
         registrar.playToClient(AlloySyncPayload.TYPE, AlloySyncPayload.STREAM_CODEC,
@@ -50,6 +51,14 @@ public final class ModNetwork {
             }
         });
         registrar.playToServer(SynthesizePayload.TYPE, SynthesizePayload.STREAM_CODEC, ModNetwork::handleSynthesize);
+        registrar.playToServer(ReconstructSelectPayload.TYPE, ReconstructSelectPayload.STREAM_CODEC, (payload, context) -> {
+            if (!(context.player() instanceof ServerPlayer player) || !inReach(player, payload.pos())) return;
+            if (player.level().getBlockEntity(payload.pos()) instanceof com.atomcraft.organic.OrganicReconstructorBlockEntity machine) {
+                var id = net.minecraft.resources.Identifier.tryParse(payload.mob());
+                machine.select(id == null || payload.mob().isEmpty() ? null : com.atomcraft.organic.MobCompositions.type(id),
+                        ResearchData.get(player.level().getServer()).scannedMobs(player.getUUID()));
+            }
+        });
         registrar.playToServer(BrewSelectPayload.TYPE, BrewSelectPayload.STREAM_CODEC, (payload, context) -> {
             if (!(context.player() instanceof ServerPlayer player) || !inReach(player, payload.pos())) return;
             if (player.level().getBlockEntity(payload.pos()) instanceof com.atomcraft.brewing.BrewingMachineBlockEntity machine) {
@@ -138,7 +147,9 @@ public final class ModNetwork {
     public static void syncResearch(ServerPlayer player) {
         var research = ResearchData.get(player.level().getServer());
         PacketDistributor.sendToPlayer(player, new ResearchSyncPayload(research.snapshot(player.getUUID()),
-                List.copyOf(research.discovered(player.getUUID())), List.copyOf(research.effects(player.getUUID()))));
+                List.copyOf(research.discovered(player.getUUID())), List.copyOf(research.effects(player.getUUID())),
+                List.copyOf(research.scannedMobs(player.getUUID())),
+                com.atomcraft.organic.MobCompositions.costs(player.level(), research.scannedMobs(player.getUUID()))));
     }
 
     private ModNetwork() {}

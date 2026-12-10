@@ -287,6 +287,17 @@ public final class Config {
             .defineInRange("baitTicks", 100, 0, 600);
 
     static {
+        BUILDER.pop().push("organic_reconstructor");
+    }
+
+    public static final ModConfigSpec.IntValue RECONSTRUCTOR_CAPACITY = BUILDER
+            .comment("Energia guardada no Reconstrutor Orgânico (FE)")
+            .defineInRange("capacity", 500_000, 10_000, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue RECONSTRUCTOR_MAX_NEARBY = BUILDER
+            .comment("Reconstrutor Orgânico: para de criar quando há esse número de mobs do mesmo tipo a até 8 blocos")
+            .defineInRange("maxNearby", 16, 1, 256);
+
+    static {
         BUILDER.pop();
     }
 

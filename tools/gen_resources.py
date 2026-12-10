@@ -240,7 +240,7 @@ for tag, formula, rarity in COMPAT:
     w(f"data/atomcraft/atomcraft/compositions/compat/{tag.replace(':', '_').replace('/', '_')}.json", entry)
 
 # ---------- Blocos ----------
-MACHINES = ["atomizer", "analyzer", "replicator", "advanced_replicator", "drive", "terminal", "combustion_generator", "carbon_generator", "fusion_reactor", "synthesizer", "alloy_forge", "quantum_replicator", "wireless_transmitter", "chunk_loader", "pump", "fishing_machine", "brewing_machine"]
+MACHINES = ["atomizer", "analyzer", "replicator", "advanced_replicator", "drive", "terminal", "combustion_generator", "carbon_generator", "fusion_reactor", "synthesizer", "alloy_forge", "quantum_replicator", "wireless_transmitter", "chunk_loader", "pump", "fishing_machine", "brewing_machine", "organic_reconstructor"]
 GENERATORS = ["combustion_generator", "carbon_generator"]
 for b in MACHINES:
     if b == "quantum_replicator":
@@ -431,7 +431,8 @@ for b in TALL_MACHINES:
                                                      "model": {"type": "geckolib:geckolib"}}})
 
 # Chips e schematics
-CHIPS = ["speed_upgrade", "efficiency_upgrade", "speed_upgrade_schematic", "efficiency_upgrade_schematic"]
+CHIPS = ["speed_upgrade", "efficiency_upgrade", "speed_upgrade_schematic", "efficiency_upgrade_schematic",
+         "simulation_upgrade", "simulation_upgrade_schematic", "bio_scanner"]
 for d in CHIPS:
     w(f"assets/atomcraft/models/item/{d}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"atomcraft:item/{d}"}})
     w(f"assets/atomcraft/items/{d}.json", {"model": {"type": "minecraft:model", "model": f"atomcraft:item/{d}"}})
@@ -1321,15 +1322,19 @@ LAB_NANO_POOL = {"rolls": 1, "entries":
     [{"type": "minecraft:item", "name": f"atomcraft:{item}", "weight": 1, "functions": [] if item.endswith("katana") else [
         {"function": "minecraft:set_damage", "damage": {"type": "minecraft:uniform", "min": 0.35, "max": 0.8}}]} for item in _nano]
     + [{"type": "minecraft:empty", "weight": round(len(_nano) * (1 - NANO_LAB_CHANCE) / NANO_LAB_CHANCE)}]}
-def research_lab(name, schematic_sources, salt):
+def _chance_pool(item, chance):
+    return {"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": chance}],
+            "entries": [{"type": "minecraft:item", "name": f"atomcraft:{item}"}]}
+def research_lab(name, schematic_sources, salt, extra=(), extra_rare=()):
     """Laboratório subterrâneo (NBT do usuário): loot comum + esquemas das estruturas indicadas (mesma chance) e um
     Cache "raro" por laboratório com chance de peça Nano Desgastada; worldgen no Overworld, y -40 a 0."""
     schematics = [{"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": round(c, 4)}],
                    "entries": [{"type": "minecraft:item", "name": f"atomcraft:{item}"}]}
                   for item, c in _schematic_chances(schematic_sources).items()]
-    wf(f"data/atomcraft/loot_table/chests/{name}.json", {"type": "minecraft:chest", "pools": LAB_COMMON_POOLS + schematics})
+    extra_pools = [_chance_pool(item, c) for item, c in extra]
+    wf(f"data/atomcraft/loot_table/chests/{name}.json", {"type": "minecraft:chest", "pools": LAB_COMMON_POOLS + schematics + extra_pools})
     wf(f"data/atomcraft/loot_table/chests/{name}_rare.json", {"type": "minecraft:chest",
-        "pools": LAB_COMMON_POOLS + schematics + [LAB_NANO_POOL]})
+        "pools": LAB_COMMON_POOLS + schematics + [LAB_NANO_POOL] + [_chance_pool(item, c) for item, c in extra_rare]})
     wf(f"data/atomcraft/worldgen/processor_list/{name}.json", {"processors": [
         {"processor_type": "atomcraft:rare_cache", "loot_table": f"atomcraft:chests/{name}_rare"}]})
     wf(f"data/atomcraft/worldgen/template_pool/{name}.json", {"fallback": "minecraft:empty", "elements": [
@@ -1347,7 +1352,9 @@ def research_lab(name, schematic_sources, salt):
 
 # Laboratório de Pesquisa do Nether (Fortaleza + Bastião) e do Fim (Cidade do Fim)
 research_lab("research_lab_nether", ["fortress", "bastion"], 1874203561)
-research_lab("research_lab_end", ["end"], 562918407)
+# Esquema do chip de simulação (Reconstrutor Orgânico): só nos laboratórios do Fim
+research_lab("research_lab_end", ["end"], 562918407,
+             extra=[("simulation_upgrade_schematic", 0.04)], extra_rare=[("simulation_upgrade_schematic", 0.3)])
 
 # ---------- Cápsula de Restauração (3x3x3, GeckoLib) ----------
 # O bloco não tem modelo próprio (o controlador desenha o modelo GeckoLib); o "" vale para todos os estados.
@@ -1483,6 +1490,33 @@ MAT_LANG.update({
     "gui.atomcraft.brewing_none_2": ("unlock its effect", "liberar o efeito dela"),
     "gui.atomcraft.brewing_batch": ("Batch of %s (glass bottles + elements):", "Leva de %s (garrafas + elementos):"),
     "message.atomcraft.potion_unlocked": ("Potion effect unlocked for the Brewing Machine: %s", "Efeito de poção liberado na Máquina de Poções: %s"),
+})
+
+# ---------- Reconstrutor Orgânico ----------
+shaped("organic_reconstructor", ["PSP", "CEC", "PRP"], {"P": pl("steel"), "S": "atomcraft:bio_scanner", "C": CIRCUIT, "E": "minecraft:egg", "R": "atomcraft:replicator"},
+    "atomcraft:organic_reconstructor")
+shaped("bio_scanner", [" G ", "PCP", "PRP"], {"G": "minecraft:glass_pane", "P": pl("steel"), "C": CIRCUIT, "R": "minecraft:redstone"}, "atomcraft:bio_scanner")
+w("data/atomcraft/tags/entity_type/reconstructor_blacklist.json", {"values": ["minecraft:ender_dragon", "minecraft:wither",
+    "minecraft:elder_guardian", "minecraft:warden"]})
+MAT_LANG.update({
+    "block.atomcraft.organic_reconstructor": ("Organic Reconstructor", "Reconstrutor Orgânico"),
+    "item.atomcraft.bio_scanner": ("Bio Scanner", "Scanner Biológico"),
+    "item.atomcraft.simulation_upgrade": ("Simulation Upgrade Chip", "Chip de Simulação"),
+    "item.atomcraft.simulation_upgrade_schematic": ("Schematic: Simulation Chip", "Schematic: Chip de Simulação"),
+    "upgrade.atomcraft.simulation": ("Simulation", "Simulação"),
+    "upgrade.atomcraft.simulation.desc": ("Organic Reconstructor: simulates the mob's death and keeps the drops instead of creating it",
+        "Reconstrutor Orgânico: simula a morte do mob e guarda os drops em vez de criá-lo"),
+    "tooltip.atomcraft.bio_scanner": ("Right-click a mob to learn its composition (Organic Reconstructor)",
+        "Clique direito num mob para aprender a composição dele (Reconstrutor Orgânico)"),
+    "message.atomcraft.scan_new": ("Scanned: %s. It can now be rebuilt in the Organic Reconstructor.", "Escaneado: %s. Já dá para recriá-lo no Reconstrutor Orgânico."),
+    "message.atomcraft.scan_known": ("%s was already scanned.", "%s já foi escaneado."),
+    "message.atomcraft.scan_denied": ("%s can't be scanned", "%s não pode ser escaneado"),
+    "status.atomcraft.no_space": ("No room in front of the machine", "Sem espaço na frente da máquina"),
+    "status.atomcraft.area_full": ("Too many of this mob nearby", "Mobs demais desse tipo por perto"),
+    "gui.atomcraft.reconstructor_none_1": ("Scan a mob with the", "Escaneie um mob com o"),
+    "gui.atomcraft.reconstructor_none_2": ("Bio Scanner", "Scanner Biológico"),
+    "gui.atomcraft.reconstructor_spawns": ("Creates the living mob in front of the machine", "Cria o mob vivo na frente da máquina"),
+    "gui.atomcraft.reconstructor_simulates": ("Simulation: drops go to the output", "Simulação: os drops vão para a saída"),
 })
 
 # ---------- Traduções ----------
@@ -1756,7 +1790,7 @@ def atom(d, c, cx=7.5, cy=7.5):
     d.point((int(cx), int(cy)), fill=(255, 255, 255, 255)); d.point((int(cx) + 1, int(cy) + 1), fill=(255, 255, 255, 255))
 
 COLORS = {"atomizer": (80, 220, 255, 255), "analyzer": (190, 110, 240, 255), "replicator": (255, 170, 60, 255), "drive": (90, 220, 120, 255),
-    "terminal": (39, 201, 181, 255), "synthesizer": (120, 230, 140, 255), "combustion_generator": (255, 120, 30, 255), "carbon_generator": (226, 50, 50, 255), "fusion_reactor": (255, 90, 190, 255), "alloy_forge": (255, 140, 40, 255), "advanced_replicator": (190, 110, 255, 255), "wireless_transmitter": (80, 220, 255, 255), "chunk_loader": (255, 192, 64, 255), "pump": (70, 140, 255, 255), "fishing_machine": (80, 200, 230, 255), "brewing_machine": (200, 90, 230, 255)}
+    "terminal": (39, 201, 181, 255), "synthesizer": (120, 230, 140, 255), "combustion_generator": (255, 120, 30, 255), "carbon_generator": (226, 50, 50, 255), "fusion_reactor": (255, 90, 190, 255), "alloy_forge": (255, 140, 40, 255), "advanced_replicator": (190, 110, 255, 255), "wireless_transmitter": (80, 220, 255, 255), "chunk_loader": (255, 192, 64, 255), "pump": (70, 140, 255, 255), "fishing_machine": (80, 200, 230, 255), "brewing_machine": (200, 90, 230, 255), "organic_reconstructor": (90, 220, 120, 255)}
 img, d = frame(); d.line([4, 5, 11, 5], fill=(60, 63, 70, 255)); d.line([4, 10, 11, 10], fill=(60, 63, 70, 255)); save(img, "block/machine_side.png")
 for name, c in COLORS.items():
     if name not in GENERATORS:  # os geradores usam generator_top.png / generator_side.png
@@ -1797,6 +1831,10 @@ for name, c in COLORS.items():
         # Gota de fluido sobre um cano
         d.polygon([(7, 3), (10, 8), (9, 10), (6, 10), (5, 8)], fill=c); d.point((6, 7), fill=(200, 230, 255, 255))
         d.rectangle([3, 11, 12, 12], fill=(90, 96, 108, 255))
+    elif name == "organic_reconstructor":
+        # Silhueta de criatura numa cápsula (provisório)
+        d.rectangle([3, 2, 12, 14], outline=(200, 210, 220, 255)); d.ellipse([6, 4, 9, 7], fill=c)
+        d.rectangle([6, 8, 9, 11], fill=c); d.line([5, 9, 5, 10], fill=c); d.line([10, 9, 10, 10], fill=c); d.line([6, 12, 6, 13], fill=c); d.line([9, 12, 9, 13], fill=c)
     elif name == "brewing_machine":
         # Frasco de poção (provisório)
         d.rectangle([7, 2, 8, 5], fill=(200, 210, 220, 255)); d.ellipse([3, 5, 12, 14], outline=(200, 210, 220, 255))
@@ -1854,6 +1892,15 @@ def schematic(c, path):
     save(img, path)
 schematic((255, 200, 60, 255), "item/speed_upgrade_schematic.png")
 schematic((120, 230, 255, 255), "item/efficiency_upgrade_schematic.png")
+# Chip de simulação (provisório): coração "digital"
+chip((240, 90, 200, 255), lambda d, c: (d.polygon([(8, 12), (4, 8), (4, 6), (6, 5), (8, 7), (10, 5), (12, 6), (12, 8)], fill=c)), "item/simulation_upgrade.png")
+schematic((240, 90, 200, 255), "item/simulation_upgrade_schematic.png")
+# Scanner Biológico (provisório): aparelho com tela verde
+_img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); _d = ImageDraw.Draw(_img)
+_d.rectangle([4, 2, 11, 14], fill=(70, 78, 92, 255), outline=(30, 34, 42, 255)); _d.rectangle([5, 3, 10, 8], fill=(40, 170, 90, 255))
+_d.line([5, 6, 6, 6, 7, 4, 8, 7, 9, 5, 10, 5], fill=(190, 255, 200, 255)); _d.rectangle([6, 10, 9, 12], fill=(220, 90, 90, 255))
+_d.line([11, 3, 13, 1], fill=(160, 170, 180, 255))
+save(_img, "item/bio_scanner.png")
 # Peças do Reator de Fusão
 def casing_tile():
     img = Image.new("RGBA", (16, 16), (64, 74, 88, 255)); d = ImageDraw.Draw(img)

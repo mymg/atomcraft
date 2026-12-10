@@ -28,6 +28,9 @@ public final class SynthesisRecipes {
                     ChemicalElement.SILICON, 32, ChemicalElement.GOLD, 8, ChemicalElement.REDSTONIUM, 24, ChemicalElement.COPPER, 8);
             add(map, ModItems.EFFICIENCY_UPGRADE.get(), 30_000, 200,
                     ChemicalElement.SILICON, 32, ChemicalElement.GOLD, 8, ChemicalElement.LUMINIUM, 16, ChemicalElement.COPPER, 8);
+            add(map, com.atomcraft.organic.ModOrganic.SIMULATION_UPGRADE.get(), 500_000, 1200,
+                    ChemicalElement.SILICON, 64, ChemicalElement.GOLD, 32, ChemicalElement.ENDERIUM, 16,
+                    ChemicalElement.SCULKIUM, 8, ChemicalElement.STELLARIUM, 8);
             // Módulos do Reator de Fusão: custo sobe com o nível.
             for (ModuleType type : ModuleType.values()) {
                 List<DeferredItem<ReactorModuleItem>> tiers = ModItems.MODULES.get(type);

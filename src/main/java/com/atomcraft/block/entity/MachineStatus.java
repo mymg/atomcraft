@@ -23,7 +23,9 @@ public enum MachineStatus {
     NO_TRANSMITTER(0xFFB03030),
     NO_ROD(0xFFB06000),
     NO_WATER(0xFFB03030),
-    NO_BOTTLES(0xFFB06000);
+    NO_BOTTLES(0xFFB06000),
+    NO_SPACE(0xFFB06000),
+    AREA_FULL(0xFFB06000);
 
     private static final MachineStatus[] VALUES = values();
 

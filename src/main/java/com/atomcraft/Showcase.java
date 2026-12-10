@@ -281,6 +281,21 @@ final class Showcase {
             pump.setClearSources(true);
         }
         fluidDisplay(level, base.offset(0, 0, 14));
+        // Reconstrutor Orgânico (interface): alguns mobs escaneados, vaca escolhida, drops de uma simulação na saída
+        BlockPos reconstructorPos = base.south(12);
+        level.setBlock(reconstructorPos, com.atomcraft.organic.ModOrganic.RECONSTRUCTOR.get().defaultBlockState(), Block.UPDATE_ALL);
+        if (level.getBlockEntity(reconstructorPos) instanceof com.atomcraft.organic.OrganicReconstructorBlockEntity reconstructor) {
+            reconstructor.setOwner(player);
+            reconstructor.energy().set(300_000);
+            var mobResearch = com.atomcraft.research.ResearchData.get(level.getServer());
+            for (String mob : List.of("cow", "pig", "sheep", "chicken", "zombie", "skeleton", "creeper", "spider", "blaze", "iron_golem")) {
+                mobResearch.scanMob(player.getUUID(), net.minecraft.resources.Identifier.withDefaultNamespace(mob));
+            }
+            com.atomcraft.network.ModNetwork.syncResearch(player);
+            reconstructor.select(net.minecraft.world.entity.EntityType.COW, mobResearch.scannedMobs(player.getUUID()));
+            reconstructor.output().set(0, net.neoforged.neoforge.transfer.item.ItemResource.of(net.minecraft.world.item.Items.BEEF), 5);
+            reconstructor.output().set(1, net.neoforged.neoforge.transfer.item.ItemResource.of(net.minecraft.world.item.Items.LEATHER), 2);
+        }
         // Máquina de Poções (interface) com alguns efeitos liberados e a velocidade escolhida
         BlockPos brewingPos = base.south(11);
         level.setBlock(brewingPos, com.atomcraft.brewing.ModBrewing.BREWING_MACHINE.get().defaultBlockState(), Block.UPDATE_ALL);
@@ -521,6 +536,7 @@ final class Showcase {
             case 2320 -> base.south(5);
             case 2520 -> base.offset(-6, 1, -3);
             case 2720 -> base.south(6);
+            case 2820 -> base.south(12);
             case 3120 -> base.south(8);
             case 3180 -> base.south(9);
             case 3240 -> base.south(10);
@@ -528,7 +544,7 @@ final class Showcase {
             default -> null;
         };
         if (target != null) {
-            if (ticks == 3120 || ticks == 3180 || ticks == 3240 || ticks == 3300) {
+            if (ticks == 2820 || ticks == 3120 || ticks == 3180 || ticks == 3240 || ticks == 3300) {
                 // O carregador fica longe do ponto inicial: o menu fecharia por distância.
                 player.connection.teleport(target.getX() - 1.5, target.getY(), target.getZ() + 0.5, player.getYRot(), player.getXRot());
             } else {

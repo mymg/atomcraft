@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "atomcraft:block/organic_reconstructor"
+    },
+    "facing=east": {
+      "model": "atomcraft:block/organic_reconstructor",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "atomcraft:block/organic_reconstructor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "atomcraft:block/organic_reconstructor",
+      "y": 270
+    }
+  }
+}

@@ -285,6 +285,24 @@ na grade (roda do mouse rola; clique de novo para parar).
 - **Tempo/energia:** 5 s e 2.000 FE por etapa do caminho; chips de velocidade e eficiência.
 - Automação: garrafas entram, poções saem. Receita: placas de aço, vidro, 2 circuitos, suporte de poções e Cabo Atômico.
 
+## Reconstrutor Orgânico
+
+Recria mobs (passivos e agressivos) a partir dos elementos da rede.
+- **Scanner Biológico:** clique direito num mob para aprender a composição dele (aparece no chat). Basta uma vez por
+  tipo de mob. Ficam de fora os chefes: Ender Dragon, Wither, Guardião Ancião e Warden (tag
+  `atomcraft:reconstructor_blacklist`, dá para mudar por datapack).
+- **Composição:** uma base orgânica (C, H, O, N, Ca, P, S, Na, K) proporcional ao tamanho do mob + o máximo que os
+  drops dele renderiam com Pilhagem III. Assim recriar um mob sempre custa mais do que os drops devolvem no
+  Atomizador. Energia e tempo crescem com a vida do mob (10.000 FE + 2.000 por ponto de vida).
+- **Máquina:** escolha o mob na grade; ele nasce **vivo** no bloco da frente da máquina (dá XP e drops normais ao
+  matar). Para quando não há espaço na frente ou já há 16 mobs daquele tipo a até 8 blocos (configurável).
+- **Chip de Simulação** (upgrade, 1 basta): em vez de criar o mob, simula a morte dele e põe os drops na saída
+  (9 slots, sai por cano/funil). Feito no Sintetizador com Estelário, Enderium, Sculkio, ouro e silício; o esquema
+  aparece nos Caches dos Laboratórios de Pesquisa do Fim (4% em cada, 30% no Cache raro).
+- Também aceita chips de velocidade e eficiência.
+- Receitas: Scanner (vidro, placas de aço, circuito, redstone); Reconstrutor (placas de aço, Scanner, 2 circuitos,
+  ovo e Replicador).
+
 ## Façades
 
 Cobrem tubos e cabos com a aparência de outro bloco (e colisão de bloco inteiro), sem mudar o funcionamento.

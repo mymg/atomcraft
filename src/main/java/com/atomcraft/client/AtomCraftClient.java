@@ -99,6 +99,7 @@ public class AtomCraftClient {
         event.register(com.atomcraft.restoration.ModRestoration.POD_MENU.get(), com.atomcraft.client.screen.RestorationPodScreen::new);
         event.register(com.atomcraft.fishing.ModFishing.FISHING_MACHINE_MENU.get(), com.atomcraft.client.screen.FishingMachineScreen::new);
         event.register(com.atomcraft.brewing.ModBrewing.BREWING_MACHINE_MENU.get(), com.atomcraft.client.screen.BrewingMachineScreen::new);
+        event.register(com.atomcraft.organic.ModOrganic.RECONSTRUCTOR_MENU.get(), com.atomcraft.client.screen.OrganicReconstructorScreen::new);
     }
 
     /** Mostra a fórmula, a raridade e o progresso de pesquisa no tooltip de cada item. */

@@ -15,7 +15,8 @@ import java.util.Map;
 
 /** Servidor → cliente: progresso de pesquisa do jogador. */
 public record ResearchSyncPayload(Map<Item, Integer> progress, List<ChemicalElement> discovered,
-        List<net.minecraft.resources.Identifier> effects) implements CustomPacketPayload {
+        List<net.minecraft.resources.Identifier> effects, List<net.minecraft.resources.Identifier> mobs,
+        Map<net.minecraft.resources.Identifier, com.atomcraft.chemistry.Composition> mobCosts) implements CustomPacketPayload {
 
     public static final Type<ResearchSyncPayload> TYPE = new Type<>(AtomCraft.id("research"));
 
@@ -26,6 +27,11 @@ public record ResearchSyncPayload(Map<Item, Integer> progress, List<ChemicalElem
             ResearchSyncPayload::discovered,
             net.minecraft.resources.Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()),
             ResearchSyncPayload::effects,
+            net.minecraft.resources.Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()),
+            ResearchSyncPayload::mobs,
+            ByteBufCodecs.map(java.util.HashMap::new, net.minecraft.resources.Identifier.STREAM_CODEC,
+                    com.atomcraft.chemistry.Composition.STREAM_CODEC),
+            payload -> new HashMap<>(payload.mobCosts()),
             ResearchSyncPayload::new);
 
     @Override

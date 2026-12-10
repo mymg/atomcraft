@@ -37,6 +37,24 @@ public final class ClientState {
         potionEffects = Set.copyOf(effects);
     }
 
+    private static List<net.minecraft.resources.Identifier> mobs = List.of();
+    private static Map<net.minecraft.resources.Identifier, com.atomcraft.chemistry.Composition> mobCosts = Map.of();
+
+    public static void setMobs(List<net.minecraft.resources.Identifier> scanned,
+            Map<net.minecraft.resources.Identifier, com.atomcraft.chemistry.Composition> costs) {
+        mobs = scanned.stream().sorted().toList();
+        mobCosts = Map.copyOf(costs);
+    }
+
+    /** Mobs escaneados (ordem alfabética do id). */
+    public static List<net.minecraft.resources.Identifier> mobs() {
+        return mobs;
+    }
+
+    public static com.atomcraft.chemistry.@org.jspecify.annotations.Nullable Composition mobCost(net.minecraft.resources.Identifier id) {
+        return mobCosts.get(id);
+    }
+
     /** Efeitos de poção desbloqueados (analisando poções). */
     public static Set<net.minecraft.resources.Identifier> potionEffects() {
         return potionEffects;
