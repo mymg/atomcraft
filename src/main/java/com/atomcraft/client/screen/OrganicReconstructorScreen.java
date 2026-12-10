@@ -48,8 +48,8 @@ public class OrganicReconstructorScreen extends MachineScreen<OrganicReconstruct
     }
 
     private static ItemStack icon(EntityType<?> type) {
-        var egg = net.minecraft.world.item.SpawnEggItem.byId(type);
-        return egg == null ? new ItemStack(com.atomcraft.organic.ModOrganic.BIO_SCANNER.get()) : new ItemStack(egg);
+        return net.minecraft.world.item.SpawnEggItem.byId(type).map(ItemStack::new)
+                .orElseGet(() -> new ItemStack(com.atomcraft.organic.ModOrganic.BIO_SCANNER.get()));
     }
 
     private static @Nullable Composition cost(EntityType<?> type) {

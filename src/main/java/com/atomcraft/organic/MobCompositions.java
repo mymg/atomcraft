@@ -71,7 +71,7 @@ public final class MobCompositions {
 
     /** Dá para escanear/reconstruir: mob comum (passivo ou agressivo), fora da lista negra. */
     public static boolean allowed(EntityType<?> type) {
-        return !type.is(BLACKLIST) && type.canSummon() && type.getCategory() != net.minecraft.world.entity.MobCategory.MISC;
+        return !type.builtInRegistryHolder().is(BLACKLIST) && type.canSummon() && type.getCategory() != net.minecraft.world.entity.MobCategory.MISC;
     }
 
     public static @Nullable EntityType<?> type(Identifier id) {

@@ -248,12 +248,12 @@ final class SelfTest {
     /** Fluidos: tanque (capability, despejo para baixo, item), canos (puxar → entregar), bomba e Atomizador. */
     /** Reconstrutor Orgânico: composição do mob, escaneamento, vaca viva e simulação com o chip. */
     private static void reconstructor(ServerLevel level, List<String> failures) {
-        var cowRecipe = com.atomcraft.organic.MobCompositions.get(level, net.minecraft.world.entity.EntityType.COW);
-        var zombieRecipe = com.atomcraft.organic.MobCompositions.get(level, net.minecraft.world.entity.EntityType.ZOMBIE);
+        var cowRecipe = com.atomcraft.organic.MobCompositions.get(level, net.minecraft.world.entity.EntityTypes.COW);
+        var zombieRecipe = com.atomcraft.organic.MobCompositions.get(level, net.minecraft.world.entity.EntityTypes.ZOMBIE);
         check(failures, cowRecipe != null && cowRecipe.cost().get(ChemicalElement.CARBON) > 0, "vaca tem composição (" + (cowRecipe == null ? "-" : cowRecipe.cost().formula()) + ")");
         check(failures, zombieRecipe != null, "mob agressivo (zumbi) também pode ser reconstruído");
-        check(failures, !com.atomcraft.organic.MobCompositions.allowed(net.minecraft.world.entity.EntityType.WITHER)
-                && com.atomcraft.organic.MobCompositions.get(level, net.minecraft.world.entity.EntityType.WITHER) == null, "Wither fica de fora");
+        check(failures, !com.atomcraft.organic.MobCompositions.allowed(net.minecraft.world.entity.EntityTypes.WITHER)
+                && com.atomcraft.organic.MobCompositions.get(level, net.minecraft.world.entity.EntityTypes.WITHER) == null, "Wither fica de fora");
         // Custo cobre o máximo de carne crua (3 com Pilhagem III = até 6) que a vaca dá
         var beef = AtomicValues.get(Items.BEEF, false);
         check(failures, cowRecipe != null && beef != null && beef.composition().elements().entrySet().stream()
@@ -272,17 +272,17 @@ final class SelfTest {
         ((DriveBlockEntity) level.getBlockEntity(drivePos)).disks().set(0, ItemResource.of(ModItems.DISK_64K.get()), 1);
         var machine = (com.atomcraft.organic.OrganicReconstructorBlockEntity) level.getBlockEntity(drivePos.west());
         machine.setOwner(TESTER, "tester");
-        machine.select(net.minecraft.world.entity.EntityType.COW, research.scannedMobs(TESTER));
+        machine.select(net.minecraft.world.entity.EntityTypes.COW, research.scannedMobs(TESTER));
         check(failures, machine.selected() == null, "sem escanear, não dá para escolher a vaca");
         research.scanMob(TESTER, cowId);
-        machine.select(net.minecraft.world.entity.EntityType.COW, research.scannedMobs(TESTER));
-        check(failures, machine.selected() == net.minecraft.world.entity.EntityType.COW, "vaca escaneada pode ser escolhida");
+        machine.select(net.minecraft.world.entity.EntityTypes.COW, research.scannedMobs(TESTER));
+        check(failures, machine.selected() == net.minecraft.world.entity.EntityTypes.COW, "vaca escaneada pode ser escolhida");
         if (cowRecipe != null) ElementNetwork.scan(level, drivePos).insert(cowRecipe.cost(), 4);
         machine.energy().set(machine.energy().getCapacityAsInt());
         var area = new net.minecraft.world.phys.AABB(machine.spawnPos()).inflate(3);
-        int before = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area, mob -> mob.getType() == net.minecraft.world.entity.EntityType.COW).size();
-        for (int i = 0; i < 2_000 && level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area, mob -> mob.getType() == net.minecraft.world.entity.EntityType.COW).size() == before; i++) machine.tick();
-        var cows = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area, mob -> mob.getType() == net.minecraft.world.entity.EntityType.COW);
+        int before = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area, mob -> mob.getType() == net.minecraft.world.entity.EntityTypes.COW).size();
+        for (int i = 0; i < 2_000 && level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area, mob -> mob.getType() == net.minecraft.world.entity.EntityTypes.COW).size() == before; i++) machine.tick();
+        var cows = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area, mob -> mob.getType() == net.minecraft.world.entity.EntityTypes.COW);
         check(failures, cows.size() == before + 1, "reconstrutor criou uma vaca viva (" + machine.getBlockState() + ", " + cows.size() + ")");
         cows.forEach(cow -> cow.discard());
 
@@ -293,7 +293,7 @@ final class SelfTest {
             machine.tick();
             for (int slot = 0; slot < com.atomcraft.organic.OrganicReconstructorBlockEntity.OUTPUT_SLOTS; slot++) drops += machine.output().getAmountAsInt(slot);
         }
-        check(failures, drops > 0 && level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area, mob -> mob.getType() == net.minecraft.world.entity.EntityType.COW).isEmpty(),
+        check(failures, drops > 0 && level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area, mob -> mob.getType() == net.minecraft.world.entity.EntityTypes.COW).isEmpty(),
                 "simulação deu drops sem criar a vaca (" + drops + ")");
         level.removeBlock(drivePos.west(), false);
         level.removeBlock(drivePos, false);
