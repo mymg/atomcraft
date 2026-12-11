@@ -215,6 +215,9 @@ public final class Config {
     public static final ModConfigSpec.IntValue CHUNK_LOADER_ENERGY = BUILDER
             .comment("FE por tick para cada chunk carregada (0 = de graça)")
             .defineInRange("energyPerChunk", 25, 0, 1_000_000);
+    public static final ModConfigSpec.IntValue CHUNK_LOADER_SPAWN_ENERGY = BUILDER
+            .comment("FE por tick a mais, por chunk, com o bloqueio de spawn ligado")
+            .defineInRange("spawnBlockEnergyPerChunk", 15, 0, 1_000_000);
     public static final ModConfigSpec.IntValue CHUNK_LOADER_CAPACITY = BUILDER
             .comment("Energia guardada no carregador (FE)")
             .defineInRange("capacity", 500_000, 1_000, Integer.MAX_VALUE);

@@ -47,7 +47,8 @@ public final class ModNetwork {
         registrar.playToServer(ChunkLoaderPayload.TYPE, ChunkLoaderPayload.STREAM_CODEC, (payload, context) -> {
             if (!(context.player() instanceof ServerPlayer player) || !inReach(player, payload.pos())) return;
             if (player.level().getBlockEntity(payload.pos()) instanceof com.atomcraft.block.entity.ChunkLoaderBlockEntity loader) {
-                loader.toggle(payload.cell());
+                if (payload.cell() == com.atomcraft.block.entity.ChunkLoaderBlockEntity.CYCLE_SPAWN) loader.cycleSpawnMode();
+                else loader.toggle(payload.cell());
             }
         });
         registrar.playToServer(SynthesizePayload.TYPE, SynthesizePayload.STREAM_CODEC, ModNetwork::handleSynthesize);

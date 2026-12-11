@@ -44,6 +44,15 @@ public class AtomCraft {
         com.atomcraft.fishing.ModFishing.init();
         com.atomcraft.brewing.ModBrewing.init();
         com.atomcraft.organic.ModOrganic.init();
+        // Âncora Quântica: bloqueio de spawn natural nas chunks carregadas
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event) -> {
+            var reason = event.getSpawnType();
+            boolean natural = reason == net.minecraft.world.entity.EntitySpawnReason.NATURAL
+                    || reason == net.minecraft.world.entity.EntitySpawnReason.CHUNK_GENERATION
+                    || reason == net.minecraft.world.entity.EntitySpawnReason.PATROL
+                    || reason == net.minecraft.world.entity.EntitySpawnReason.REINFORCEMENT;
+            if (natural && com.atomcraft.block.entity.ChunkLoaderBlockEntity.blockedByAnchor(event.getEntity())) event.setSpawnCancelled(true);
+        });
         // Applied Energistics 2 (opcional): Interface ME Atômica e os elementos como recurso do AE2
         if (net.neoforged.fml.ModList.get().isLoaded("ae2")) com.atomcraft.compat.ae2.Ae2Content.init(modBus);
         com.atomcraft.facade.ModFacades.init();

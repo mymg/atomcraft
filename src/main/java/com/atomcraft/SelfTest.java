@@ -742,7 +742,7 @@ final class SelfTest {
         }
     }
 
-    /** Carregador de Chunks: seleção, custo, energia e liberação. */
+    /** Âncora Quântica: seleção, custo, energia, bloqueio de spawn e liberação. */
     private static void chunkLoader(ServerLevel level, List<String> failures) {
         BlockPos pos = new BlockPos(0, 120, 140);
         level.getChunk(pos);
@@ -764,6 +764,31 @@ final class SelfTest {
         net.minecraft.world.level.ChunkPos center = net.minecraft.world.level.ChunkPos.containing(pos);
         check(failures, loader.forced().contains(net.minecraft.world.level.ChunkPos.pack(center.x(), center.z() - 1)),
                 "a chunk ao norte está forçada");
+        // Bloqueio de spawn: só hostis por padrão do ciclo (desligado → hostis), custo a mais por chunk
+        loader.cycleSpawnMode();
+        check(failures, loader.spawnMode() == com.atomcraft.block.entity.ChunkLoaderBlockEntity.SPAWN_HOSTILE
+                && loader.costPerTick() == 3 * (Config.CHUNK_LOADER_ENERGY.get() + Config.CHUNK_LOADER_SPAWN_ENERGY.get()),
+                "bloqueio de hostis soma o custo extra");
+        var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        var cow = net.minecraft.world.entity.EntityTypes.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        zombie.setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
+        cow.setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
+        check(failures, com.atomcraft.block.entity.ChunkLoaderBlockEntity.blockedByAnchor(zombie)
+                && !com.atomcraft.block.entity.ChunkLoaderBlockEntity.blockedByAnchor(cow), "modo hostis barra o zumbi e deixa a vaca");
+        loader.cycleSpawnMode();
+        check(failures, !com.atomcraft.block.entity.ChunkLoaderBlockEntity.blockedByAnchor(zombie)
+                && com.atomcraft.block.entity.ChunkLoaderBlockEntity.blockedByAnchor(cow), "modo passivos barra a vaca e deixa o zumbi");
+        loader.cycleSpawnMode();
+        check(failures, com.atomcraft.block.entity.ChunkLoaderBlockEntity.blockedByAnchor(zombie)
+                && com.atomcraft.block.entity.ChunkLoaderBlockEntity.blockedByAnchor(cow), "modo todos barra os dois");
+        var faraway = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        faraway.setPos(pos.getX() + 200, pos.getY(), pos.getZ());
+        check(failures, !com.atomcraft.block.entity.ChunkLoaderBlockEntity.blockedByAnchor(faraway), "fora das chunks carregadas não barra");
+        zombie.discard();
+        cow.discard();
+        faraway.discard();
+        loader.cycleSpawnMode();
+        check(failures, loader.spawnMode() == com.atomcraft.block.entity.ChunkLoaderBlockEntity.SPAWN_OFF, "ciclo volta para desligado");
         loader.toggle(7);
         check(failures, loader.forced().size() == 2, "soltar uma chunk libera o ticket");
         loader.setEnabled(false);
