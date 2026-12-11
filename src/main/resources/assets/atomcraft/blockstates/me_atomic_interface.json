@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "atomcraft:block/me_atomic_interface"
+    }
+  }
+}

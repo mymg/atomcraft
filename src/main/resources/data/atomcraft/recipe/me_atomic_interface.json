@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PFP",
+    "CIC",
+    "PRP"
+  ],
+  "key": {
+    "P": "atomcraft:steel_plate",
+    "F": "ae2:fluix_crystal",
+    "C": "atomcraft:atomic_cable",
+    "I": "ae2:interface",
+    "R": "atomcraft:circuit_board"
+  },
+  "result": {
+    "id": "atomcraft:me_atomic_interface",
+    "count": 1
+  }
+}

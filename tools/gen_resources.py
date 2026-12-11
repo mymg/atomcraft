@@ -1418,7 +1418,8 @@ for kind, kind_en, kind_pt, ingredient in PIPE_KINDS:
         prev = pipe
 w("data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"atomcraft:{b}" for b in MACHINES + ["atomic_cable", "module_bench"] + REACTOR_PARTS + MATERIAL_BLOCKS + ORE_BLOCKS + ENERGY_BLOCKS + DECOR_BLOCKS + ["restoration_pod"]]
     + [f"atomcraft:{t}_fluid_{k}" for t, *_ in FLUID_TIERS for k in ("tank", "pipe")]
-    + [f"atomcraft:{t}_{kind}" for t, *_ in FLUID_TIERS for kind, *_ in PIPE_KINDS] + ["atomcraft:ancient_ender_frame"]})
+    + [f"atomcraft:{t}_{kind}" for t, *_ in FLUID_TIERS for kind, *_ in PIPE_KINDS] + ["atomcraft:ancient_ender_frame"]
+    + [{"id": "atomcraft:me_atomic_interface", "required": False}]})
 item_model("facade")
 shaped("facade", ["SG", "GS"], {"S": pl("steel"), "G": "minecraft:glass_pane"}, "atomcraft:facade", 8)
 MAT_LANG.update({
@@ -1526,6 +1527,26 @@ MAT_LANG.update({
     "gui.atomcraft.hologram_on": ("Hologram: on", "Holograma: lig."),
     "gui.atomcraft.hologram_off": ("Hologram: off", "Holograma: desl."),
     "gui.atomcraft.reconstructor_simulates": ("Simulation: drops go to the output", "Simulação: os drops vão para a saída"),
+})
+
+# ---------- Applied Energistics 2 (opcional): Interface ME Atômica ----------
+AE2_LOADED = [{"type": "neoforge:mod_loaded", "modid": "ae2"}]
+w("assets/atomcraft/blockstates/me_atomic_interface.json", {"variants": {"": {"model": "atomcraft:block/me_atomic_interface"}}})
+w("assets/atomcraft/models/block/me_atomic_interface.json", {"parent": "minecraft:block/cube_bottom_top", "textures": {
+    "side": "atomcraft:block/me_atomic_interface_side", "top": "atomcraft:block/me_atomic_interface_top", "bottom": "atomcraft:block/me_atomic_interface_top"}})
+w("assets/atomcraft/items/me_atomic_interface.json", {"model": {"type": "minecraft:model", "model": "atomcraft:block/me_atomic_interface"}})
+wf("data/atomcraft/loot_table/blocks/me_atomic_interface.json", {"neoforge:conditions": AE2_LOADED, "type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "atomcraft:me_atomic_interface"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+wf("data/atomcraft/recipe/me_atomic_interface.json", {"neoforge:conditions": AE2_LOADED, "type": "minecraft:crafting_shaped", "category": "misc",
+    "pattern": ["PFP", "CIC", "PRP"], "key": {"P": pl("steel"), "F": "ae2:fluix_crystal", "C": "atomcraft:atomic_cable", "I": "ae2:interface", "R": CIRCUIT},
+    "result": {"id": "atomcraft:me_atomic_interface", "count": 1}})
+MAT_LANG.update({
+    "block.atomcraft.me_atomic_interface": ("ME Atomic Interface", "Interface ME Atômica"),
+    "gui.atomcraft.ae2_elements": ("Elements", "Elementos"),
+    "gui.atomcraft.yes": ("yes", "sim"),
+    "gui.atomcraft.no": ("no", "não"),
+    "message.atomcraft.me_interface_status": ("ME network: %s · Element storage: %s · Recipes: %s · Pending: %s",
+        "Rede ME: %s · Armazenamento de elementos: %s · Receitas: %s · Pendentes: %s"),
 })
 
 # ---------- Traduções ----------
@@ -1910,6 +1931,13 @@ _d.rectangle([4, 2, 11, 14], fill=(70, 78, 92, 255), outline=(30, 34, 42, 255));
 _d.line([5, 6, 6, 6, 7, 4, 8, 7, 9, 5, 10, 5], fill=(190, 255, 200, 255)); _d.rectangle([6, 10, 9, 12], fill=(220, 90, 90, 255))
 _d.line([11, 3, 13, 1], fill=(160, 170, 180, 255))
 save(_img, "item/bio_scanner.png")
+# Interface ME Atômica (provisória): painel escuro com moldura de fluix e um átomo no meio
+for _face in ("side", "top"):
+    _img = Image.new("RGBA", (16, 16), (52, 56, 66, 255)); _d = ImageDraw.Draw(_img)
+    _d.rectangle([0, 0, 15, 15], outline=(30, 32, 40, 255)); _d.rectangle([2, 2, 13, 13], fill=(26, 22, 44, 255), outline=(150, 100, 230, 255))
+    _d.ellipse([5, 5, 10, 10], outline=(90, 220, 255, 255)); _d.point((7, 7), fill=(255, 255, 255, 255)); _d.point((8, 8), fill=(255, 255, 255, 255))
+    if _face == "side": _d.line([2, 8, 4, 8], fill=(150, 100, 230, 255)); _d.line([11, 8, 13, 8], fill=(150, 100, 230, 255))
+    save(_img, f"block/me_atomic_interface_{_face}.png")
 # Peças do Reator de Fusão
 def casing_tile():
     img = Image.new("RGBA", (16, 16), (64, 74, 88, 255)); d = ImageDraw.Draw(img)

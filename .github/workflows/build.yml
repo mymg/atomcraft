@@ -44,7 +44,7 @@ jobs:
           mkdir -p run
           echo "eula=true" > run/eula.txt
           printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\n' > run/server.properties
-          ./gradlew runServer > server.log 2>&1 &
+          ./gradlew runServer -PwithAe2 > server.log 2>&1 &
           for i in $(seq 1 120); do
             if grep -q "SELFTEST PASS\|SELFTEST FAIL" server.log && grep -q "Done (" server.log; then break; fi
             if grep -q "BUILD FAILED\|Crash report saved" server.log; then break; fi

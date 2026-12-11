@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "atomcraft:block/me_atomic_interface_side",
+    "top": "atomcraft:block/me_atomic_interface_top",
+    "bottom": "atomcraft:block/me_atomic_interface_top"
+  }
+}

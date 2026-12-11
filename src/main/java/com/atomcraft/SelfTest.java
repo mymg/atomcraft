@@ -186,6 +186,11 @@ final class SelfTest {
         fishing(level, failures);
         brewing(level, failures);
         reconstructor(level, failures);
+        if (net.neoforged.fml.ModList.get().isLoaded("ae2")) {
+            com.atomcraft.compat.ae2.Ae2SelfTest.run(level, TESTER, (ok, message) -> check(failures, ok, message));
+        } else {
+            AtomCraft.LOGGER.info("AtomCraft SELFTEST: AE2 não instalado, integração não testada");
+        }
     }
 
     /** Ferramentas/armaduras de liga, Cartão de Rede + Transmissor Sem Fio e o Desintegrador Atômico. */

@@ -53,6 +53,7 @@ public class AtomCraftClient {
         NeoForge.EVENT_BUS.addListener(com.atomcraft.client.AugmentTooltip::onTooltip);
         NeoForge.EVENT_BUS.addListener(com.atomcraft.client.TransportTooltip::onTooltip);
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> {
+            if (net.neoforged.fml.ModList.get().isLoaded("ae2")) com.atomcraft.compat.ae2.Ae2ClientContent.init();
             if (com.atomcraft.compat.Curios.LOADED) event.enqueueWork(com.atomcraft.compat.CuriosClient::register);
         });
         ClientShowcase.register();
