@@ -48,6 +48,7 @@ public class AtomCraftClient {
         modBus.addListener(AtomCraftClient::registerRenderers);
         modBus.addListener(com.atomcraft.client.FacadeModel::wrap);
         FusionPreview.register();
+        MachineHighlight.register();
         ElementDiskItem.openPartitionScreen = hand -> Minecraft.getInstance().gui.setScreen(new PartitionScreen(hand));
         NeoForge.EVENT_BUS.addListener(AtomCraftClient::onTooltip);
         NeoForge.EVENT_BUS.addListener(com.atomcraft.client.AugmentTooltip::onTooltip);
