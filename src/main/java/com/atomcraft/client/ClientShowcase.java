@@ -100,7 +100,8 @@ final class ClientShowcase {
             machine.showcasePanel(screen instanceof AtomizerScreen || screen instanceof SynthesizerScreen || fusion
                     ? MachineScreen.SidePanel.UPGRADES
                     : screen instanceof AnalyzerScreen ? MachineScreen.SidePanel.INFO
-                    : screen instanceof ReplicatorScreen ? MachineScreen.SidePanel.EXTRA : MachineScreen.SidePanel.NONE);
+                    : screen instanceof ReplicatorScreen || screen instanceof com.atomcraft.client.screen.OrganicReconstructorScreen
+                    ? MachineScreen.SidePanel.EXTRA : MachineScreen.SidePanel.NONE);
             return;
         }
         if (++ticks == 25) {
