@@ -60,7 +60,7 @@ public class AtomCraftJeiPlugin implements IModPlugin {
     @Override
     public void registerIngredients(mezz.jei.api.registration.IModIngredientRegistration registration) {
         registration.register(ElementIngredient.TYPE, ElementIngredient.all(), new ElementIngredient.Helper(),
-                new ElementIngredient.Renderer(), com.atomcraft.chemistry.ChemicalElement.CODEC);
+                new ElementIngredient.Renderer(), ElementIngredient.ElementStack.CODEC);
     }
 
     @Override
@@ -154,7 +154,7 @@ public class AtomCraftJeiPlugin implements IModPlugin {
             // Receitas que dão o elemento (Atomizador), como apertar R nele
             var element = com.atomcraft.chemistry.ChemicalElement.bySymbol(id.substring(8));
             var focus = runtime.getJeiHelpers().getFocusFactory()
-                    .createFocus(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT, ElementIngredient.TYPE, element);
+                    .createFocus(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT, ElementIngredient.TYPE, ElementIngredient.ElementStack.of(element));
             runtime.getRecipesGui().show(focus);
             return;
         }

@@ -19,6 +19,11 @@ public final class Ae2ClientContent {
     private Ae2ClientContent() {}
 
     public static void init() {
+        // JEI: o "+" das receitas leva os elementos para o Terminal de Codificação de Padrões
+        if (net.neoforged.fml.ModList.get().isLoaded("jei")) {
+            boolean registered = Ae2JeiConverter.register();
+            com.atomcraft.AtomCraft.LOGGER.info("AtomCraft AE2: desenho dos elementos e conversor do JEI registrados ({})", registered);
+        }
         AEKeyRendering.register(ElementKeyType.TYPE, ElementKey.class, new AEKeyRenderer<ElementKey, Object>() {
             @Override
             public void drawInGui(Minecraft minecraft, GuiGraphicsExtractor graphics, int x, int y, ElementKey key) {

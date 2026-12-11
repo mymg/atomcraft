@@ -95,7 +95,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           chmod +x ./gradlew
-          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient > client.log 2>&1 &
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient -PwithAe2 > client.log 2>&1 &
           for i in $(seq 1 150); do
             if grep -q "Sound engine started\|Created: .*textures-atlas\|Narrator library" client.log && grep -q "atlas" client.log; then sleep 20; break; fi
             if grep -q "BUILD FAILED\|Crash report saved\|---- Minecraft Crash Report" client.log; then break; fi
@@ -114,6 +114,7 @@ jobs:
             grep -i "atomcraft" client.log | grep -v "libflite\|resource path" | grep -i "exception\|unable to load\|failed to load" | head -10
             echo "Erros do AtomCraft no cliente"; exit 1
           fi
+          grep "AtomCraft AE2" client.log | sed 's/^.*AtomCraft AE2/::notice title=AE2::AtomCraft AE2/' || true
           echo "Cliente iniciou sem erros do AtomCraft"
       - uses: actions/upload-artifact@v4
         if: always()
