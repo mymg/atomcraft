@@ -149,7 +149,11 @@ public class MeAtomicInterfaceBlockEntity extends BlockEntity
     @Override
     public void onLoad() {
         super.onLoad();
-        if (level != null && !level.isClientSide()) GridHelper.onFirstTick(this, be -> be.node.create(be.level, be.worldPosition));
+        if (level != null && !level.isClientSide()) GridHelper.onFirstTick(this, MeAtomicInterfaceBlockEntity::createNode);
+    }
+
+    private void createNode() {
+        if (level != null && !level.isClientSide() && !isRemoved() && node.getNode() == null) node.create(level, worldPosition);
     }
 
     @Override
@@ -309,6 +313,8 @@ public class MeAtomicInterfaceBlockEntity extends BlockEntity
 
     private void tick() {
         if (!(level instanceof ServerLevel)) return;
+        // Garantia: se o "primeiro tick" do AE2 não criou o nó (bloco posto por comando/estrutura), cria aqui
+        if (node.getNode() == null) createNode();
         if (ticks++ % 100 == 0) {
             List<IPatternDetails> fresh = computePatterns();
             if (!fresh.equals(patterns)) {
