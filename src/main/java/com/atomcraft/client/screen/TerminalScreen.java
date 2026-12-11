@@ -41,9 +41,9 @@ public class TerminalScreen extends MachineScreen<TerminalMenu> {
     public static final int BOTTOM_ROW_Y = 196;
     private static final int EDITOR_Y = BOTTOM_ROW_Y, MODE_X = 9, MODE_W = 66, MODE_H = 14, STORAGE_X = 150;
     private static final long[] STEPS = {-1000, -100, -10, 10, 100, 1000};
-    private static final int STEP_W = 30, STEP_GAP = 2;
+    private static final int STEP_W = 24, STEP_GAP = 2;
     private static final int LIST_Y = 36, ROW_H = 18, ROWS = 10;
-    private static final int COL_NAME = 34, COL_POS = 170, COL_STATUS = 250, COL_PRIORITY = 326;
+    private static final int COL_NAME = 34, COL_POS = 170, COL_STATUS = 246, COL_PRIORITY = 312;
 
     private boolean machinesMode;
     private @Nullable ChemicalElement selected;
@@ -195,8 +195,9 @@ public class TerminalScreen extends MachineScreen<TerminalMenu> {
         TechGui.badge(graphics, font, leftPos + 9, y + 2, selected);
         graphics.text(font, TechGui.elementName(selected), leftPos + 30, y, TechGui.TEXT_LIGHT, false);
         long reserve = reserves.get(selected);
-        graphics.text(font, Component.translatable("gui.atomcraft.reserve_value", String.format("%,d", reserve),
-                String.format("%,d", totals.get(selected))), leftPos + 30, y + 11, reserve > 0 ? 0xFFFFB040 : TechGui.TEXT_DIM, false);
+        String line = Component.translatable("gui.atomcraft.reserve_value", GuiUtil.formatAmount(reserve),
+                GuiUtil.formatAmount(totals.get(selected))).getString();
+        graphics.text(font, font.plainSubstrByWidth(line, stepX(0) - 34), leftPos + 30, y + 11, reserve > 0 ? 0xFFFFB040 : TechGui.TEXT_DIM, false);
         for (int i = 0; i <= STEPS.length; i++) {
             int x = stepX(i);
             String label = i < STEPS.length ? stepLabel(STEPS[i]) : Component.translatable("gui.atomcraft.reserve_clear").getString();
@@ -246,8 +247,8 @@ public class TerminalScreen extends MachineScreen<TerminalMenu> {
             int trackY = topPos + LIST_Y, trackH = ROWS * ROW_H;
             int thumbH = Math.max(12, trackH * ROWS / machines.size());
             int thumbY = trackY + (trackH - thumbH) * scroll / (machines.size() - ROWS);
-            graphics.fill(leftPos + imageWidth - 15, trackY, leftPos + imageWidth - 13, trackY + trackH, TechGui.GLASS_EDGE_DIM);
-            graphics.fill(leftPos + imageWidth - 15, thumbY, leftPos + imageWidth - 13, thumbY + thumbH, TechGui.GLASS_EDGE);
+            graphics.fill(leftPos + imageWidth - 16, trackY, leftPos + imageWidth - 14, trackY + trackH, TechGui.GLASS_EDGE_DIM);
+            graphics.fill(leftPos + imageWidth - 16, thumbY, leftPos + imageWidth - 14, thumbY + thumbH, TechGui.GLASS_EDGE);
         }
     }
 
@@ -342,8 +343,18 @@ public class TerminalScreen extends MachineScreen<TerminalMenu> {
         } else if (hovering(mouseX, mouseY, STORAGE_X, STORAGE_Y, imageWidth - 9 - STORAGE_X, 20)) {
             tooltip(graphics, mouseX, mouseY, storageTooltip());
         } else if (!machinesMode && selected != null && mouseY >= topPos + EDITOR_Y && mouseY < topPos + EDITOR_Y + 20
+                && mouseX < leftPos + stepX(0)) {
+            tooltip(graphics, mouseX, mouseY, TechGui.elementName(selected),
+                    Component.translatable("gui.atomcraft.reserve_tooltip", String.format("%,d", menu.reserves().get(selected))).withColor(0xFFFFB040),
+                    Component.translatable("gui.atomcraft.element_amount_short", String.format("%,d", ClientState.networkTotals().get(selected))));
+        } else if (!machinesMode && selected != null && mouseY >= topPos + EDITOR_Y && mouseY < topPos + EDITOR_Y + 20
                 && mouseX >= leftPos + stepX(0)) {
             tooltip(graphics, mouseX, mouseY, Component.translatable("gui.atomcraft.reserve_step_hint"));
+        } else if (machinesMode && mouseX >= leftPos + COL_STATUS && mouseX < leftPos + COL_PRIORITY && mouseY >= topPos + LIST_Y
+                && mouseY < topPos + LIST_Y + ROWS * ROW_H && scroll + (mouseY - topPos - LIST_Y) / ROW_H < menu.machines().size()) {
+            int status = menu.machines().get(scroll + (mouseY - topPos - LIST_Y) / ROW_H).status();
+            MachineStatus[] statuses = MachineStatus.values();
+            if (status >= 0 && status < statuses.length) tooltip(graphics, mouseX, mouseY, statuses[status].label());
         } else if (machinesMode && mouseX >= leftPos + COL_PRIORITY && mouseY >= topPos + LIST_Y && mouseY < topPos + LIST_Y + ROWS * ROW_H) {
             tooltip(graphics, mouseX, mouseY, Component.translatable("gui.atomcraft.priority_hint"),
                     Component.translatable("gui.atomcraft.priority_hint2").withColor(TechGui.TEXT_DIM));
