@@ -62,8 +62,7 @@ public final class MachineHighlight {
 
     private static Entity create(ClientLevel level, BlockPos pos) {
         try {
-            Display.BlockDisplay display = EntityTypes.BLOCK_DISPLAY.create(level, EntitySpawnReason.LOAD);
-            if (display == null) return null;
+            Display.BlockDisplay display = new Glowing(level);
             CompoundTag tag = new CompoundTag();
             CompoundTag state = new CompoundTag();
             state.putString("Name", "minecraft:light_blue_stained_glass");
@@ -107,6 +106,18 @@ public final class MachineHighlight {
         return "id=" + entity.getId() + " no mundo=" + (level != null && level.getEntity(entity.getId()) == entity) + " renderizável=" + count
                 + " removido=" + entity.isRemoved() + " brilho=" + entity.isCurrentlyGlowing() + " bloco=" + state + " renderState=" + render
                 + " pos=" + entity.position() + " tickCount=" + entity.tickCount;
+    }
+
+    /** Display de bloco que sempre brilha (no cliente o brilho vem de uma flag que só o servidor liga). */
+    private static final class Glowing extends Display.BlockDisplay {
+        Glowing(ClientLevel level) {
+            super(EntityTypes.BLOCK_DISPLAY, level);
+        }
+
+        @Override
+        public boolean isCurrentlyGlowing() {
+            return true;
+        }
     }
 
     private static ListTag floats(float... values) {
