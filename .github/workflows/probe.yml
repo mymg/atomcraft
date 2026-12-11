@@ -17,6 +17,5 @@ jobs:
           curl -sL -o ae2.jar "https://maven.neoforged.net/releases/org/appliedenergistics/appliedenergistics2/26.2.1-alpha/appliedenergistics2-26.2.1-alpha.jar"
           ls -la ae2.jar
           CP2="$CP:ae2.jar"
-          for c in appeng.client.api.AEKeyRenderer appeng.client.api.AEKeyRenderState appeng.client.renderer.keytypes.FluidKeyRenderer 'appeng.client.renderer.keytypes.FluidKeyRenderer$RenderState'; do echo "== $c"; javap -p -cp "$CP2" "$c" 2>&1 | head -40; done
-          echo "== AEKeyTypes.register bytecode"; javap -c -p -cp "$CP2" appeng.api.stacks.AEKeyTypes | sed -n '/register(/,/return/p' | head -40
-          echo "== FluidKeyRenderer bytecode"; javap -c -p -cp "$CP2" appeng.client.renderer.keytypes.FluidKeyRenderer | head -150
+          for c in appeng.api.networking.crafting.ICraftingSimulationRequester appeng.api.networking.crafting.CalculationStrategy appeng.api.networking.crafting.ICraftingPlan appeng.api.networking.crafting.ICraftingSubmitResult appeng.api.networking.crafting.ICraftingCPU appeng.api.networking.crafting.ICraftingRequester; do echo "== $c"; javap -cp "$CP2" "$c" 2>&1 | head -30; done
+          unzip -l ae2.jar | grep -o "assets/ae2/blockstates/[a-z_0-9]*\.json" | grep -E "energy_cell|crafting_storage|crafting_unit|controller|drive|chest|cable" | sed 's/^/BS /' 
