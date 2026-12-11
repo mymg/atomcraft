@@ -51,7 +51,7 @@ public final class Categories {
         void addElementSlots(IRecipeLayoutBuilder builder, T recipe, boolean output) {
             for (ElementTiles.Tile tile : tiles(recipe)) {
                 (output ? builder.addOutputSlot(tile.x(), tile.y()) : builder.addInputSlot(tile.x(), tile.y()))
-                        .add(ElementIngredient.TYPE, tile.element());
+                        .add(ElementIngredient.TYPE, new ElementIngredient.ElementStack(tile.element(), tile.amount()));
             }
         }
 

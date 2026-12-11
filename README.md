@@ -319,6 +319,10 @@ Drive/máquina da rede atômica) em outro. Ela usa 1 canal.
   - o que estiver na biblioteca de um **Sintetizador** livre.
   O AE2 calcula, pede, a máquina faz e o item volta para o ME sozinho. A lista atualiza a cada 5 s (pesquisas novas,
   máquinas novas).
+- **Padrões de processamento com elementos:** no Terminal de Codificação de Padrões, o "+" das receitas do JEI (Forja
+  de Ligas, Sintetizador...) põe os elementos com a quantidade nos slots do padrão; também dá para arrastar um elemento
+  do JEI para um slot. Se os elementos não aparecerem na lista de um terminal, confira o botão de tipos (itens,
+  fluidos, elementos) na lateral dele.
 - Clique na interface: mostra se está ligada ao AE2 e ao armazenamento, quantas receitas anuncia e quantos pedidos
   estão em andamento.
 - Receita: placas de aço, cristal de fluix, 2 Cabos Atômicos, Interface do AE2 e circuito.
