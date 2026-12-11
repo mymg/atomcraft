@@ -109,6 +109,14 @@ final class SelfTest {
             boolean exists = server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, AtomCraft.id(recipe))).isPresent();
             check(failures, exists, "receita " + recipe + " carregada");
         }
+        // Manual Atômico: receita condicional (só com o GuideME) que dá o item de guia do GuideME
+        var manualRecipe = server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, AtomCraft.id("atomic_manual")));
+        if (com.atomcraft.compat.GuideMe.loaded()) {
+            check(failures, manualRecipe.isPresent() && !com.atomcraft.compat.GuideMe.manual().isEmpty(),
+                    "GuideME: receita e item do Manual Atômico");
+        } else {
+            check(failures, manualRecipe.isEmpty(), "sem GuideME, sem receita do Manual Atômico");
+        }
 
         // 2. Monta a rede: Drive no meio, máquinas encostadas
         ServerLevel level = server.overworld();

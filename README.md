@@ -770,6 +770,17 @@ O **Terminal de Elementos** é o painel de controle da rede. Os botões embaixo,
   Quando uma máquina de prioridade maior fica sem um elemento, as de prioridade menor esperam (por até 2 s depois do
   último pedido dela) até que ela consiga o que precisa. Máquinas de mesma prioridade não se bloqueiam.
 
+## Manual Atômico (GuideME, opcional)
+
+Com o [GuideME](https://www.curseforge.com/minecraft/mc-mods/guideme) instalado (o AE2 já traz ele), o mod ganha um
+guia dentro do jogo: segure **G** sobre qualquer item do AtomCraft para abrir a página dele, ou faça o **Manual
+Atômico** (livro + ametista + redstone; também fica na aba do criativo). As páginas têm receitas, cenas 3D que dá para
+girar e links entre os tópicos. Sem o GuideME o mod funciona normalmente, só sem o guia.
+
+As páginas são arquivos Markdown em `src/main/resources/assets/atomcraft/guides/atomcraft/manual/` (inglês) e
+`.../manual/_pt_br/` (português), e você pode editá-las à vontade: o gerador não mexe nelas. A sintaxe (tags como
+`<ItemLink>`, `<RecipeFor>`, `<GameScene>`) está em [guideme.appliedenergistics.org](https://guideme.appliedenergistics.org/authoring/).
+
 ## Comandos
 
 - `/atomcraft valor`: mostra fórmula, raridade, energia, tempo e pesquisa do item na mão

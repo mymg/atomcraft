@@ -16,6 +16,9 @@ public final class ModCreativeTab {
             .title(Component.translatable("itemGroup.atomcraft"))
             .icon(() -> new ItemStack(ModItems.ATOMIZER.get()))
             .displayItems((parameters, output) -> {
+                // Manual Atômico (só com o GuideME instalado)
+                var manual = com.atomcraft.compat.GuideMe.manual();
+                if (!manual.isEmpty()) output.accept(manual);
                 output.accept(ModItems.ATOMIZER.get());
                 output.accept(ModItems.ANALYZER.get());
                 output.accept(ModItems.REPLICATOR.get());

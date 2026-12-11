@@ -39,7 +39,7 @@ final class ClientShowcase {
 
     private static void onTick(ClientTickEvent.Post event) {
         Screen screen = Minecraft.getInstance().gui.screen();
-        if (machinesCaptured && jeiTicks < 390) {
+        if (machinesCaptured && jeiTicks < 650) {
             // Por último, as abas do AtomCraft no JEI (se o JEI estiver instalado)
             jeiTicks++;
             String[] categories = {"alloy_forge", "atomizer", "combustion_fuel", "synthesizer"};
@@ -50,6 +50,14 @@ final class ClientShowcase {
             if (jeiTicks == 300) com.atomcraft.compat.JeiBridge.showCategory.accept("element:H");
             if (jeiTicks == 350 && screen != null) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture jei_element_hydrogen");
             if (jeiTicks == 380 && screen != null) Minecraft.getInstance().gui.setScreen(null);
+            // Manual Atômico (GuideME): página inicial e a do Atomizador
+            if (jeiTicks == 400) com.atomcraft.compat.GuideMe.open(Minecraft.getInstance().player, "index.md");
+            if (jeiTicks == 460 && screen != null) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture guide_index");
+            if (jeiTicks == 480) com.atomcraft.compat.GuideMe.open(Minecraft.getInstance().player, "machines/atomizer.md");
+            if (jeiTicks == 540 && screen != null) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture guide_atomizer");
+            if (jeiTicks == 560) com.atomcraft.compat.GuideMe.open(Minecraft.getInstance().player, "getting-started.md");
+            if (jeiTicks == 620 && screen != null) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture guide_getting_started");
+            if (jeiTicks == 640 && screen != null) Minecraft.getInstance().gui.setScreen(null);
             return;
         }
         if (machinesCaptured && afterJeiTicks == 0) Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);

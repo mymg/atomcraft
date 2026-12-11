@@ -717,6 +717,8 @@
   "gui.atomcraft.hologram_on": "Hologram: on",
   "gui.atomcraft.hologram_off": "Hologram: off",
   "gui.atomcraft.reconstructor_simulates": "Simulation: drops go to the output",
+  "item.atomcraft.atomic_manual": "Atomic Manual",
+  "tooltip.atomcraft.atomic_manual": "The AtomCraft guide · hold [G] over any item to open its page",
   "block.atomcraft.me_atomic_interface": "ME Atomic Interface",
   "gui.atomcraft.ae2_elements": "Elements",
   "gui.atomcraft.yes": "yes",
