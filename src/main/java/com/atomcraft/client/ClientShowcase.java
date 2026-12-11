@@ -26,6 +26,7 @@ final class ClientShowcase {
     private static @Nullable Screen current;
     private static int ticks;
     private static int screensSeen;
+    private static BlockPos highlighted;
     private static int idleTicks, jeiTicks, afterJeiTicks;
     private static boolean worldCaptured, machinesCaptured;
 
@@ -59,6 +60,22 @@ final class ClientShowcase {
         if (screen == null && screensSeen >= 17 && !machinesCaptured) {
             // Depois das interfaces, o servidor fecha o menu e posiciona a câmera nas máquinas e depois no reator.
             idleTicks++;
+            if (idleTicks == 60 && !worldCaptured) {
+                // Destaque (Terminal de Elementos) na máquina mais perto da câmera
+                var mc = Minecraft.getInstance();
+                BlockPos center = mc.player.blockPosition(), best = null;
+                for (BlockPos pos : BlockPos.betweenClosed(center.offset(-8, -4, -8), center.offset(8, 4, 8))) {
+                    if (mc.level.getBlockEntity(pos) instanceof com.atomcraft.block.entity.MachineBlockEntity
+                            && (best == null || pos.distSqr(center) < best.distSqr(center))) best = pos.immutable();
+                }
+                if (best != null) {
+                    highlighted = best;
+                    com.atomcraft.client.MachineHighlight.toggle(best, mc.level.getBlockState(best).getBlock().getName());
+                }
+            }
+            if (idleTicks == 110 && highlighted != null && com.atomcraft.client.MachineHighlight.isHighlighted(highlighted)) {
+                com.atomcraft.client.MachineHighlight.toggle(highlighted, net.minecraft.network.chat.Component.empty());
+            }
             if (idleTicks == 100 && !worldCaptured) {
                 worldCaptured = true;
                 AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture world_drive_analyzer");
