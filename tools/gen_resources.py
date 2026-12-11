@@ -1582,6 +1582,24 @@ MAT_LANG.update({
     "gui.atomcraft.reconstructor_simulates": ("Simulation: drops go to the output", "Simulação: os drops vão para a saída"),
 })
 
+# ---------- GuideME (opcional): Manual Atômico ----------
+# O guia é só de dados: páginas em assets/atomcraft/guides/atomcraft/manual (escritas à mão, não geradas aqui;
+# tradução em _pt_br). Sem o GuideME, nada disto é carregado.
+GUIDEME_LOADED = [{"type": "neoforge:mod_loaded", "modid": "guideme"}]
+wf("assets/atomcraft/guideme_guides/manual.json", {"item_settings": {
+    "display_name": {"translate": "item.atomcraft.atomic_manual"},
+    "tooltip_lines": [{"translate": "tooltip.atomcraft.atomic_manual", "color": "dark_gray"}],
+    "model": "atomcraft:item/atomic_manual"}, "default_language": "en_us"})
+w("assets/atomcraft/models/item/atomic_manual.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "atomcraft:item/atomic_manual"}})
+wf("data/atomcraft/recipe/atomic_manual.json", {"neoforge:conditions": GUIDEME_LOADED, "type": "minecraft:crafting_shapeless", "category": "misc",
+    "ingredients": ["minecraft:book", "minecraft:amethyst_shard", "minecraft:redstone"],
+    "result": {"id": "guideme:guide", "count": 1, "components": {"guideme:guide_id": "atomcraft:manual"}}})
+MAT_LANG.update({
+    "item.atomcraft.atomic_manual": ("Atomic Manual", "Manual Atômico"),
+    "tooltip.atomcraft.atomic_manual": ("The AtomCraft guide · hold [G] over any item to open its page",
+        "O guia do AtomCraft · segure [G] sobre um item para abrir a página dele"),
+})
+
 # ---------- Applied Energistics 2 (opcional): Interface ME Atômica ----------
 AE2_LOADED = [{"type": "neoforge:mod_loaded", "modid": "ae2"}]
 w("assets/atomcraft/blockstates/me_atomic_interface.json", {"variants": {"": {"model": "atomcraft:block/me_atomic_interface"}}})
@@ -2286,6 +2304,14 @@ d.rectangle([5, 9, 10, 12], fill=(120, 210, 90, 255)); d.line([(5, 9), (10, 9)],
 d.line([(11, 1), (11, 4)], fill=(110, 116, 128, 255)); d.point((11, 1), fill=CYAN); d.point((12, 2), fill=CYAN)
 d.rectangle([6, 3, 9, 4], fill=(214, 220, 230, 255))
 save(img, "item/nutrient_feeder.png")
+# Manual Atômico (GuideME): livro azul-petróleo com um átomo na capa
+img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+d.rectangle([3, 1, 13, 14], fill=(30, 92, 96, 255), outline=(16, 48, 52, 255))
+d.rectangle([3, 1, 4, 14], fill=(20, 62, 66, 255))
+d.rectangle([5, 13, 13, 14], fill=(226, 222, 206, 255))
+d.ellipse([7, 4, 12, 10], outline=CYAN); d.line([(6, 7), (13, 7)], fill=CYAN); d.point((9, 7), fill=(255, 255, 255, 255))
+d.line([(8, 4), (11, 10)], fill=(120, 220, 210, 255)); d.line([(11, 4), (8, 10)], fill=(120, 220, 210, 255))
+save(img, "item/atomic_manual.png")
 img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
 d.ellipse([3, 4, 12, 13], outline=(226, 190, 92, 255), width=2)
 d.polygon([(7, 1), (10, 3), (8, 6), (5, 3)], fill=(190, 110, 240, 255)); d.point((7, 3), fill=(255, 255, 255, 255))

@@ -1,0 +1,15 @@
+{
+  "item_settings": {
+    "display_name": {
+      "translate": "item.atomcraft.atomic_manual"
+    },
+    "tooltip_lines": [
+      {
+        "translate": "tooltip.atomcraft.atomic_manual",
+        "color": "dark_gray"
+      }
+    ],
+    "model": "atomcraft:item/atomic_manual"
+  },
+  "default_language": "en_us"
+}

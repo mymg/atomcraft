@@ -57,6 +57,9 @@ dependencies {
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
     runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
     implementation "com.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    // GuideME é opcional (Manual Atômico, "segure G"): o guia é só de dados; o código só põe o manual no criativo.
+    compileOnly "org.appliedenergistics:guideme:${guideme_version}"
+    runtimeOnly "org.appliedenergistics:guideme:${guideme_version}"
     // AE2 é opcional: compila contra ele; só roda junto com -PwithAe2 (autoteste do servidor na CI).
     compileOnly "org.appliedenergistics:appliedenergistics2:${ae2_version}"
     if (project.hasProperty('withAe2')) {
