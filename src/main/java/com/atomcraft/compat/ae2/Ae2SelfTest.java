@@ -60,6 +60,12 @@ public final class Ae2SelfTest {
         level.removeBlock(drivePos, false);
     }
 
+    private static String describe(KeyCounter counter) {
+        StringBuilder text = new StringBuilder();
+        for (var entry : counter) text.append(entry.getKey()).append('=').append(entry.getLongValue()).append(' ');
+        return text.toString().trim();
+    }
+
     private static int stage, wait;
     private static java.util.concurrent.@org.jspecify.annotations.Nullable Future<appeng.api.networking.crafting.ICraftingPlan> plan;
 
@@ -138,7 +144,8 @@ public final class Ae2SelfTest {
                             return;
                         }
                         var result = plan.get();
-                        check.accept(result.missingItems().isEmpty(), "AE2 ponta a ponta: pedido calculado sem faltar nada (" + result.missingItems().size() + ")");
+                        check.accept(result.missingItems().isEmpty(), "AE2 ponta a ponta: pedido calculado sem faltar nada (falta " + describe(result.missingItems()) + "; usa " + describe(result.usedItems())
+                                        + "; rede " + describe(grid.getStorageService().getCachedInventory()) + "; receita " + recipe.elements().formula() + ")");
                         var submit = grid.getCraftingService().submitJob(result, null, null, true, IActionSource.empty());
                         check.accept(submit.successful(), "AE2 ponta a ponta: pedido enviado (" + submit.errorCode() + ")");
                         if (!submit.successful()) {
