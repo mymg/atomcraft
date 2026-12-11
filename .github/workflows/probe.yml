@@ -18,5 +18,5 @@ jobs:
           ls -la ae2.jar
           CP2="$CP:ae2.jar"
           curl -sL -o ae2src.jar "https://maven.neoforged.net/releases/org/appliedenergistics/appliedenergistics2/26.2.1-alpha/appliedenergistics2-26.2.1-alpha-sources.jar"; ls -la ae2src.jar
-          mkdir -p src && cd src && unzip -q ../ae2src.jar 'appeng/crafting/*' 'appeng/me/service/CraftingService.java' 2>/dev/null; cd ..
-          for f in src/appeng/crafting/CraftingTreeNode.java src/appeng/crafting/CraftingTreeProcess.java; do echo "=== $f"; cat "$f" | sed 's/^/SRC /'; done
+          mkdir -p src && cd src && unzip -q ../ae2src.jar 'appeng/crafting/*' 'appeng/me/service/*' 'appeng/me/cluster/implementations/*' 2>/dev/null; cd ..
+          F=$(find src -name "CraftingCpuLogic.java" | head -1); echo "=== $F"; cat "$F" | sed 's/^/SRC /'; F2=$(find src -name "ExecutingCraftingJob.java" | head -1); cat "$F2" | sed 's/^/SRC2 /'
