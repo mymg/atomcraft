@@ -4,18 +4,12 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
       - run: |
           set +e +o pipefail
           M=https://maven.neoforged.net/releases
-          curl -sfL $M/org/appliedenergistics/appliedenergistics2/26.2.1-alpha/appliedenergistics2-26.2.1-alpha.jar -o ae2.jar
-          curl -sfL $M/org/appliedenergistics/guideme/26.2.1-alpha/guideme-26.2.1-alpha.jar -o gm.jar; ls -la gm.jar
-          mkdir x && cd x && unzip -q ../ae2.jar 'assets/ae2/ae2guide/*'; cd ..
-          echo "== index"; cat x/assets/ae2/ae2guide/index.md | head -50
-          echo "== cena"; f=$(grep -rl "GameScene" x | head -1); echo $f; head -70 $f
-          echo "== maquina"; head -60 x/assets/ae2/ae2guide/items-blocks-machines/inscriber.md
-          echo "== gm"; unzip -l gm.jar | awk '{print $4}' | grep -v "\.class$" | grep -v "^guideme/.*/$" | head -60
-          unzip -l gm.jar | awk '{print $4}' | grep -i "DataDriven\|GuideItem\|TooltipHint\|OpenGuideHotkey\|Hotkey" | head
-          mkdir g && cd g && unzip -q ../gm.jar && cd ..
-          grep -rl "_pt_br\|_en_us\|LanguageTranslat" g --include=*.class | head -5
-          strings g/guideme/internal/*.class 2>/dev/null | grep -i "guideme_guides\|guides/\|hold\|_%s" | sort -u | head -20
-          find g -name "*.class" | xargs strings 2>/dev/null | grep -E "^_[a-z]{2}_[a-z]{2}|^_\%|\"_\"|translat" | sort -u | head -20
+          curl -sfL $M/org/appliedenergistics/guideme/26.2.1-alpha/guideme-26.2.1-alpha.jar -o gm.jar
+          unzip -l gm.jar | awk '{print $4}' | grep -E "^guideme/[A-Za-z]+\.class$" | head -40
+          for c in guideme.GuidesCommon guideme.Guides guideme.Guide guideme.PageAnchor guideme.internal.hotkey.OpenGuideHotkey guideme.internal.datadriven.DataDrivenGuide; do javap -cp gm.jar $c; done
+          unzip -p gm.jar META-INF/neoforge.mods.toml | head -40
