@@ -58,6 +58,15 @@ final class SelfTest {
             AtomCraft.LOGGER.error("AtomCraft SELFTEST exceção", t);
             failures.add("exceção: " + t);
         }
+        // AE2: o teste de ponta a ponta (rede ME de verdade, pedido de autocrafting) precisa de ticks do servidor
+        if (net.neoforged.fml.ModList.get().isLoaded("ae2")) {
+            com.atomcraft.compat.ae2.Ae2SelfTest.endToEnd(server, TESTER, (ok, message) -> check(failures, ok, message), () -> verdict(failures));
+        } else {
+            verdict(failures);
+        }
+    }
+
+    private static void verdict(List<String> failures) {
         if (failures.isEmpty()) AtomCraft.LOGGER.info("AtomCraft SELFTEST PASS");
         else AtomCraft.LOGGER.warn("AtomCraft SELFTEST FAIL: {}", String.join(" | ", failures));
     }

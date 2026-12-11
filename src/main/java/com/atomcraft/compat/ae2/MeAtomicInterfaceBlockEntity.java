@@ -97,6 +97,7 @@ public class MeAtomicInterfaceBlockEntity extends BlockEntity
     private @Nullable UUID owner;
     private @Nullable ElementNetwork network;
     private int ticks;
+    private int pushed;
 
     public MeAtomicInterfaceBlockEntity(BlockPos pos, BlockState state) {
         super(Ae2Content.INTERFACE_ENTITY.get(), pos, state);
@@ -126,6 +127,11 @@ public class MeAtomicInterfaceBlockEntity extends BlockEntity
 
     public List<IPatternDetails> patterns() {
         return patterns;
+    }
+
+    /** Pedidos do AE2 aceitos desde que carregou (autoteste). */
+    public int pushedCount() {
+        return pushed;
     }
 
     public int pendingJobs() {
@@ -210,6 +216,7 @@ public class MeAtomicInterfaceBlockEntity extends BlockEntity
         Job job = jobFor(machine.getBlockPos(), pattern.item());
         if (job == null) jobs.add(new Job(machine.getBlockPos(), pattern.item(), pattern.count()));
         else job.remaining += pattern.count();
+        pushed++;
         setChanged();
         return true;
     }

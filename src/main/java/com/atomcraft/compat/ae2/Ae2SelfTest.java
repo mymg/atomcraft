@@ -59,4 +59,109 @@ public final class Ae2SelfTest {
         level.removeBlock(drivePos.west(), false);
         level.removeBlock(drivePos, false);
     }
+
+    private static int stage, wait;
+    private static java.util.concurrent.@org.jspecify.annotations.Nullable Future<appeng.api.networking.crafting.ICraftingPlan> plan;
+
+    /**
+     * De ponta a ponta, com ticks: Drive + Forja de Ligas na rede atômica, Interface ME Atômica, célula de energia
+     * criativa e um armazenamento de crafting de 1k do AE2. Pede uma liga ao AE2 e espera a Forja fazer e a interface
+     * devolver o item para o ME.
+     */
+    public static void endToEnd(net.minecraft.server.MinecraftServer server, UUID tester, BiConsumer<Boolean, String> check, Runnable done) {
+        ServerLevel level = server.overworld();
+        BlockPos drivePos = new BlockPos(44, 120, 36);
+        BlockPos interfacePos = drivePos.west(), cellPos = interfacePos.west(), cpuPos = cellPos.north();
+        BlockPos forgePos = drivePos.east();
+        var recipe = com.atomcraft.alloy.AlloyRecipes.all().isEmpty() ? null : com.atomcraft.alloy.AlloyRecipes.all().getFirst();
+        var cellBlock = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("ae2", "creative_energy_cell"));
+        var cpuBlock = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("ae2", "1k_crafting_storage"));
+        if (recipe == null || cellBlock.isEmpty() || cpuBlock.isEmpty()) {
+            check.accept(false, "AE2 ponta a ponta: sem receita de liga ou blocos do AE2");
+            done.run();
+            return;
+        }
+        level.getChunk(drivePos);
+        level.setBlock(drivePos, ModBlocks.DRIVE.get().defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(forgePos, ModBlocks.ALLOY_FORGE.get().defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(interfacePos, Ae2Content.INTERFACE.get().defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(cellPos, cellBlock.get().defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(cpuPos, cpuBlock.get().defaultBlockState(), Block.UPDATE_ALL);
+        ((com.atomcraft.block.entity.DriveBlockEntity) level.getBlockEntity(drivePos)).disks().set(0, ItemResource.of(ModItems.DISK_64K.get()), 1);
+        var forge = (com.atomcraft.block.entity.AlloyForgeBlockEntity) level.getBlockEntity(forgePos);
+        forge.energy().set(forge.energy().getCapacityAsInt());
+        var be = (MeAtomicInterfaceBlockEntity) level.getBlockEntity(interfacePos);
+        be.setOwner(tester);
+        ElementNetwork.scan(level, drivePos).insert(recipe.elements(), 3);
+        appeng.api.stacks.AEItemKey wanted = appeng.api.stacks.AEItemKey.of(recipe.result());
+        stage = 0;
+        wait = 0;
+        plan = null;
+        java.util.function.Consumer<net.neoforged.neoforge.event.tick.ServerTickEvent.Post>[] listener = new java.util.function.Consumer[1];
+        listener[0] = event -> {
+            wait++;
+            boolean finished = false;
+            try {
+                var grid = be.managedNode().getGrid();
+                switch (stage) {
+                    case 0 -> {
+                        if (wait < 80) return;
+                        check.accept(be.managedNode().isActive(), "AE2 ponta a ponta: interface ativa na rede ME");
+                        check.accept(grid != null && grid.getStorageService().getCachedInventory().get(
+                                        ElementKey.of(recipe.elements().elements().keySet().iterator().next())) > 0,
+                                "AE2 ponta a ponta: elementos aparecem no inventário da rede ME");
+                        boolean craftable = grid != null && grid.getCraftingService().isCraftable(wanted);
+                        check.accept(craftable, "AE2 ponta a ponta: " + wanted.getId() + " aparece como fabricável");
+                        if (!craftable) {
+                            finished = true;
+                            return;
+                        }
+                        plan = grid.getCraftingService().beginCraftingCalculation(level, IActionSource::empty, wanted, recipe.count(),
+                                appeng.api.networking.crafting.CalculationStrategy.REPORT_MISSING_ITEMS);
+                        stage = 1;
+                    }
+                    case 1 -> {
+                        if (plan == null || !plan.isDone()) {
+                            if (wait > 600) {
+                                check.accept(false, "AE2 ponta a ponta: cálculo do pedido não terminou");
+                                finished = true;
+                            }
+                            return;
+                        }
+                        var result = plan.get();
+                        check.accept(result.missingItems().isEmpty(), "AE2 ponta a ponta: pedido calculado sem faltar nada (" + result.missingItems().size() + ")");
+                        var submit = grid.getCraftingService().submitJob(result, null, null, true, IActionSource.empty());
+                        check.accept(submit.successful(), "AE2 ponta a ponta: pedido enviado (" + submit.errorCode() + ")");
+                        if (!submit.successful()) {
+                            finished = true;
+                            return;
+                        }
+                        stage = 2;
+                        wait = 0;
+                    }
+                    default -> {
+                        if (be.pushedCount() > 0 && be.pendingJobs() == 0) {
+                            check.accept(true, "AE2 ponta a ponta: a Forja fez a liga e ela voltou para o ME (" + be.pushedCount() + " pedido)");
+                            finished = true;
+                        } else if (wait > 1200) {
+                            check.accept(false, "AE2 ponta a ponta: a liga não voltou (pedidos " + be.pushedCount() + ", pendentes " + be.pendingJobs()
+                                    + ", forja " + forge.selected() + ")");
+                            finished = true;
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                check.accept(false, "AE2 ponta a ponta: exceção " + e);
+                finished = true;
+            } finally {
+                if (finished) {
+                    stage = 99;
+                    done.run();
+                }
+            }
+        };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, event -> {
+            if (stage != 99) listener[0].accept(event);
+        });
+    }
 }
