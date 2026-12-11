@@ -60,6 +60,15 @@ public class OrganicReconstructorMenu extends BaseMenu {
         return id <= 0 ? null : BuiltInRegistries.ENTITY_TYPE.byId(id - 1);
     }
 
+    /** Tamanho (0–2) e deslocamento (3–5) da área. */
+    public int area(int index) {
+        return data.get(DATA_AREA + index) - MAX_OFFSET;
+    }
+
+    public boolean hologram() {
+        return data.get(DATA_HOLOGRAM) != 0;
+    }
+
     public float progress() {
         return data.get(DATA_PROGRESS) / 1000f;
     }

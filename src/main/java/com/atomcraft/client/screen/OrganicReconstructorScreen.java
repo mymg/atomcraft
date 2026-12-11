@@ -33,6 +33,7 @@ public class OrganicReconstructorScreen extends MachineScreen<OrganicReconstruct
     private static final int GRID_X = 26, GRID_Y = 25, CELL = 20, COLUMNS = 6, ROWS = 2, COST_Y = 65;
 
     private int scroll;
+    private int lastMouseX, lastMouseY;
 
     public OrganicReconstructorScreen(OrganicReconstructorMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, OrganicReconstructorMenu.WIDTH, OrganicReconstructorMenu.HEIGHT);
@@ -68,6 +69,8 @@ public class OrganicReconstructorScreen extends MachineScreen<OrganicReconstruct
 
     @Override
     protected void extractMachine(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        lastMouseX = mouseX;
+        lastMouseY = mouseY;
         float energy = menu.capacity() <= 0 ? 0 : (float) menu.energy() / menu.capacity();
         TechGui.verticalBar(graphics, leftPos + 9, topPos + 21, 11, 60, energy, TechGui.ENERGY);
         TechGui.verticalBar(graphics, leftPos + 158, topPos + 21, 11, 60, menu.progress(), TechGui.PROGRESS);
@@ -147,6 +150,15 @@ public class OrganicReconstructorScreen extends MachineScreen<OrganicReconstruct
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        int[] areaButton = event.button() == 0 ? areaButtonAt(event.x(), event.y()) : null;
+        if (areaButton != null) {
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            int delta = areaButton[1] * (Minecraft.getInstance().hasShiftDown() ? 4 : 1);
+            for (int i = 0; i < Math.max(1, Math.abs(delta)); i++) {
+                ClientPacketDistributor.sendToServer(new com.atomcraft.network.ReconstructAreaPayload(menu.pos(), areaButton[0], Integer.signum(delta)));
+            }
+            return true;
+        }
         EntityType<?> clicked = event.button() == 0 ? recipeAt(event.x(), event.y()) : null;
         if (clicked != null) {
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
@@ -156,6 +168,65 @@ public class OrganicReconstructorScreen extends MachineScreen<OrganicReconstruct
             return true;
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    // ---------- Aba "Área": tamanho e deslocamento da área de spawn + holograma ----------
+
+    private static final String[] AREA_LABELS = {"gui.atomcraft.area_size_x", "gui.atomcraft.area_size_y", "gui.atomcraft.area_size_z",
+            "gui.atomcraft.area_offset_x", "gui.atomcraft.area_offset_y", "gui.atomcraft.area_offset_z"};
+    private static final int AREA_ROW_Y = 13, AREA_ROW_H = 12, MINUS_X = 44, PLUS_X = 63, BUTTON = 9;
+
+    @Override
+    protected @Nullable Component extraTab() {
+        return Component.translatable("gui.atomcraft.spawn_area");
+    }
+
+    @Override
+    protected String[] extraTabIcon() {
+        return new String[]{"###...###", "#.......#", "#..###..#", "...#.#...", "...#.#...", "#..###..#", "#.......#", "###...###"};
+    }
+
+    @Override
+    protected int extraPanelHeight() {
+        return 112;
+    }
+
+    private int hologramY() {
+        return AREA_ROW_Y + 6 * AREA_ROW_H + 3;
+    }
+
+    @Override
+    protected void extractExtraPanel(GuiGraphicsExtractor graphics, int x, int y) {
+        graphics.text(font, Component.translatable("gui.atomcraft.spawn_area"), x, y, TechGui.TEXT_TEAL, false);
+        int mouseX = lastMouseX, mouseY = lastMouseY;
+        for (int i = 0; i < 6; i++) {
+            int rowY = y + AREA_ROW_Y + i * AREA_ROW_H;
+            graphics.text(font, Component.translatable(AREA_LABELS[i]), x, rowY + 1, i < 3 ? TechGui.TEXT_LIGHT : TechGui.TEXT_DIM, false);
+            TechGui.button(graphics, font, x + MINUS_X, rowY, BUTTON, BUTTON, "-", inside(mouseX, mouseY, x + MINUS_X, rowY, BUTTON, BUTTON), true);
+            String value = String.valueOf(menu.area(i));
+            graphics.text(font, value, x + MINUS_X + BUTTON + (PLUS_X - MINUS_X - BUTTON - font.width(value)) / 2 + 1, rowY + 1, 0xFFFFFFFF, false);
+            TechGui.button(graphics, font, x + PLUS_X, rowY, BUTTON, BUTTON, "+", inside(mouseX, mouseY, x + PLUS_X, rowY, BUTTON, BUTTON), true);
+        }
+        int hy = y + hologramY();
+        TechGui.button(graphics, font, x, hy, 72, 12, Component.translatable(menu.hologram() ? "gui.atomcraft.hologram_on" : "gui.atomcraft.hologram_off").getString(),
+                inside(mouseX, mouseY, x, hy, 72, 12), menu.hologram());
+    }
+
+    private static boolean inside(double mouseX, double mouseY, int x, int y, int w, int h) {
+        return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+    }
+
+    /** Clique num botão da aba "Área": índice e +1/-1 (índice 6 = holograma), ou null. */
+    private int @Nullable [] areaButtonAt(double mouseX, double mouseY) {
+        if (!extraPanelOpen()) return null;
+        int x = extraPanelX(), y = extraPanelY();
+        for (int i = 0; i < 6; i++) {
+            int rowY = y + AREA_ROW_Y + i * AREA_ROW_H;
+            if (inside(mouseX, mouseY, x + MINUS_X, rowY, BUTTON, BUTTON)) return new int[]{i, -1};
+            if (inside(mouseX, mouseY, x + PLUS_X, rowY, BUTTON, BUTTON)) return new int[]{i, 1};
+        }
+        if (inside(mouseX, mouseY, x, y + hologramY(), 72, 12)) return new int[]{6, 0};
+        return null;
     }
 
     @Override
@@ -177,7 +248,7 @@ public class OrganicReconstructorScreen extends MachineScreen<OrganicReconstruct
             Composition hoveredCost = cost(hovered);
             if (hoveredCost != null) lines.add(Component.literal(ClientState.formula(hoveredCost)));
             lines.add(Component.translatable(installedUpgrades(UpgradeType.SIMULATION) > 0
-                    ? "gui.atomcraft.reconstructor_simulates" : "gui.atomcraft.reconstructor_spawns"));
+                    ? "gui.atomcraft.reconstructor_simulates" : "gui.atomcraft.reconstructor_spawns_area"));
             lines.add(Component.translatable(hovered == menu.selected() ? "gui.atomcraft.click_to_stop" : "gui.atomcraft.click_to_select"));
             tooltip(graphics, mouseX, mouseY, lines.toArray(Component[]::new));
         } else if (cost != null) {

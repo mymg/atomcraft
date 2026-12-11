@@ -293,6 +293,10 @@ final class Showcase {
             }
             com.atomcraft.network.ModNetwork.syncResearch(player);
             reconstructor.select(net.minecraft.world.entity.EntityTypes.COW, mobResearch.scannedMobs(player.getUUID()));
+            reconstructor.adjustArea(com.atomcraft.organic.OrganicReconstructorBlockEntity.AREA_VALUES, 0);
+            for (BlockPos pos : BlockPos.betweenClosed(reconstructorPos.offset(-1, 1, -1), reconstructorPos.offset(1, 2, 1))) {
+                level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
             reconstructor.output().set(0, net.neoforged.neoforge.transfer.item.ItemResource.of(net.minecraft.world.item.Items.BEEF), 5);
             reconstructor.output().set(1, net.neoforged.neoforge.transfer.item.ItemResource.of(net.minecraft.world.item.Items.LEATHER), 2);
         }

@@ -279,12 +279,33 @@ final class SelfTest {
         check(failures, machine.selected() == net.minecraft.world.entity.EntityTypes.COW, "vaca escaneada pode ser escolhida");
         if (cowRecipe != null) ElementNetwork.scan(level, drivePos).insert(cowRecipe.cost(), 4);
         machine.energy().set(machine.energy().getCapacityAsInt());
-        var area = new net.minecraft.world.phys.AABB(machine.spawnPos()).inflate(3);
+        check(failures, machine.areaBox().equals(new net.minecraft.world.phys.AABB(drivePos.west().getX() - 1, drivePos.getY() + 1, drivePos.getZ() - 1,
+                drivePos.west().getX() + 2, drivePos.getY() + 3, drivePos.getZ() + 2)), "área padrão: 3×2×3 em cima da máquina (" + machine.areaBox() + ")");
+        machine.adjustArea(0, 1);
+        machine.adjustArea(3, -5);
+        check(failures, machine.area()[0] == 4 && machine.area()[3] == -6, "área muda tamanho e deslocamento");
+        machine.adjustArea(0, -1);
+        machine.adjustArea(3, 5);
+        var area = machine.areaBox().inflate(2);
         int before = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area, mob -> mob.getType() == net.minecraft.world.entity.EntityTypes.COW).size();
         for (int i = 0; i < 2_000 && level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area, mob -> mob.getType() == net.minecraft.world.entity.EntityTypes.COW).size() == before; i++) machine.tick();
         var cows = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area, mob -> mob.getType() == net.minecraft.world.entity.EntityTypes.COW);
         check(failures, cows.size() == before + 1, "reconstrutor criou uma vaca viva (" + machine.getBlockState() + ", " + cows.size() + ")");
         cows.forEach(cow -> cow.discard());
+        // Aranha (larga: 1,4 bloco) também cabe na área em cima da máquina
+        research.scanMob(TESTER, net.minecraft.resources.Identifier.withDefaultNamespace("spider"));
+        machine.select(net.minecraft.world.entity.EntityTypes.SPIDER, research.scannedMobs(TESTER));
+        if (machine.selected() != null) {
+            var spiderRecipe = com.atomcraft.organic.MobCompositions.get(level, net.minecraft.world.entity.EntityTypes.SPIDER);
+            if (spiderRecipe != null) ElementNetwork.scan(level, drivePos).insert(spiderRecipe.cost(), 2);
+        }
+        java.util.function.Supplier<java.util.List<net.minecraft.world.entity.Mob>> spiders = () ->
+                level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area, mob -> mob.getType() == net.minecraft.world.entity.EntityTypes.SPIDER);
+        machine.energy().set(machine.energy().getCapacityAsInt());
+        for (int i = 0; i < 2_000 && spiders.get().isEmpty(); i++) machine.tick();
+        check(failures, spiders.get().size() == 1, "reconstrutor criou uma aranha (" + spiders.get().size() + ")");
+        spiders.get().forEach(spider -> spider.discard());
+        machine.select(net.minecraft.world.entity.EntityTypes.COW, research.scannedMobs(TESTER));
 
         machine.upgrades().set(0, ItemResource.of(com.atomcraft.organic.ModOrganic.SIMULATION_UPGRADE.get()), 1);
         check(failures, machine.simulating(), "chip de simulação instalado");

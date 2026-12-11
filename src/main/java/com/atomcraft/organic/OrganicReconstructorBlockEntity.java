@@ -1,7 +1,6 @@
 package com.atomcraft.organic;
 
 import com.atomcraft.Config;
-import com.atomcraft.block.MachineBlock;
 import com.atomcraft.block.entity.MachineBlockEntity;
 import com.atomcraft.block.entity.MachineStatus;
 import com.atomcraft.storage.ElementNetwork;
@@ -10,7 +9,6 @@ import com.atomcraft.storage.FilteredItemHandler;
 import com.atomcraft.upgrade.UpgradeType;
 import com.atomcraft.upgrade.Upgrades;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -41,13 +39,16 @@ import java.util.List;
 
 /**
  * Reconstrutor Orgânico: recria o mob escolhido (escaneado com o Scanner Biológico) a partir dos elementos da rede.
- * O mob nasce vivo na frente da máquina; com o chip de simulação, a morte dele é simulada e os drops vão para a saída.
+ * O mob nasce vivo num lugar livre da área escolhida (a partir do bloco acima da máquina); com o chip de simulação, a morte dele é simulada e os drops vão para a saída.
  */
 public class OrganicReconstructorBlockEntity extends MachineBlockEntity implements EnergyReceiver {
 
     public static final int OUTPUT_SLOTS = 9;
     public static final int DATA_PROGRESS = 0, DATA_STATUS = 1, DATA_ENERGY_LO = 2, DATA_ENERGY_HI = 3,
-            DATA_CAPACITY_LO = 4, DATA_CAPACITY_HI = 5, DATA_MOB = 6, DATA_COUNT = 7;
+            DATA_CAPACITY_LO = 4, DATA_CAPACITY_HI = 5, DATA_MOB = 6, DATA_AREA = 7, DATA_HOLOGRAM = 13, DATA_COUNT = 14;
+    /** Área: tamanho (X, Y, Z) e deslocamento (X, Y, Z) a partir do bloco acima da máquina. */
+    public static final int AREA_VALUES = 6, MAX_SIZE = 9, MAX_OFFSET = 8;
+    public static final int[] DEFAULT_AREA = {3, 2, 3, -1, 0, -1};
 
     private final SimpleEnergyHandler energy = new SimpleEnergyHandler(
             Config.RECONSTRUCTOR_CAPACITY.get(), Config.REPLICATOR_MAX_INPUT.get(), 0) {
@@ -75,6 +76,8 @@ public class OrganicReconstructorBlockEntity extends MachineBlockEntity implemen
     private int progress, maxProgress;
     private long energyNeeded, energyUsed;
     private final List<ItemStack> pending = new ArrayList<>();
+    private final int[] area = DEFAULT_AREA.clone();
+    private boolean hologram;
 
     private final ContainerData data = new ContainerData() {
         @Override
@@ -88,6 +91,9 @@ public class OrganicReconstructorBlockEntity extends MachineBlockEntity implemen
                 case DATA_CAPACITY_LO -> capacity & 0xFFFF;
                 case DATA_CAPACITY_HI -> (capacity >>> 16) & 0xFFFF;
                 case DATA_MOB -> selected == null ? 0 : BuiltInRegistries.ENTITY_TYPE.getId(selected) + 1;
+                case DATA_HOLOGRAM -> hologram ? 1 : 0;
+                case DATA_AREA, DATA_AREA + 1, DATA_AREA + 2, DATA_AREA + 3, DATA_AREA + 4, DATA_AREA + 5 ->
+                        area[index - DATA_AREA] + MAX_OFFSET;
                 default -> 0;
             };
         }
@@ -156,10 +162,51 @@ public class OrganicReconstructorBlockEntity extends MachineBlockEntity implemen
         energyNeeded = energyUsed = 0;
     }
 
-    /** Onde o mob nasce: o bloco na frente da máquina. */
-    public BlockPos spawnPos() {
-        Direction facing = getBlockState().hasProperty(MachineBlock.FACING) ? getBlockState().getValue(MachineBlock.FACING) : Direction.NORTH;
-        return worldPosition.relative(facing);
+    public int[] area() {
+        return area.clone();
+    }
+
+    public boolean hologram() {
+        return hologram;
+    }
+
+    /** Muda um valor da área (0–2 tamanho, 3–5 deslocamento) ou, com índice 6, liga/desliga o holograma. */
+    public void adjustArea(int index, int delta) {
+        if (index == AREA_VALUES) {
+            hologram = !hologram;
+        } else if (index >= 0 && index < AREA_VALUES) {
+            area[index] = index < 3 ? Math.clamp(area[index] + delta, 1, MAX_SIZE) : Math.clamp(area[index] + delta, -MAX_OFFSET, MAX_OFFSET);
+        } else {
+            return;
+        }
+        setChanged();
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+    }
+
+    /** Área onde os mobs podem nascer: começa no bloco acima da máquina, com o tamanho e o deslocamento escolhidos. */
+    public static AABB areaBox(BlockPos machine, int[] area) {
+        BlockPos min = machine.above().offset(area[3], area[4], area[5]);
+        return new AABB(min.getX(), min.getY(), min.getZ(), min.getX() + area[0], min.getY() + area[1], min.getZ() + area[2]);
+    }
+
+    public AABB areaBox() {
+        return areaBox(worldPosition, area);
+    }
+
+    /** Um lugar livre na área para o mob (sorteado), ou null. */
+    public @Nullable BlockPos spawnPos() {
+        if (selected == null || level == null) return null;
+        BlockPos min = worldPosition.above().offset(area[3], area[4], area[5]);
+        List<BlockPos> spots = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(min, min.offset(area[0] - 1, area[1] - 1, area[2] - 1))) spots.add(pos.immutable());
+        java.util.Collections.shuffle(spots, new java.util.Random(level.getGameTime() ^ worldPosition.asLong()));
+        AABB bounds = areaBox();
+        for (BlockPos pos : spots) {
+            AABB box = selected.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+            // O mob cabe se não bate em blocos (mobs largos podem passar um pouco da área, como a aranha)
+            if (level.noCollision(box) && !level.containsAnyLiquid(box) && !box.intersects(new AABB(worldPosition))) return pos;
+        }
+        return null;
     }
 
     @Override
@@ -225,7 +272,7 @@ public class OrganicReconstructorBlockEntity extends MachineBlockEntity implemen
         } else {
             if (!canSpawn(serverLevel)) return;
             BlockPos at = spawnPos();
-            if (selected.spawn(serverLevel, at, EntitySpawnReason.SPAWNER) == null) {
+            if (at == null || selected.spawn(serverLevel, at, EntitySpawnReason.SPAWNER) == null) {
                 status = MachineStatus.NO_SPACE;
                 return;
             }
@@ -236,19 +283,17 @@ public class OrganicReconstructorBlockEntity extends MachineBlockEntity implemen
         setChanged();
     }
 
-    /** Espaço livre na frente e não há mobs demais desse tipo por perto. */
+    /** Há lugar livre na área e não há mobs demais desse tipo nela (e em volta). */
     private boolean canSpawn(ServerLevel serverLevel) {
         if (selected == null) return false;
-        BlockPos at = spawnPos();
-        AABB box = selected.getSpawnAABB(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
-        if (!serverLevel.noCollision(box) || serverLevel.containsAnyLiquid(box)) {
-            status = MachineStatus.NO_SPACE;
-            return false;
-        }
         EntityType<?> type = selected;
-        int nearby = serverLevel.getEntitiesOfClass(Mob.class, new AABB(at).inflate(8), mob -> mob.getType() == type).size();
+        int nearby = serverLevel.getEntitiesOfClass(Mob.class, areaBox().inflate(4), mob -> mob.getType() == type).size();
         if (nearby >= Config.RECONSTRUCTOR_MAX_NEARBY.get()) {
             status = MachineStatus.AREA_FULL;
+            return false;
+        }
+        if (spawnPos() == null) {
+            status = MachineStatus.NO_SPACE;
             return false;
         }
         return true;
@@ -262,7 +307,7 @@ public class OrganicReconstructorBlockEntity extends MachineBlockEntity implemen
         }
         if (!(selected.create(serverLevel, EntitySpawnReason.SPAWNER) instanceof Mob mob)) return true;
         try {
-            mob.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(spawnPos()));
+            mob.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(worldPosition.above()));
             var killer = MobCompositions.killer(serverLevel);
             for (ItemStack stack : MobCompositions.drops(serverLevel, mob, killer)) if (!stack.isEmpty()) pending.add(stack.copy());
         } finally {
@@ -326,6 +371,9 @@ public class OrganicReconstructorBlockEntity extends MachineBlockEntity implemen
         maxProgress = input.getIntOr("max_progress", 0);
         energyNeeded = input.getLongOr("energy_needed", 0L);
         energyUsed = input.getLongOr("energy_used", 0L);
+        int[] savedArea = input.getIntArray("area").orElse(DEFAULT_AREA);
+        for (int i = 0; i < AREA_VALUES; i++) area[i] = i < savedArea.length ? savedArea[i] : DEFAULT_AREA[i];
+        hologram = input.getBooleanOr("hologram", false);
         pending.clear();
         input.read("pending", ItemStack.CODEC.listOf()).ifPresent(list -> list.forEach(stack -> pending.add(stack.copy())));
     }
@@ -342,5 +390,17 @@ public class OrganicReconstructorBlockEntity extends MachineBlockEntity implemen
         output.putLong("energy_needed", energyNeeded);
         output.putLong("energy_used", energyUsed);
         if (!pending.isEmpty()) output.store("pending", ItemStack.CODEC.listOf(), List.copyOf(pending));
+        output.putIntArray("area", area.clone());
+        output.putBoolean("hologram", hologram);
+    }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+        return saveCustomOnly(registries);
     }
 }
