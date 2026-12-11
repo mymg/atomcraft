@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.Block;
 /** Carregador de Chunks: grade das chunks em volta, energia e custo. */
 public class ChunkLoaderMenu extends BaseMenu {
 
-    public static final int WIDTH = 176, HEIGHT = 124;
+    public static final int WIDTH = 176, HEIGHT = 136;
 
     private final ContainerData data;
 
@@ -72,6 +72,14 @@ public class ChunkLoaderMenu extends BaseMenu {
 
     public int maxChunks() {
         return data.get(ChunkLoaderBlockEntity.DATA_MAX);
+    }
+
+    public int spawnMode() {
+        return data.get(ChunkLoaderBlockEntity.DATA_SPAWN);
+    }
+
+    public int spawnCost() {
+        return data.get(ChunkLoaderBlockEntity.DATA_SPAWN_COST);
     }
 
     public int costPerChunk() {

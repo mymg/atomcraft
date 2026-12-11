@@ -14,7 +14,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
- * Carregador de Chunks: grade das chunks em volta (a do meio é a do carregador, sempre carregada).
+ * Âncora Quântica: grade das chunks em volta (a do meio é a do carregador, sempre carregada).
  * Clique numa chunk para carregá-la ou soltá-la; à direita, quantas estão escolhidas, o custo e quantas
  * estão carregadas agora.
  */
@@ -23,6 +23,9 @@ public class ChunkLoaderScreen extends MachineScreen<ChunkLoaderMenu> {
     private static final int BAR_X = 9, BAR_Y = 21, BAR_W = 14, BAR_H = 80;
     private static final int GRID_X = 33, GRID_Y = 23, CELL = 15, INFO_X = 118;
     private static final int GRID = ChunkLoaderBlockEntity.GRID, MAX = ChunkLoaderBlockEntity.MAX_RADIUS;
+    private static final int SPAWN_X = 9, SPAWN_Y = 105, SPAWN_W = 159;
+    private static final String[] SPAWN_MODES = {"gui.atomcraft.spawn_off", "gui.atomcraft.spawn_hostile",
+            "gui.atomcraft.spawn_passive", "gui.atomcraft.spawn_all"};
 
     public ChunkLoaderScreen(ChunkLoaderMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, ChunkLoaderMenu.WIDTH, ChunkLoaderMenu.HEIGHT);
@@ -70,17 +73,26 @@ public class ChunkLoaderScreen extends MachineScreen<ChunkLoaderMenu> {
         TechGui.smallText(graphics, font, Component.translatable("gui.atomcraft.chunks").getString(), x, y, TechGui.TEXT_DIM, false);
         graphics.text(font, menu.selectedCount() + " / " + menu.maxChunks(), x, y + 9, TechGui.TEXT_LIGHT, false);
         TechGui.smallText(graphics, font, Component.translatable("gui.atomcraft.cost").getString(), x, y + 24, TechGui.TEXT_DIM, false);
-        graphics.text(font, GuiUtil.formatAmount((long) menu.selectedCount() * menu.costPerChunk()), x, y + 33, TechGui.TEXT_LIGHT, false);
+        long perChunk = menu.costPerChunk() + (menu.spawnMode() == ChunkLoaderBlockEntity.SPAWN_OFF ? 0 : menu.spawnCost());
+        graphics.text(font, GuiUtil.formatAmount(menu.selectedCount() * perChunk), x, y + 33, TechGui.TEXT_LIGHT, false);
         TechGui.smallText(graphics, font, "FE/t", x, y + 43, TechGui.TEXT_DIM, false);
         TechGui.smallText(graphics, font, Component.translatable("gui.atomcraft.loaded").getString(), x, y + 56, TechGui.TEXT_DIM, false);
         graphics.text(font, String.valueOf(menu.loaded()), x, y + 65, menu.loaded() > 0 ? TechGui.TEXT_GOOD : TechGui.TEXT_BAD, false);
 
-        graphics.text(font, font.plainSubstrByWidth(menu.status().label().getString(), 160), leftPos + 9, topPos + 108,
+        TechGui.button(graphics, font, leftPos + SPAWN_X, topPos + SPAWN_Y, SPAWN_W, 12,
+                Component.translatable("gui.atomcraft.spawn_block", Component.translatable(SPAWN_MODES[menu.spawnMode()])).getString(),
+                hovering(mouseX, mouseY, SPAWN_X, SPAWN_Y, SPAWN_W, 12), menu.spawnMode() != ChunkLoaderBlockEntity.SPAWN_OFF);
+        graphics.text(font, font.plainSubstrByWidth(menu.status().label().getString(), 160), leftPos + 9, topPos + 121,
                 statusColor(menu.status()), false);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0 && hovering((int) event.x(), (int) event.y(), SPAWN_X, SPAWN_Y, SPAWN_W, 12)) {
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            ClientPacketDistributor.sendToServer(new ChunkLoaderPayload(menu.pos(), ChunkLoaderBlockEntity.CYCLE_SPAWN));
+            return true;
+        }
         int cell = event.button() == 0 ? cellAt(event.x(), event.y()) : -1;
         if (cell >= 0 && cell != ChunkLoaderBlockEntity.CENTER && inRange(cell)) {
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
@@ -100,6 +112,9 @@ public class ChunkLoaderScreen extends MachineScreen<ChunkLoaderMenu> {
                     : !inRange(cell) ? Component.translatable("gui.atomcraft.chunk_out_of_range")
                     : Component.translatable(menu.selected(cell) ? "gui.atomcraft.chunk_unload" : "gui.atomcraft.chunk_load");
             tooltip(graphics, mouseX, mouseY, Component.translatable("gui.atomcraft.chunk_pos", cx, cz), hint.copy().withColor(TechGui.TEXT_DIM));
+        } else if (hovering(mouseX, mouseY, SPAWN_X, SPAWN_Y, SPAWN_W, 12)) {
+            tooltip(graphics, mouseX, mouseY, Component.translatable("gui.atomcraft.spawn_block_hint"),
+                    Component.translatable("gui.atomcraft.spawn_block_cost", menu.spawnCost()).withColor(TechGui.TEXT_DIM));
         } else if (hovering(mouseX, mouseY, BAR_X, BAR_Y, BAR_W, BAR_H)) {
             tooltip(graphics, mouseX, mouseY, energyTooltip(menu.energy(), menu.capacity()));
         }

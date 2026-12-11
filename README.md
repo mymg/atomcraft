@@ -228,11 +228,16 @@ como "hidrogênio", ou use `@atomcraft`). **R** num elemento mostra tudo o que o
 **U** mostra as ligas e sínteses que o usam. O mesmo vale ao passar o mouse num elemento dentro de uma receita.
 Elementos que você ainda não descobriu ficam fora da lista e continuam como "?" nas receitas.
 
-## Carregador de Chunks
+## Âncora Quântica (antigo Carregador de Chunks)
 
-Mantém chunks carregadas enquanto tiver energia. A interface mostra uma grade 5×5 centrada na chunk do bloco
+Mantém chunks carregadas enquanto tiver energia (o id continua `atomcraft:chunk_loader`, então blocos já postos
+continuam funcionando). A interface mostra uma grade 5×5 centrada na chunk do bloco
 (como no Mekanism): clique numa célula para carregar ou soltar aquela chunk; a do meio fica sempre ligada.
 Cada chunk escolhida custa 25 FE/t; sem energia, desligado ou sem permissão da redstone, todas as chunks são soltas.
+
+**Bloqueio de spawn:** o botão embaixo da grade troca entre desligado, só **hostis**, só **passivos** e **todos**.
+Ligado, impede o spawn natural (inclusive patrulhas e reforços) de mobs daquele tipo nas chunks carregadas, por
++15 FE/t por chunk. Spawners, ovos, criação e o Reconstrutor Orgânico continuam funcionando.
 
 Na configuração (`chunkLoader`) dá para desativar o bloco por completo (útil em modpacks com FTB Chunks e afins),
 limitar o raio (0–2), o número máximo de chunks por bloco, o custo por chunk e a capacidade de energia.
