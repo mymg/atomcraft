@@ -106,7 +106,13 @@ public final class Ae2SelfTest {
                 switch (stage) {
                     case 0 -> {
                         if (wait < 80) return;
-                        check.accept(be.managedNode().isActive(), "AE2 ponta a ponta: interface ativa na rede ME");
+                        var gridNode = be.managedNode().getNode();
+                        check.accept(be.managedNode().isActive(), "AE2 ponta a ponta: interface ativa na rede ME (nó " + (gridNode != null)
+                                + ", pronto " + be.managedNode().isReady() + ", energia " + be.managedNode().isPowered()
+                                + ", online " + be.managedNode().isOnline() + ", iniciou " + be.managedNode().hasGridBooted()
+                                + ", rede " + (grid == null ? "-" : grid.size()) + ", lados " + (gridNode == null ? "-" : gridNode.getConnectedSides())
+                                + ", célula " + level.getBlockState(cellPos).getBlock() + ", hostCélula " + (appeng.api.networking.GridHelper.getNodeHost(level, cellPos) != null)
+                                + ", hostInterface " + (appeng.api.networking.GridHelper.getNodeHost(level, interfacePos) != null) + ")");
                         check.accept(grid != null && grid.getStorageService().getCachedInventory().get(
                                         ElementKey.of(recipe.elements().elements().keySet().iterator().next())) > 0,
                                 "AE2 ponta a ponta: elementos aparecem no inventário da rede ME");
