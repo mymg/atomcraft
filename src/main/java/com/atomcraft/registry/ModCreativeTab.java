@@ -43,6 +43,7 @@ public final class ModCreativeTab {
                 output.accept(com.atomcraft.brewing.ModBrewing.BREWING_MACHINE_ITEM.get());
                 output.accept(com.atomcraft.organic.ModOrganic.RECONSTRUCTOR_ITEM.get());
                 output.accept(com.atomcraft.organic.ModOrganic.BIO_SCANNER.get());
+                if (net.neoforged.fml.ModList.get().isLoaded("ae2")) output.accept(com.atomcraft.compat.ae2.Ae2Content.INTERFACE_ITEM.get());
                 output.accept(com.atomcraft.endportal.ModEnderPortal.FRAME_ITEM.get());
                 for (var item : com.atomcraft.fluid.ModFluids.TAB_ORDER) output.accept(item.get());
                 for (var cell : java.util.List.of(ModItems.BASIC_ENERGY_CELL, ModItems.ADVANCED_ENERGY_CELL, ModItems.ELITE_ENERGY_CELL)) {

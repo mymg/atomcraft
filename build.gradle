@@ -31,6 +31,12 @@ repositories {
         url = 'https://maven.theillusivec4.top/'
         content { includeGroup('top.theillusivec4.curios') }
     }
+    // Applied Energistics 2 (opcional): Interface ME Atômica
+    maven {
+        name = 'NeoForged'
+        url = 'https://maven.neoforged.net/releases/'
+        content { includeGroup('org.appliedenergistics'); includeGroup('guideme') }
+    }
     // GeckoLib: modelos grandes e animados (Reator de Fusão)
     maven {
         name = 'GeckoLib'
@@ -51,6 +57,11 @@ dependencies {
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
     runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
     implementation "com.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    // AE2 é opcional: compila contra ele; só roda junto com -PwithAe2 (autoteste do servidor na CI).
+    compileOnly "org.appliedenergistics:appliedenergistics2:${ae2_version}"
+    if (project.hasProperty('withAe2')) {
+        runtimeOnly "org.appliedenergistics:appliedenergistics2:${ae2_version}"
+    }
 }
 
 sourceSets.main.resources {

@@ -306,6 +306,24 @@ Recria mobs (passivos e agressivos) a partir dos elementos da rede.
 - Receitas: Scanner (vidro, placas de aço, circuito, redstone); Reconstrutor (placas de aço, Scanner, 2 circuitos,
   ovo e Replicador).
 
+## Applied Energistics 2 (opcional)
+
+Com o AE2 instalado aparece a **Interface ME Atômica**: encoste um cabo do AE2 em um lado e um Cabo Atômico (ou um
+Drive/máquina da rede atômica) em outro. Ela usa 1 canal.
+- **Elementos nos terminais:** os elementos da rede atômica aparecem nos terminais do AE2 como um recurso próprio
+  ("Elementos", com o selo de cada elemento), com a quantidade em átomos. Dá para tirar e pôr por lá.
+- **Autocrafting sem pattern:** a interface anuncia ao AE2 o que as máquinas da rede atômica sabem fazer, com os
+  elementos como ingredientes:
+  - itens **pesquisados** pelo dono da interface → um **Replicador** livre da rede (respeitando o nível dele);
+  - **ligas** → uma **Forja de Ligas** livre;
+  - o que estiver na biblioteca de um **Sintetizador** livre.
+  O AE2 calcula, pede, a máquina faz e o item volta para o ME sozinho. A lista atualiza a cada 5 s (pesquisas novas,
+  máquinas novas).
+- Clique na interface: mostra se está ligada ao AE2 e ao armazenamento, quantas receitas anuncia e quantos pedidos
+  estão em andamento.
+- Receita: placas de aço, cristal de fluix, 2 Cabos Atômicos, Interface do AE2 e circuito.
+- Refined Storage: ainda sem versão oficial para NeoForge 26.2; fica para quando sair.
+
 ## Façades
 
 Cobrem tubos e cabos com a aparência de outro bloco (e colisão de bloco inteiro), sem mudar o funcionamento.

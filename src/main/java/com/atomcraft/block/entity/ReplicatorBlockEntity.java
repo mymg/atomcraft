@@ -204,6 +204,15 @@ public class ReplicatorBlockEntity extends MachineBlockEntity implements EnergyR
         return data;
     }
 
+    /** Item do pedido atual (null sem pedido). */
+    public @Nullable Item target() {
+        return target;
+    }
+
+    public @Nullable UUID requester() {
+        return requester;
+    }
+
     /** Inicia (ou substitui) um pedido de replicação feito por um jogador na interface. */
     public void startJob(ServerPlayer player, Item item, int amount) {
         if (level == null || level.getServer() == null || amount <= 0) return;

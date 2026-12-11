@@ -44,6 +44,8 @@ public class AtomCraft {
         com.atomcraft.fishing.ModFishing.init();
         com.atomcraft.brewing.ModBrewing.init();
         com.atomcraft.organic.ModOrganic.init();
+        // Applied Energistics 2 (opcional): Interface ME Atômica e os elementos como recurso do AE2
+        if (net.neoforged.fml.ModList.get().isLoaded("ae2")) com.atomcraft.compat.ae2.Ae2Content.init(modBus);
         com.atomcraft.facade.ModFacades.init();
         com.atomcraft.endportal.ModEnderPortal.init();
         ModBlocks.BLOCKS.register(modBus);

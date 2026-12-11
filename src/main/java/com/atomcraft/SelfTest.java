@@ -58,6 +58,15 @@ final class SelfTest {
             AtomCraft.LOGGER.error("AtomCraft SELFTEST exceção", t);
             failures.add("exceção: " + t);
         }
+        // AE2: o teste de ponta a ponta (rede ME de verdade, pedido de autocrafting) precisa de ticks do servidor
+        if (net.neoforged.fml.ModList.get().isLoaded("ae2")) {
+            com.atomcraft.compat.ae2.Ae2SelfTest.endToEnd(server, TESTER, (ok, message) -> check(failures, ok, message), () -> verdict(failures));
+        } else {
+            verdict(failures);
+        }
+    }
+
+    private static void verdict(List<String> failures) {
         if (failures.isEmpty()) AtomCraft.LOGGER.info("AtomCraft SELFTEST PASS");
         else AtomCraft.LOGGER.warn("AtomCraft SELFTEST FAIL: {}", String.join(" | ", failures));
     }
@@ -186,6 +195,11 @@ final class SelfTest {
         fishing(level, failures);
         brewing(level, failures);
         reconstructor(level, failures);
+        if (net.neoforged.fml.ModList.get().isLoaded("ae2")) {
+            com.atomcraft.compat.ae2.Ae2SelfTest.run(level, TESTER, (ok, message) -> check(failures, ok, message));
+        } else {
+            AtomCraft.LOGGER.info("AtomCraft SELFTEST: AE2 não instalado, integração não testada");
+        }
     }
 
     /** Ferramentas/armaduras de liga, Cartão de Rede + Transmissor Sem Fio e o Desintegrador Atômico. */
