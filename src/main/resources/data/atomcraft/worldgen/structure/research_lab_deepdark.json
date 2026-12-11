@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": "#atomcraft:has_structure/research_lab_deepdark",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_box",
+  "start_pool": "atomcraft:research_lab_deepdark",
+  "size": 1,
+  "start_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": {
+      "absolute": -56
+    },
+    "max_inclusive": {
+      "absolute": -24
+    }
+  },
+  "max_distance_from_center": 80,
+  "use_expansion_hack": false
+}
