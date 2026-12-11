@@ -82,6 +82,9 @@ public final class Ae2SelfTest {
             return;
         }
         level.getChunk(drivePos);
+        // Sem jogador por perto os blocos não "tickam": força o chunk durante o teste
+        net.minecraft.world.level.ChunkPos chunk = net.minecraft.world.level.ChunkPos.containing(drivePos);
+        level.setChunkForced(chunk.x(), chunk.z(), true);
         level.setBlock(drivePos, ModBlocks.DRIVE.get().defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(forgePos, ModBlocks.ALLOY_FORGE.get().defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(interfacePos, Ae2Content.INTERFACE.get().defaultBlockState(), Block.UPDATE_ALL);
@@ -162,6 +165,7 @@ public final class Ae2SelfTest {
             } finally {
                 if (finished) {
                     stage = 99;
+                    level.setChunkForced(chunk.x(), chunk.z(), false);
                     done.run();
                 }
             }
