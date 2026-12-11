@@ -19,5 +19,5 @@ jobs:
           CP2="$CP:ae2.jar"
           curl -sL -o ae2src.jar "https://maven.neoforged.net/releases/org/appliedenergistics/appliedenergistics2/26.2.1-alpha/appliedenergistics2-26.2.1-alpha-sources.jar"; ls -la ae2src.jar
           mkdir -p src && cd src && unzip -q ../ae2src.jar; cd ..
-          for f in $(grep -rl "class AbstractTerminalPart\|class PatternEncodingTerminalPart\|class EncodingHelper\|class PatternEncodingLogic\|class GenericStack\b" src); do echo "=== $f"; sed 's/^/SRC /' "$f"; done
-          grep -rn "isPatternEncodingSupported\|supportsPattern\|canBeEncoded\|allowedInPattern\|isEncodable" src | sed 's/^/HIT /' | head -30
+          grep -rn "wrapInItemStack\|isKeyVisible\|getSupportedKeyTypes\|PatternEncodingTermMenu" src/appeng/client src/appeng/menu/me/items src/appeng/helpers/externalstorage 2>/dev/null | sed 's/^/HIT /' | head -40
+          for f in $(grep -rl "class PatternEncodingTermScreen\|class RepoSlot\b\|class Repo\b" src); do echo "=== $f"; sed 's/^/SRC /' "$f"; done
