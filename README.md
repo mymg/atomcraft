@@ -294,8 +294,11 @@ Recria mobs (passivos e agressivos) a partir dos elementos da rede.
 - **Composição:** uma base orgânica (C, H, O, N, Ca, P, S, Na, K) proporcional ao tamanho do mob + o máximo que os
   drops dele renderiam com Pilhagem III. Assim recriar um mob sempre custa mais do que os drops devolvem no
   Atomizador. Energia e tempo crescem com a vida do mob (10.000 FE + 2.000 por ponto de vida).
-- **Máquina:** escolha o mob na grade; ele nasce **vivo** no bloco da frente da máquina (dá XP e drops normais ao
-  matar). Para quando não há espaço na frente ou já há 16 mobs daquele tipo a até 8 blocos (configurável).
+- **Máquina:** escolha o mob na grade; ele nasce **vivo** num lugar livre da **área de spawn** (dá XP e drops normais
+  ao matar). A área começa no bloco acima da máquina; na aba "Área de spawn" você muda o tamanho (1–9 em cada eixo,
+  padrão 3×2×3) e o deslocamento (−8 a 8; padrão −1, 0, −1, centrada em cima da máquina) — Shift muda de 4 em 4 — e
+  liga um **holograma** com o contorno da área. Mobs largos (aranha) podem passar um pouco da área, desde que não batam
+  em blocos. Para quando não há lugar livre ou já há 16 mobs daquele tipo na área e em volta (configurável).
 - **Chip de Simulação** (upgrade, 1 basta): em vez de criar o mob, simula a morte dele e põe os drops na saída
   (9 slots, sai por cano/funil). Feito no Sintetizador com Estelário, Enderium, Sculkio, ouro e silício; o esquema
   aparece nos Caches dos Laboratórios de Pesquisa do Fim (4% em cada, 30% no Cache raro).

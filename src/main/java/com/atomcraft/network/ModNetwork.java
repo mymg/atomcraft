@@ -59,6 +59,12 @@ public final class ModNetwork {
                         ResearchData.get(player.level().getServer()).scannedMobs(player.getUUID()));
             }
         });
+        registrar.playToServer(ReconstructAreaPayload.TYPE, ReconstructAreaPayload.STREAM_CODEC, (payload, context) -> {
+            if (!(context.player() instanceof ServerPlayer player) || !inReach(player, payload.pos())) return;
+            if (player.level().getBlockEntity(payload.pos()) instanceof com.atomcraft.organic.OrganicReconstructorBlockEntity machine) {
+                machine.adjustArea(payload.index(), Math.clamp(payload.delta(), -1, 1));
+            }
+        });
         registrar.playToServer(BrewSelectPayload.TYPE, BrewSelectPayload.STREAM_CODEC, (payload, context) -> {
             if (!(context.player() instanceof ServerPlayer player) || !inReach(player, payload.pos())) return;
             if (player.level().getBlockEntity(payload.pos()) instanceof com.atomcraft.brewing.BrewingMachineBlockEntity machine) {

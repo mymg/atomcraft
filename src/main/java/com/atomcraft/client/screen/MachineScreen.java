@@ -120,6 +120,20 @@ public abstract class MachineScreen<M extends BaseMenu> extends AbstractContaine
     /** Conteúdo do painel da aba extra; (x, y) é o canto de dentro do painel. */
     protected void extractExtraPanel(GuiGraphicsExtractor graphics, int x, int y) {}
 
+    /** Painel da aba extra aberto (para tratar cliques nele). */
+    protected boolean extraPanelOpen() {
+        return openPanel() == SidePanel.EXTRA;
+    }
+
+    /** Canto de dentro do painel da aba extra (mesmo (x, y) de {@link #extractExtraPanel}). */
+    protected int extraPanelX() {
+        return panelX() + 8;
+    }
+
+    protected int extraPanelY() {
+        return panelY() + 8;
+    }
+
     private int tabX() {
         return leftPos + imageWidth - 3;
     }

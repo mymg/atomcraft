@@ -293,6 +293,7 @@ final class Showcase {
             }
             com.atomcraft.network.ModNetwork.syncResearch(player);
             reconstructor.select(net.minecraft.world.entity.EntityTypes.COW, mobResearch.scannedMobs(player.getUUID()));
+            reconstructor.adjustArea(com.atomcraft.organic.OrganicReconstructorBlockEntity.AREA_VALUES, 0);
             reconstructor.output().set(0, net.neoforged.neoforge.transfer.item.ItemResource.of(net.minecraft.world.item.Items.BEEF), 5);
             reconstructor.output().set(1, net.neoforged.neoforge.transfer.item.ItemResource.of(net.minecraft.world.item.Items.LEATHER), 2);
         }
