@@ -1325,7 +1325,7 @@ LAB_NANO_POOL = {"rolls": 1, "entries":
 def _chance_pool(item, chance):
     return {"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": chance}],
             "entries": [{"type": "minecraft:item", "name": f"atomcraft:{item}"}]}
-def research_lab(name, schematic_sources, salt, extra=(), extra_rare=()):
+def research_lab(name, schematic_sources, salt, extra=(), extra_rare=(), y_min=-40, y_max=0):
     """Laboratório subterrâneo (NBT do usuário): loot comum + esquemas das estruturas indicadas (mesma chance) e um
     Cache "raro" por laboratório com chance de peça Nano Desgastada; worldgen no Overworld, y -40 a 0."""
     schematics = [{"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": round(c, 4)}],
@@ -1343,7 +1343,7 @@ def research_lab(name, schematic_sources, salt, extra=(), extra_rare=()):
     wf(f"data/atomcraft/worldgen/structure/{name}.json", {
         "type": "minecraft:jigsaw", "biomes": f"#atomcraft:has_structure/{name}", "step": "underground_structures",
         "spawn_overrides": {}, "terrain_adaptation": "beard_box", "start_pool": f"atomcraft:{name}", "size": 1,
-        "start_height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": -40}, "max_inclusive": {"absolute": 0}},
+        "start_height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": y_min}, "max_inclusive": {"absolute": y_max}},
         "max_distance_from_center": 80, "use_expansion_hack": False})
     wf(f"data/atomcraft/worldgen/structure_set/{name}.json", {
         "structures": [{"structure": f"atomcraft:{name}", "weight": 1}],
@@ -1355,6 +1355,8 @@ research_lab("research_lab_nether", ["fortress", "bastion"], 1874203561)
 # Esquema do chip de simulação (Reconstrutor Orgânico): só nos laboratórios do Fim
 research_lab("research_lab_end", ["end"], 562918407,
              extra=[("simulation_upgrade_schematic", 0.04)], extra_rare=[("simulation_upgrade_schematic", 0.3)])
+# Laboratório de Pesquisa da Deep Dark (Cidade Ancestral): mais fundo, perto da altura das cidades
+research_lab("research_lab_deepdark", ["ancient_city"], 731845027, y_min=-56, y_max=-24)
 
 # ---------- Cápsula de Restauração (3x3x3, GeckoLib) ----------
 # O bloco não tem modelo próprio (o controlador desenha o modelo GeckoLib); o "" vale para todos os estados.

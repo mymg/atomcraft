@@ -624,7 +624,7 @@ final class SelfTest {
 
         // Laboratórios de Pesquisa (Nether e Fim): worldgen carregado e só um Cache "raro" (peça Nano) por laboratório
         int labIndex = 0;
-        for (String lab : java.util.List.of("research_lab_nether", "research_lab_end")) {
+        for (String lab : java.util.List.of("research_lab_nether", "research_lab_end", "research_lab_deepdark")) {
             check(failures, level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(AtomCraft.id(lab)).isPresent()
                             && level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).get(AtomCraft.id(lab)).isPresent(),
                     "estrutura " + lab + " registrada");

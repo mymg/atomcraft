@@ -401,6 +401,12 @@ Nano Desgastada (elmo, peitoral, calças, botas ou katana): no máximo uma peça
 
 Para trocar o prédio, salve outro `research_lab_nether.nbt` em `data/atomcraft/structure/`.
 
+### Laboratório de Pesquisa da Deep Dark
+
+Mesmo esquema, com o tema da Deep Dark (sculk, sensores e gritadores), um pouco mais fundo no Overworld (y −56 a −24)
+e com outro sorteio de posição. Os 10 Caches usam `chests/research_lab_deepdark`: o loot comum e os esquemas que
+aparecem nas Cidades Ancestrais, com a mesma chance de lá; o Cache raro (`_rare`) tem 25% de peça Nano Desgastada.
+
 ### Laboratório de Pesquisa do Fim
 
 O mesmo tipo de estrutura, com o tema do Fim (anel de molduras ancestrais, cristais e shulkers), também subterrânea no
