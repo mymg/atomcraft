@@ -94,6 +94,20 @@ public final class MachineHighlight {
         }
     }
 
+    /** Estado do destaque (diagnóstico da vitrine do CI). */
+    public static String debug(BlockPos pos) {
+        Entity entity = ACTIVE.get(pos);
+        if (entity == null) return "nenhum";
+        ClientLevel level = Minecraft.getInstance().level;
+        String state = entity instanceof Display.BlockDisplay display ? String.valueOf(display.getBlockState()) : "?";
+        String render = entity instanceof Display display ? String.valueOf(display.renderState() != null) : "?";
+        int count = 0;
+        if (level != null) for (Entity e : level.entitiesForRendering()) if (e == entity) count++;
+        return "id=" + entity.getId() + " no mundo=" + (level != null && level.getEntity(entity.getId()) == entity) + " renderizável=" + count
+                + " removido=" + entity.isRemoved() + " brilho=" + entity.isCurrentlyGlowing() + " bloco=" + state + " renderState=" + render
+                + " pos=" + entity.position() + " tickCount=" + entity.tickCount;
+    }
+
     private static ListTag floats(float... values) {
         ListTag list = new ListTag();
         for (float value : values) list.add(FloatTag.valueOf(value));
