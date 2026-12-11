@@ -191,6 +191,7 @@ final class SelfTest {
         toolsAndWireless(level, failures);
         equipment(level, failures);
         chunkLoader(level, failures);
+        creativeTabs(level, failures);
         fluids(level, failures);
         fishing(level, failures);
         brewing(level, failures);
@@ -773,6 +774,20 @@ final class SelfTest {
         for (BlockPos pos : List.of(top, bottom, source, pipeA, pipeB, target, pump, side, pool)) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
+    }
+
+    /** Todo item do mod aparece numa aba do criativo (e por isso no JEI). */
+    private static void creativeTabs(ServerLevel level, List<String> failures) {
+        net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(level.enabledFeatures(), true, level.registryAccess());
+        java.util.Set<net.minecraft.world.item.Item> shown = new java.util.HashSet<>();
+        for (net.minecraft.world.item.CreativeModeTab tab : net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB) {
+            for (net.minecraft.world.item.ItemStack stack : tab.getDisplayItems()) shown.add(stack.getItem());
+        }
+        List<String> missing = new java.util.ArrayList<>();
+        for (var holder : com.atomcraft.registry.ModItems.ITEMS.getEntries()) {
+            if (!shown.contains(holder.get())) missing.add(holder.getId().getPath());
+        }
+        check(failures, missing.isEmpty(), "todos os itens estão nas abas do criativo" + (missing.isEmpty() ? "" : " (faltando: " + missing + ")"));
     }
 
     /** Âncora Quântica: seleção, custo, energia, bloqueio de spawn e liberação. */

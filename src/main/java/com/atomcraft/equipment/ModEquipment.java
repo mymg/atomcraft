@@ -72,7 +72,7 @@ public final class ModEquipment {
     public static final List<DeferredItem<? extends Item>> TAB_ORDER = new ArrayList<>();
 
     static {
-        TAB_ORDER.addAll(List.of(MODULE_BENCH_ITEM, EXO_HELMET, EXO_CHESTPLATE, EXO_LEGGINGS, EXO_BOOTS, JETPACK, MAGNET, ANALYZER_GLASSES, BLANK_MODULE,
+        TAB_ORDER.addAll(List.of(MODULE_BENCH_ITEM, EXO_HELMET, EXO_CHESTPLATE, EXO_LEGGINGS, EXO_BOOTS, JETPACK, MAGNET, NUTRIENT_FEEDER, ANALYZER_GLASSES, BLANK_MODULE,
                 NANO_HELMET, NANO_CHESTPLATE, NANO_LEGGINGS, NANO_BOOTS, NANO_KATANA));
         for (EquipmentModule module : EquipmentModule.values()) {
             DeferredItem<EquipmentModuleItem> item = module == EquipmentModule.ENCHANTMENT
