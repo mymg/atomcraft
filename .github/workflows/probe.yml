@@ -16,7 +16,7 @@ jobs:
           CP="$JAR:$NF"
           curl -sL -o ae2.jar "https://maven.neoforged.net/releases/org/appliedenergistics/appliedenergistics2/26.2.1-alpha/appliedenergistics2-26.2.1-alpha.jar"
           ls -la ae2.jar
-          unzip -l ae2.jar | grep -o "appeng/[A-Za-z/]*\(KeyRender\|AEKeyRendering\|RenderHandler\|ClientInit\|AppEngClient\)[A-Za-z$]*\.class" | sort -u | sed 's/^/CLS2 /'
           CP2="$CP:ae2.jar"
-          for c in appeng.api.AECapabilities appeng.api.networking.IGrid appeng.api.networking.IGridNode appeng.api.networking.security.IActionHost appeng.api.crafting.PatternDetailsHelper appeng.api.util.AECableType appeng.api.networking.GridFlags appeng.api.stacks.AmountFormat appeng.api.stacks.AEItemKey appeng.api.networking.IGridNodeService; do echo "== $c"; javap -cp "$CP2" "$c" 2>&1 | head -45; done
-          for c in $(unzip -l ae2.jar | grep -o "appeng/[A-Za-z/]*\(AEKeyRendering\|AEKeyRenderHandler\)\.class" | sed 's/\.class//; s#/#.#g' | sort -u); do echo "== $c"; javap -cp "$CP2" "$c" 2>&1 | head -40; done
+          for c in appeng.client.api.AEKeyRenderer appeng.client.api.AEKeyRenderState appeng.client.renderer.keytypes.FluidKeyRenderer 'appeng.client.renderer.keytypes.FluidKeyRenderer$RenderState'; do echo "== $c"; javap -p -cp "$CP2" "$c" 2>&1 | head -40; done
+          echo "== AEKeyTypes.register bytecode"; javap -c -p -cp "$CP2" appeng.api.stacks.AEKeyTypes | sed -n '/register(/,/return/p' | head -40
+          echo "== FluidKeyRenderer bytecode"; javap -c -p -cp "$CP2" appeng.client.renderer.keytypes.FluidKeyRenderer | head -150
