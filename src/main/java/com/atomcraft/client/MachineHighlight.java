@@ -99,7 +99,7 @@ public final class MachineHighlight {
         Entity entity = ACTIVE.get(pos);
         if (entity == null) return "nenhum";
         ClientLevel level = Minecraft.getInstance().level;
-        String state = entity instanceof Display.BlockDisplay display ? String.valueOf(display.getBlockState()) : "?";
+        String state = entity instanceof Display.BlockDisplay display ? (display.blockRenderState() != null ? String.valueOf(display.blockRenderState().blockState()) : "sem estado") : "?";
         String render = entity instanceof Display display ? String.valueOf(display.renderState() != null) : "?";
         int count = 0;
         if (level != null) for (Entity e : level.entitiesForRendering()) if (e == entity) count++;
