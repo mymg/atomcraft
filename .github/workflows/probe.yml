@@ -6,7 +6,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir out && cd out && (unrar x -y ../rarin/assets.rar || 7z x -y ../rarin/assets.rar) && cd ..
-          find out -type f | sed 's/^/FILE /'
-          git config user.name ci; git config user.email ci@x
-          git checkout --orphan rar-out; git rm -rfq --cached . ; git add -f out; git commit -qm out; git push -f origin rar-out
+          mkdir out && cd out && unrar x -y ../rarin/assets.rar >/dev/null && cd ..
+          tar czf o.tgz out && echo "B64START"; base64 -w0 o.tgz; echo; echo "B64END"
