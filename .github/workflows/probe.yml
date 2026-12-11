@@ -4,7 +4,17 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - run: |
-          mkdir out && cd out && 7z x -y ../rarin/assets.rar >/dev/null && cd ..
-          tar czf o.tgz out && echo "B64START"; base64 -w0 o.tgz; echo; echo "B64END"
+          M=https://maven.neoforged.net/releases
+          curl -sfL $M/org/appliedenergistics/appliedenergistics2/26.2.1-alpha/appliedenergistics2-26.2.1-alpha.pom -o ae2.pom; grep -B2 -A3 -i guideme ae2.pom
+          curl -sfL $M/org/appliedenergistics/guideme/maven-metadata.xml | grep -o "<version>[^<]*</version>" | tail -6
+          curl -sfL $M/org/appliedenergistics/appliedenergistics2/26.2.1-alpha/appliedenergistics2-26.2.1-alpha.jar -o ae2.jar
+          unzip -l ae2.jar | grep -i "guide" | awk '{print $4}' | sed 's#/[^/]*$##' | sort | uniq -c | head -40
+          unzip -l ae2.jar | grep -i "guide" | awk '{print $4}' | grep -v "\.png$" | head -30
+          mkdir x && cd x && unzip -q ../ae2.jar 'assets/ae2/ae2guide/*' 'assets/ae2/guideme_guides/*' 2>/dev/null; cd ..
+          find x -name "*.json" | head; for f in $(find x -name "*.json" | head -3); do echo "== $f"; cat $f; done
+          echo "== index"; cat $(find x -name "index.md" | head -1)
+          echo "== cena"; f=$(grep -rl "GameScene" x | head -1); echo $f; cat $f | head -60
+          echo "== traduções"; find x -type d | grep -i "_\(pt\|zh\|de\|ru\)" | head
+          echo "== receitas"; grep -rh "Recipe" x | head -5
+          f=$(grep -rl "item_ids" x | head -1); echo "== $f"; head -40 $f
