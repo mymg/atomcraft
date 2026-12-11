@@ -168,10 +168,15 @@ public final class Ae2SelfTest {
                         wait = 0;
                     }
                     default -> {
+                        if (wait % 100 == 0) {
+                            AtomCraft.LOGGER.info("AtomCraft SELFTEST progresso AE2: tick {} pedidos {} pendentes {} forja {} {} cpu {}", wait,
+                                    be.pushedCount(), be.pendingJobs(), forge.selected(), forge.output().getResource(0),
+                                    grid.getCraftingService().getCpus().stream().map(cpu -> cpu.isBusy() + "/" + cpu.getJobStatus()).toList());
+                        }
                         if (be.pushedCount() > 0 && be.pendingJobs() == 0) {
                             check.accept(true, "AE2 ponta a ponta: a Forja fez a liga e ela voltou para o ME (" + be.pushedCount() + " pedido)");
                             finished = true;
-                        } else if (wait > 1200) {
+                        } else if (wait > 800) {
                             check.accept(false, "AE2 ponta a ponta: a liga não voltou (pedidos " + be.pushedCount() + ", pendentes " + be.pendingJobs()
                                     + ", forja " + forge.selected() + ")");
                             finished = true;
