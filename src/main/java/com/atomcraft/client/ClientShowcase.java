@@ -26,6 +26,7 @@ final class ClientShowcase {
     private static @Nullable Screen current;
     private static int ticks;
     private static int screensSeen;
+    private static BlockPos highlighted;
     private static int idleTicks, jeiTicks, afterJeiTicks;
     private static boolean worldCaptured, machinesCaptured;
 
@@ -59,6 +60,32 @@ final class ClientShowcase {
         if (screen == null && screensSeen >= 17 && !machinesCaptured) {
             // Depois das interfaces, o servidor fecha o menu e posiciona a câmera nas máquinas e depois no reator.
             idleTicks++;
+            if (idleTicks == 60 && !worldCaptured) {
+                // Destaque (Terminal de Elementos) na máquina mais perto do centro da tela
+                var mc = Minecraft.getInstance();
+                BlockPos center = mc.player.blockPosition(), best = null;
+                var eye = mc.player.getEyePosition();
+                var look = mc.player.getLookAngle();
+                double bestScore = -2;
+                for (BlockPos pos : BlockPos.betweenClosed(center.offset(-10, -4, -10), center.offset(10, 4, 10))) {
+                    if (!(mc.level.getBlockEntity(pos) instanceof com.atomcraft.block.entity.MachineBlockEntity)) continue;
+                    var to = new net.minecraft.world.phys.Vec3(pos.getX() + 0.5 - eye.x, pos.getY() + 0.5 - eye.y, pos.getZ() + 0.5 - eye.z);
+                    double score = to.normalize().dot(look);
+                    if (to.length() > 2.5 && score > bestScore) {
+                        bestScore = score;
+                        best = pos.immutable();
+                    }
+                }
+                if (best != null) {
+                    highlighted = best;
+                    com.atomcraft.client.MachineHighlight.toggle(best, mc.level.getBlockState(best).getBlock().getName());
+                    AtomCraft.LOGGER.info("AtomCraft SHOWCASE destaque em {}: {}", best, com.atomcraft.client.MachineHighlight.isHighlighted(best));
+                }
+            }
+            if (idleTicks == 95 && highlighted != null) AtomCraft.LOGGER.info("AtomCraft SHOWCASE destaque: {}", com.atomcraft.client.MachineHighlight.debug(highlighted));
+            if (idleTicks == 110 && highlighted != null && com.atomcraft.client.MachineHighlight.isHighlighted(highlighted)) {
+                com.atomcraft.client.MachineHighlight.toggle(highlighted, net.minecraft.network.chat.Component.empty());
+            }
             if (idleTicks == 100 && !worldCaptured) {
                 worldCaptured = true;
                 AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture world_drive_analyzer");
@@ -78,6 +105,9 @@ final class ClientShowcase {
             }
             if (idleTicks == 720) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture world_structures");
             if (idleTicks == 1060) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture world_fluids");
+            // Primeiro de frente (Óculos Analisadores na cabeça), depois de costas (jetpack no Curios)
+            if (idleTicks == 1130) Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+            if (idleTicks == 1150) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture world_glasses");
             if (idleTicks == 1200) Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
             if (idleTicks == 1300) Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
             if (idleTicks == 1270) {

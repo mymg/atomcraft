@@ -1,7 +1,6 @@
 package com.atomcraft.compat;
 
 import com.atomcraft.client.render.GeoArmors;
-import com.atomcraft.equipment.JetpackItem;
 import com.atomcraft.equipment.ModEquipment;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -17,19 +16,27 @@ import net.minecraft.world.item.ItemStack;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.client.ICurioRenderer;
 
-/** Curios no cliente (só carregada com o Curios instalado): desenha o Jetpack quando está no slot de costas. */
+/** Curios no cliente (só carregada com o Curios instalado): desenha o Jetpack (costas) e os Óculos Analisadores (cabeça). */
 public final class CuriosClient {
 
     private CuriosClient() {}
 
     public static void register() {
-        ICurioRenderer.register(ModEquipment.JETPACK.get(), JetpackRenderer::new);
+        ICurioRenderer.register(ModEquipment.JETPACK.get(), () -> new GeoCurioRenderer("hydrogen_jetpack", EquipmentSlot.CHEST));
+        ICurioRenderer.register(ModEquipment.ANALYZER_GLASSES.get(), () -> new GeoCurioRenderer("analyzer_glasses", EquipmentSlot.HEAD));
     }
 
-    /** Usa o mesmo modelo GeckoLib do jetpack vestido no peito, posado pelo modelo do jogador. */
+    /** Usa o mesmo modelo GeckoLib do item vestido no slot de armadura, posado pelo modelo do jogador. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    static final class JetpackRenderer implements ICurioRenderer {
+    static final class GeoCurioRenderer implements ICurioRenderer {
+        private final String modelName;
+        private final EquipmentSlot slot;
         private GeoArmors.Renderer renderer;
+
+        GeoCurioRenderer(String model, EquipmentSlot slot) {
+            this.modelName = model;
+            this.slot = slot;
+        }
         private static java.lang.reflect.Field levelRenderState;
 
         /** Estado da câmera do quadro atual (campo interno do LevelRenderer, o mesmo que o GeckoLib usa). */
@@ -50,10 +57,10 @@ public final class CuriosClient {
         public <S extends LivingEntityRenderState, M extends EntityModel<? super S>> void render(ItemStack stack, SlotContext slotContext,
                 PoseStack poseStack, SubmitNodeCollector collector, int light, S renderState, RenderLayerParent<S, M> parent,
                 EntityRendererProvider.Context context, float yRot, float xRot) {
-            if (!(stack.getItem() instanceof JetpackItem jetpack) || !(parent.getModel() instanceof HumanoidModel<?> model)) return;
-            // Jetpack vestido no peito já é desenhado pela armadura
-            if (slotContext.entity().getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof JetpackItem) return;
-            if (renderer == null) renderer = new GeoArmors.Renderer("hydrogen_jetpack");
+            if (!(stack.getItem() instanceof com.geckolib.animatable.GeoItem item) || !(parent.getModel() instanceof HumanoidModel<?> model)) return;
+            // O mesmo item vestido no slot de armadura já é desenhado pela armadura
+            if (slotContext.entity().getItemBySlot(slot).is(stack.getItem())) return;
+            if (renderer == null) renderer = new GeoArmors.Renderer(modelName);
             float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
             var camera = camera();
             if (camera == null) return;
@@ -63,7 +70,7 @@ public final class CuriosClient {
                     .getRenderer(entity)).createRenderState(entity, partialTick);
             if (!(geoState instanceof HumanoidRenderState humanoid)) return;
             humanoid.lightCoords = light;
-            renderer.fillRenderState(jetpack, new com.geckolib.renderer.GeoArmorRenderer.RenderData(stack, EquipmentSlot.CHEST,
+            renderer.fillRenderState(item, new com.geckolib.renderer.GeoArmorRenderer.RenderData(stack, slot,
                     slotContext.entity(), model), (com.geckolib.renderer.base.GeoRenderState) geoState, partialTick);
             renderer.performRenderPass((com.geckolib.renderer.base.GeoRenderState) geoState, poseStack, collector, camera);
         }

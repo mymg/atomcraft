@@ -954,8 +954,9 @@ w("assets/atomcraft/equipment/exoskeleton.json", {"layers": {"humanoid": [{"text
 # Jetpack e Armadura Nano usam modelos do GeckoLib (geckolib/models/item/*.geo.json): sem camadas do vanilla
 wf("assets/atomcraft/equipment/hydrogen_jetpack.json", {"layers": {}})
 wf("assets/atomcraft/equipment/weathered_nano.json", {"layers": {}})
+wf("assets/atomcraft/equipment/analyzer_glasses.json", {"layers": {}})
 IDLE_ANIM = {"format_version": "1.8.0", "animations": {"idle": {"loop": True, "animation_length": 1.0, "bones": {}}}}
-for geo in ("hydrogen_jetpack", "weathered_nano_armor"):
+for geo in ("hydrogen_jetpack", "weathered_nano_armor", "analyzer_glasses"):
     w(f"assets/atomcraft/geckolib/animations/item/{geo}.animation.json", IDLE_ANIM)
 for kind, en_k, pt_k, tag in EXO_KINDS:
     item_model(f"exo_{kind}")
@@ -1022,6 +1023,9 @@ MAT_LANG.update({
     "gui.atomcraft.terminal_machines": ("Machines", "Máquinas"),
     "gui.atomcraft.terminal_connected": ("Connected machines: %s", "Máquinas conectadas: %s"),
     "gui.atomcraft.terminal_col_pos": ("Position", "Posição"),
+    "gui.atomcraft.highlight_on": ("Click: highlight in the world (20 s, seen through walls)", "Clique: destacar no mundo (20 s, visível através das paredes)"),
+    "gui.atomcraft.highlight_off": ("Click: remove the highlight", "Clique: tirar o destaque"),
+    "message.atomcraft.highlight": ("Highlighting %s at %s (%s blocks away)", "Destacando %s em %s (a %s blocos)"),
     "gui.atomcraft.terminal_col_status": ("Status", "Status"),
     "gui.atomcraft.terminal_col_priority": ("Priority", "Prioridade"),
     "gui.atomcraft.terminal_no_machines": ("No machines connected to this network", "Nenhuma máquina conectada a esta rede"),

@@ -51,7 +51,7 @@ public final class ModEquipment {
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<AnalyzerGlassesItem> ANALYZER_GLASSES = ModItems.ITEMS.registerItem("analyzer_glasses", AnalyzerGlassesItem::new,
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON).component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
-                    Equippable.builder(EquipmentSlot.HEAD).setEquipSound(SoundEvents.ARMOR_EQUIP_GENERIC).build()));
+                    Equippable.builder(EquipmentSlot.HEAD).setEquipSound(SoundEvents.ARMOR_EQUIP_GENERIC).setAsset(asset("analyzer_glasses")).build()));
 
     /** Armadura Nano Desgastada (fim de jogo): só em baús das Cidades Ancestrais. */
     public static final ArmorMaterial NANO_ARMOR = new ArmorMaterial(45, defense(5, 8, 10, 5, 13), 18,

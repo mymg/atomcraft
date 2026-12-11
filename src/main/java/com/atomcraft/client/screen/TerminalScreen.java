@@ -228,8 +228,13 @@ public class TerminalScreen extends MachineScreen<TerminalMenu> {
             graphics.item(new ItemStack(entry.block()), leftPos + 14, y + 1);
             graphics.text(font, font.plainSubstrByWidth(entry.block().getName().getString(), COL_POS - COL_NAME - 6),
                     leftPos + COL_NAME, y + 5, TechGui.TEXT_LIGHT, false);
-            graphics.text(font, entry.pos().getX() + ", " + entry.pos().getY() + ", " + entry.pos().getZ(),
-                    leftPos + COL_POS, y + 5, TechGui.TEXT_DIM, false);
+            // Coordenadas clicáveis: destacam a máquina no mundo
+            String coords = entry.pos().getX() + ", " + entry.pos().getY() + ", " + entry.pos().getZ();
+            boolean lit = com.atomcraft.client.MachineHighlight.isHighlighted(entry.pos());
+            boolean overCoords = hovering(mouseX, mouseY, COL_POS - 2, LIST_Y + row * ROW_H + 2, font.width(coords) + 4, 13);
+            int coordColor = lit ? 0xFF7FFFE0 : overCoords ? TechGui.TEXT_TEAL : TechGui.TEXT_DIM;
+            graphics.text(font, coords, leftPos + COL_POS, y + 5, coordColor, false);
+            if (lit || overCoords) graphics.fill(leftPos + COL_POS, y + 14, leftPos + COL_POS + font.width(coords), y + 15, coordColor);
             MachineStatus status = entry.status() >= 0 && entry.status() < statuses.length ? statuses[entry.status()] : MachineStatus.IDLE;
             graphics.text(font, font.plainSubstrByWidth(status.label().getString(), COL_PRIORITY - COL_STATUS - 6),
                     leftPos + COL_STATUS, y + 5, statusColor(status), false);
@@ -272,6 +277,12 @@ public class TerminalScreen extends MachineScreen<TerminalMenu> {
             for (int row = 0; row < ROWS && scroll + row < machines.size(); row++) {
                 TerminalDataPayload.Entry entry = machines.get(scroll + row);
                 int y = LIST_Y + row * ROW_H + 2;
+                String coords = entry.pos().getX() + ", " + entry.pos().getY() + ", " + entry.pos().getZ();
+                if (hovering(mx, my, COL_POS - 2, y, font.width(coords) + 4, 13)) {
+                    com.atomcraft.client.MachineHighlight.toggle(entry.pos(), entry.block().getName());
+                    click();
+                    return true;
+                }
                 int delta = hovering(mx, my, COL_PRIORITY, y, 12, 13) ? -1 : hovering(mx, my, COL_PRIORITY + 38, y, 12, 13) ? 1 : 0;
                 if (delta == 0) continue;
                 if (Minecraft.getInstance().hasShiftDown()) delta *= 5;
@@ -350,6 +361,11 @@ public class TerminalScreen extends MachineScreen<TerminalMenu> {
         } else if (!machinesMode && selected != null && mouseY >= topPos + EDITOR_Y && mouseY < topPos + EDITOR_Y + 20
                 && mouseX >= leftPos + stepX(0)) {
             tooltip(graphics, mouseX, mouseY, Component.translatable("gui.atomcraft.reserve_step_hint"));
+        } else if (machinesMode && mouseX >= leftPos + COL_POS - 2 && mouseX < leftPos + COL_STATUS - 4 && mouseY >= topPos + LIST_Y
+                && mouseY < topPos + LIST_Y + ROWS * ROW_H && scroll + (mouseY - topPos - LIST_Y) / ROW_H < menu.machines().size()) {
+            var entry = menu.machines().get(scroll + (mouseY - topPos - LIST_Y) / ROW_H);
+            tooltip(graphics, mouseX, mouseY, Component.translatable(com.atomcraft.client.MachineHighlight.isHighlighted(entry.pos())
+                    ? "gui.atomcraft.highlight_off" : "gui.atomcraft.highlight_on"));
         } else if (machinesMode && mouseX >= leftPos + COL_STATUS && mouseX < leftPos + COL_PRIORITY && mouseY >= topPos + LIST_Y
                 && mouseY < topPos + LIST_Y + ROWS * ROW_H && scroll + (mouseY - topPos - LIST_Y) / ROW_H < menu.machines().size()) {
             int status = menu.machines().get(scroll + (mouseY - topPos - LIST_Y) / ROW_H).status();
