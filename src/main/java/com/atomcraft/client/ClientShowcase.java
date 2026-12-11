@@ -107,8 +107,8 @@ final class ClientShowcase {
         }
         if (screen instanceof com.atomcraft.client.screen.TerminalScreen terminal) {
             // Terminal: primeiro a tabela (com a reserva do carbono), depois a aba de máquinas
-            if (ticks == 40) terminal.showcaseMachines();
-            if (ticks == 70) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture terminal_machines");
+            if (ticks == 100) terminal.showcaseMachines();
+            if (ticks == 140) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture terminal_machines");
         }
         if (++ticks == 25) {
             var key = BuiltInRegistries.MENU.getKey(((MachineScreen<?>) screen).getMenu().getType());
