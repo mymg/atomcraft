@@ -85,6 +85,7 @@ public final class MachineHighlight {
             tag.put("brightness", brightness);
             display.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
             display.setPos(pos.getX(), pos.getY(), pos.getZ());
+            display.setGlowingTag(true);
             display.setId(nextId--);
             level.addEntity(display);
             return display;
