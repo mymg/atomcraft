@@ -137,6 +137,16 @@ public class MeAtomicInterfaceBlockEntity extends BlockEntity
         return pushed;
     }
 
+    private static long countOf(com.atomcraft.storage.FilteredItemHandler output, Item item) {
+        long count = 0;
+        for (int slot = 0; slot < output.size(); slot++) if (output.getResource(slot).getItem() == item) count += output.getAmountAsInt(slot);
+        return count;
+    }
+
+    public int deliverTries() {
+        return deliverTries;
+    }
+
     public String debug() {
         return "ticks " + tickCount + ", tentativas " + deliverTries + ", entregues " + delivered;
     }
@@ -363,6 +373,11 @@ public class MeAtomicInterfaceBlockEntity extends BlockEntity
                 }
                 job.remaining -= accepted;
                 changed = true;
+            }
+            // A Forja e o Sintetizador repetem a receita: com o pedido já feito (esperando espaço no ME), param de produzir
+            if (job.remaining > 0 && !(machine instanceof ReplicatorBlockEntity) && countOf(output, job.item) >= job.remaining) {
+                if (machine instanceof AlloyForgeBlockEntity forge && forge.selected() == job.item) forge.select(Items.AIR);
+                else if (machine instanceof SynthesizerBlockEntity synth && synth.selected() == job.item) synth.select(Items.AIR);
             }
             if (job.remaining <= 0) {
                 iterator.remove();

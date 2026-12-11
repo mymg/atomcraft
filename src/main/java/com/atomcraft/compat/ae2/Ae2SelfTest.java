@@ -173,8 +173,12 @@ public final class Ae2SelfTest {
                                     be.pushedCount(), be.pendingJobs(), forge.selected(), forge.output().getResource(0), forge.output().getAmountAsInt(0),
                                     grid.getCraftingService().getCpus().stream().map(cpu -> cpu.isBusy() + "/" + cpu.getJobStatus()).toList(), be.debug());
                         }
-                        if (be.pushedCount() > 0 && be.pendingJobs() == 0) {
-                            check.accept(true, "AE2 ponta a ponta: a Forja fez a liga e ela voltou para o ME (" + be.pushedCount() + " pedido)");
+                        // Sem disco no AE2 e sem quem pediu (terminal), o item pronto vai para a CPU, que encerra o pedido;
+                        // o ME não tem onde guardar, então ele fica na Forja (que para de produzir).
+                        boolean cpusIdle = grid.getCraftingService().getCpus().stream().noneMatch(cpu -> cpu.isBusy());
+                        if (be.pushedCount() > 0 && be.deliverTries() > 0 && cpusIdle && forge.selected() == null) {
+                            check.accept(true, "AE2 ponta a ponta: a Forja fez a liga, a CPU do AE2 recebeu e encerrou o pedido ("
+                                    + be.pushedCount() + " pedido, " + be.debug() + ")");
                             finished = true;
                         } else if (wait > 800) {
                             check.accept(false, "AE2 ponta a ponta: a liga não voltou (pedidos " + be.pushedCount() + ", pendentes " + be.pendingJobs()
