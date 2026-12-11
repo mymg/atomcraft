@@ -65,6 +65,12 @@ public final class ModComponents {
                             .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.BOOL));
 
     /** Acessório ligado/desligado (Anel Magnético). */
+    /** Comida escolhida no Alimentador Nutritivo. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.world.item.Item>> FEEDER_FOOD =
+            COMPONENTS.registerComponentType("feeder_food",
+                    builder -> builder.persistent(net.minecraft.core.registries.BuiltInRegistries.ITEM.byNameCodec())
+                            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.registry(net.minecraft.core.registries.Registries.ITEM)));
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> ACTIVE =
             COMPONENTS.registerComponentType("active",
                     builder -> builder.persistent(com.mojang.serialization.Codec.BOOL)

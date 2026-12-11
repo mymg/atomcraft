@@ -963,7 +963,7 @@ for kind, en_k, pt_k, tag in EXO_KINDS:
     TOOL_TAGS_ITEMS.setdefault(tag, []).append(f"atomcraft:exo_{kind}")
 for tag in ("head_armor", "chest_armor", "leg_armor", "foot_armor"):
     w(f"data/minecraft/tags/item/{tag}.json", {"values": TOOL_TAGS_ITEMS[tag]})
-for name in ("hydrogen_jetpack", "magnet_ring", "analyzer_glasses", "blank_augment"):
+for name in ("hydrogen_jetpack", "magnet_ring", "analyzer_glasses", "blank_augment", "nutrient_feeder"):
     item_model(name)
 # Óculos na cabeça (slot de capacete): na altura dos olhos, do tamanho do rosto
 wf("assets/atomcraft/models/item/analyzer_glasses.json", {"parent": "minecraft:item/generated",
@@ -1004,9 +1004,12 @@ shaped("exo_boots", ["T T", "TCT"], {"T": TI, "C": CIRCUIT}, "atomcraft:exo_boot
 shaped("hydrogen_jetpack", ["SCS", "BWB", "H H"], {"S": pl("stainless_steel"), "C": CIRCUIT, "B": "minecraft:bucket", "W": WIRE,
                                                     "H": "minecraft:hopper"}, "atomcraft:hydrogen_jetpack")
 shaped("magnet_ring", [" R ", "P P", " P "], {"R": RED, "P": pl("invar")}, "atomcraft:magnet_ring")
+shaped("nutrient_feeder", ["SAS", "GCG", "SBS"], {"S": pl("stainless_steel"), "A": "atomcraft:network_card", "G": "minecraft:glass_bottle",
+                                                  "C": CIRCUIT, "B": "minecraft:bowl"}, "atomcraft:nutrient_feeder")
 shaped("analyzer_glasses", ["G G", "ACA"], {"C": CIRCUIT, "G": "minecraft:gold_ingot", "A": AME}, "atomcraft:analyzer_glasses")
 # Curios (opcional): slots de anel, costas e amuleto para jogadores; os itens que vão em cada um
-w("data/atomcraft/curios/entities/atomcraft.json", {"entities": ["player"], "slots": ["ring", "back", "head"]})
+w("data/atomcraft/curios/entities/atomcraft.json", {"entities": ["player"], "slots": ["ring", "back", "head", "belt"]})
+w("data/curios/tags/item/belt.json", {"values": ["atomcraft:nutrient_feeder"]})
 w("data/curios/tags/item/ring.json", {"values": ["atomcraft:magnet_ring"]})
 w("data/curios/tags/item/head.json", {"values": ["atomcraft:analyzer_glasses"]})
 w("data/curios/tags/item/back.json", {"values": ["atomcraft:hydrogen_jetpack"]})
@@ -1014,6 +1017,23 @@ MAT_LANG.update({
     "block.atomcraft.module_bench": ("Augment Bench", "Bancada de Aprimoramentos"),
     "item.atomcraft.hydrogen_jetpack": ("Hydrogen Jetpack", "Jetpack a Hidrogênio"),
     "item.atomcraft.magnet_ring": ("Magnet Ring", "Anel Magnético"),
+    "item.atomcraft.nutrient_feeder": ("Nutrient Feeder", "Alimentador Nutritivo"),
+    "tooltip.atomcraft.feeder_no_food": ("No food chosen", "Nenhuma comida escolhida"),
+    "tooltip.atomcraft.feeder_food": ("Food: %s", "Comida: %s"),
+    "tooltip.atomcraft.feeder_off": ("Off", "Desligado"),
+    "tooltip.atomcraft.feeder_cost": ("Builds each meal from network elements + %s FE", "Monta cada refeição com elementos da rede + %s FE"),
+    "tooltip.atomcraft.feeder_hint": ("Needs a Wireless Transmitter with your Network Card", "Precisa de um Transmissor Sem Fio com o seu Cartão de Rede"),
+    "tooltip.atomcraft.feeder_hint2": ("Sneak + use with a researched food in the other hand: choose it · without: on/off",
+        "Agachado + clique com uma comida pesquisada na outra mão: escolhe · sem comida: liga/desliga"),
+    "message.atomcraft.feeder_food": ("Feeder set to %s", "Alimentador com %s"),
+    "message.atomcraft.feeder_on": ("Feeder on", "Alimentador ligado"),
+    "message.atomcraft.feeder_off": ("Feeder off", "Alimentador desligado"),
+    "message.atomcraft.feeder_no_value": ("%s has no atomic composition", "%s não tem composição atômica"),
+    "message.atomcraft.feeder_not_researched": ("Research %s in the Analyzer first", "Pesquise %s no Analisador primeiro"),
+    "message.atomcraft.feeder_no_food": ("Feeder: the chosen food is no longer valid", "Alimentador: a comida escolhida não vale mais"),
+    "message.atomcraft.feeder_no_signal": ("Feeder: no Wireless Transmitter in range", "Alimentador: nenhum Transmissor Sem Fio ao alcance"),
+    "message.atomcraft.feeder_no_energy": ("Feeder: the transmitter is out of energy", "Alimentador: o transmissor está sem energia"),
+    "message.atomcraft.feeder_no_elements": ("Feeder: the network lacks the food's elements", "Alimentador: faltam na rede os elementos da comida"),
     "item.atomcraft.analyzer_glasses": ("Analyzer Glasses", "Óculos Analisadores"),
     "item.atomcraft.blank_augment": ("Blank Augment", "Aprimoramento Vazio"),
     "equipment_kind.atomcraft.exo_helmet": ("Exo Helmet", "Capacete Exo"),
@@ -2235,6 +2255,14 @@ img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
 d.ellipse([3, 3, 12, 12], outline=(166, 172, 150, 255), width=2)
 d.rectangle([3, 9, 5, 12], fill=(220, 60, 60, 255)); d.rectangle([10, 9, 12, 12], fill=(60, 110, 230, 255))
 save(img, "item/magnet_ring.png")
+# Alimentador Nutritivo: cápsula com pasta nutritiva verde e antena
+img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+d.rounded_rectangle([3, 4, 12, 14], radius=2, fill=(150, 156, 168, 255), outline=(70, 74, 84, 255))
+d.rectangle([5, 6, 10, 12], fill=(40, 46, 54, 255))
+d.rectangle([5, 9, 10, 12], fill=(120, 210, 90, 255)); d.line([(5, 9), (10, 9)], fill=(180, 245, 140, 255))
+d.line([(11, 1), (11, 4)], fill=(110, 116, 128, 255)); d.point((11, 1), fill=CYAN); d.point((12, 2), fill=CYAN)
+d.rectangle([6, 3, 9, 4], fill=(214, 220, 230, 255))
+save(img, "item/nutrient_feeder.png")
 img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
 d.ellipse([3, 4, 12, 13], outline=(226, 190, 92, 255), width=2)
 d.polygon([(7, 1), (10, 3), (8, 6), (5, 3)], fill=(190, 110, 240, 255)); d.point((7, 3), fill=(255, 255, 255, 255))
