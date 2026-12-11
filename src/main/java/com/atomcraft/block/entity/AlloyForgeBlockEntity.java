@@ -160,7 +160,7 @@ public class AlloyForgeBlockEntity extends MachineBlockEntity implements EnergyR
                 status = MachineStatus.NO_STORAGE;
                 return;
             }
-            if (!network.extract(recipe.elements(), 1)) {
+            if (!network.extract(recipe.elements(), 1, this)) {
                 status = MachineStatus.NO_ELEMENTS;
                 return;
             }

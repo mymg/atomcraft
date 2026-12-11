@@ -297,7 +297,7 @@ public class FusionReactorBlockEntity extends GeneratorBlockEntity implements Ge
             heat = Math.max(0, heat - step * 2);
             return;
         }
-        if (!network.extract(FUEL, 1)) {
+        if (!network.extract(FUEL, 1, this)) {
             status = MachineStatus.NO_ELEMENTS;
             heat = Math.max(0, heat - step * 2);
             return;

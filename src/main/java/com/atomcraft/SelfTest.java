@@ -259,6 +259,36 @@ final class SelfTest {
         long after = transmitter.network().totals().elements().values().stream().mapToLong(Long::longValue).sum();
         check(failures, after > before, "rede ganhou os elementos do pedregulho (" + before + " → " + after + ")");
 
+        // Terminal: reserva mínima e prioridade entre máquinas
+        BlockPos terminalPos = drivePos.west();
+        place(level, terminalPos, ModBlocks.TERMINAL.get());
+        var terminal = (com.atomcraft.block.entity.TerminalBlockEntity) level.getBlockEntity(terminalPos);
+        var net = com.atomcraft.storage.ElementNetwork.scan(level, drivePos);
+        check(failures, net.terminals().contains(terminal) && net.machines().contains(transmitter)
+                && com.atomcraft.menu.TerminalMenu.entries(net).stream().anyMatch(e -> e.pos().equals(transmitter.getBlockPos())),
+                "terminal faz parte da rede e lista o transmissor");
+        var hydrogen = new com.atomcraft.chemistry.Composition(java.util.Map.of(com.atomcraft.chemistry.ChemicalElement.HYDROGEN, 1L));
+        net.insert(hydrogen, 100);
+        long stock = net.totals().get(com.atomcraft.chemistry.ChemicalElement.HYDROGEN);
+        terminal.setReserve(com.atomcraft.chemistry.ChemicalElement.HYDROGEN, stock - 30);
+        record TestRequester(BlockPos requesterPos, int priority) implements com.atomcraft.storage.ElementNetwork.Requester {}
+        var low = new TestRequester(drivePos.above(5), 0);
+        var high = new TestRequester(drivePos.above(6), 5);
+        com.atomcraft.storage.ElementNetwork.clearClaims();
+        check(failures, net.canExtract(hydrogen, 30, low) && !net.canExtract(hydrogen, 31, low) && net.canExtract(hydrogen, 31),
+                "reserva mínima: máquina só usa o que passa da reserva (o resto continua lá)");
+        check(failures, !net.extract(hydrogen, 100, high), "máquina de prioridade alta sem elemento suficiente");
+        check(failures, !net.extract(hydrogen, 1, low) && !net.canExtract(hydrogen, 1, low),
+                "máquina de prioridade menor espera a maior que está sem o elemento");
+        check(failures, net.extract(hydrogen, 10, high) && net.extract(hydrogen, 1, low),
+                "depois que a maior consegue, a menor volta a usar");
+        check(failures, net.availableForMachines(com.atomcraft.chemistry.ChemicalElement.HYDROGEN) == 19, "sobram 19 acima da reserva");
+        terminal.setReserve(com.atomcraft.chemistry.ChemicalElement.HYDROGEN, 0);
+        com.atomcraft.storage.ElementNetwork.clearClaims();
+        transmitter.setPriority(42);
+        check(failures, transmitter.priority() == com.atomcraft.block.entity.MachineBlockEntity.MAX_PRIORITY, "prioridade fica no limite");
+        transmitter.setPriority(0);
+
         // Alimentador Nutritivo: monta a comida pesquisada com os elementos da rede
         var feeder = new net.minecraft.world.item.ItemStack(com.atomcraft.equipment.ModEquipment.NUTRIENT_FEEDER.get());
         check(failures, com.atomcraft.equipment.NutrientFeederItem.feed(player, feeder) == com.atomcraft.equipment.NutrientFeederItem.Result.NO_FOOD,

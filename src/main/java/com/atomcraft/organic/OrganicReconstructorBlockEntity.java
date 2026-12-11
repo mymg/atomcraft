@@ -235,7 +235,7 @@ public class OrganicReconstructorBlockEntity extends MachineBlockEntity implemen
                 status = MachineStatus.NO_STORAGE;
                 return;
             }
-            if (!network.extract(recipe.cost(), 1)) {
+            if (!network.extract(recipe.cost(), 1, this)) {
                 status = MachineStatus.NO_ELEMENTS;
                 return;
             }

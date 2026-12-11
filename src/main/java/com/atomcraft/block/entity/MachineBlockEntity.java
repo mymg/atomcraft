@@ -27,7 +27,7 @@ import java.util.UUID;
  * Base das máquinas: dono (quem colocou o bloco), acesso à rede de elementos
  * (com cache) e tick no servidor.
  */
-public abstract class MachineBlockEntity extends BlockEntity implements MenuProvider {
+public abstract class MachineBlockEntity extends BlockEntity implements MenuProvider, ElementNetwork.Requester {
 
     protected @Nullable UUID owner;
     protected String ownerName = "";
@@ -40,6 +40,10 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
     private boolean pulseOn, lastSignal;
     private final FilteredItemHandler upgrades = createUpgrades();
 
+    /** Prioridade na rede (Terminal de Elementos): maior pega os elementos em falta primeiro. */
+    public static final int MIN_PRIORITY = -9, MAX_PRIORITY = 9;
+    private int priority;
+
     private @Nullable ElementNetwork network;
     private long networkScanTime = Long.MIN_VALUE;
 
@@ -48,6 +52,21 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
     }
 
     public abstract void serverTick();
+
+    @Override
+    public BlockPos requesterPos() {
+        return worldPosition;
+    }
+
+    @Override
+    public int priority() {
+        return priority;
+    }
+
+    public void setPriority(int priority) {
+        this.priority = Math.clamp(priority, MIN_PRIORITY, MAX_PRIORITY);
+        setChanged();
+    }
 
     /** Chamado pelo ticker do bloco: respeita o botão de ligar/desligar. */
     public final void tick() {
@@ -253,6 +272,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
         redstoneMode = RedstoneMode.byId(input.getIntOr("redstone", 0));
         pulseOn = input.getBooleanOr("pulse_on", false);
         lastSignal = input.getBooleanOr("last_signal", false);
+        priority = Math.clamp(input.getIntOr("priority", 0), MIN_PRIORITY, MAX_PRIORITY);
         upgrades.deserialize(input.childOrEmpty("upgrades"));
     }
 
@@ -265,6 +285,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
         output.putInt("redstone", redstoneMode.ordinal());
         output.putBoolean("pulse_on", pulseOn);
         output.putBoolean("last_signal", lastSignal);
+        if (priority != 0) output.putInt("priority", priority);
         upgrades.serialize(output.child("upgrades"));
     }
 

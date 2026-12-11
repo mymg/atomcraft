@@ -296,7 +296,7 @@ public class ReplicatorBlockEntity extends MachineBlockEntity implements EnergyR
                 status = MachineStatus.NO_STORAGE;
                 return;
             }
-            if (!network.extract(value.composition(), 1)) {
+            if (!network.extract(value.composition(), 1, this)) {
                 status = MachineStatus.NO_ELEMENTS;
                 return;
             }

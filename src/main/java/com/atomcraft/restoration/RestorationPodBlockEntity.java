@@ -251,7 +251,7 @@ public class RestorationPodBlockEntity extends MachineBlockEntity implements Ene
     public void serverTick() {
         if (level == null || checkTimer++ % 20 != 0) return;
         // Reserva os elementos do corpo só quando todos estão na rede na quantidade certa
-        if (!elementsStored && network().canExtract(bodyCost(), 1) && network().extract(bodyCost(), 1)) {
+        if (!elementsStored && network().extract(bodyCost(), 1, this)) {
             elementsStored = true;
             setChanged();
         }

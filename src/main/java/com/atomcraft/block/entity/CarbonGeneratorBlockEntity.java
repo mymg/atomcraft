@@ -66,7 +66,7 @@ public class CarbonGeneratorBlockEntity extends GeneratorBlockEntity {
                 status = MachineStatus.NO_STORAGE;
                 return 0;
             }
-            if (!network.extract(ONE_CARBON, 1)) {
+            if (!network.extract(ONE_CARBON, 1, this)) {
                 status = MachineStatus.NO_ELEMENTS;
                 return 0;
             }

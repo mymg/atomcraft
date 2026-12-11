@@ -757,7 +757,18 @@ comuns. Arquivos:
 O ponto (0, 0, 0) do modelo é o centro da base da estrutura (7×5×7 blocos = 112×80×112 pixels) e a frente, onde fica o
 controlador, aponta para o norte (−Z).
 
-O **Terminal de Elementos** mostra todo o estoque da rede organizado como uma tabela periódica.
+## Terminal de Elementos
+
+O **Terminal de Elementos** é o painel de controle da rede. Os botões embaixo, à esquerda, trocam entre duas abas:
+
+- **Elementos**: todo o estoque da rede organizado como uma tabela periódica. Clique num elemento para definir a
+  **reserva mínima** dele (botões −1k … +1k; Shift ×10; 0 zera). Máquinas (e o AE2) não usam o que estiver abaixo da
+  reserva, então dá para guardar, por exemplo, hidrogênio para o jetpack ou carbono para o Alimentador. Elementos com
+  reserva ganham um canto laranja (vermelho se o estoque já está abaixo dela). Com vários terminais na mesma rede,
+  vale a maior reserva de cada elemento.
+- **Máquinas**: lista das máquinas conectadas à rede, com posição, status e **prioridade** (−9 a +9; Shift ±5).
+  Quando uma máquina de prioridade maior fica sem um elemento, as de prioridade menor esperam (por até 2 s depois do
+  último pedido dela) até que ela consiga o que precisa. Máquinas de mesma prioridade não se bloqueiam.
 
 ## Comandos
 
@@ -848,7 +859,7 @@ O `.jar` fica disponível em **Actions → Artifacts**.
 - [x] Pesquisa por jogador
 - [x] Valores derivados das receitas
 - [x] Geradores próprios (combustão, carbono e fusão)
-- [x] Terminal de Elementos (tabela periódica)
+- [x] Terminal de Elementos (tabela periódica, reserva mínima, prioridade e lista de máquinas)
 - [x] Descoberta dos elementos
 - [x] Botão de ligar/desligar, aba de dono e upgrades (velocidade e eficiência)
 - [x] Sintetizador e schematics no loot do mundo
