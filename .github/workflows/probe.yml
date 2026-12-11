@@ -14,7 +14,8 @@ jobs:
           JAR=$(for j in $(find ~/.gradle build .gradle -name "*.jar" 2>/dev/null); do unzip -l "$j" 2>/dev/null | grep -q "templatesystem/StructureProcessor.class" && echo "$j" && break; done)
           NF=$(find ~/.gradle -name "neoforge-*.jar" 2>/dev/null | grep -v sources | tr '\n' ':')
           CP="$JAR:$NF"
-          unzip -l "$JAR" | grep -o "net/minecraft/world/entity/EntityType[A-Za-z$]*.class" | sort -u
-          javap -cp "$CP" net.minecraft.world.entity.EntityTypes 2>&1 | grep -E " COW| ZOMBIE| WITHER" || true
-          javap -cp "$CP" net.minecraft.world.entity.EntityType | grep -E " COW;| is\(|getTags|builtInRegistryHolder" || true
-          javap -cp "$CP" net.minecraft.world.item.SpawnEggItem | grep -i "static" || true
+          curl -s "https://api.modrinth.com/v2/project/ae2/version" | python3 -c "
+          import json,sys
+          for v in json.load(sys.stdin)[:6]: print('MR', v['version_number'], v['game_versions'], v['loaders'], [f['url'] for f in v['files']][:1])"
+          curl -s "https://maven.neoforged.net/releases/org/appliedenergistics/appliedenergistics2/maven-metadata.xml" | grep -o "<version>26[^<]*" | tail -5 | sed 's/^/NEOMAVEN /'
+          curl -s "https://modmaven.dev/org/appliedenergistics/appliedenergistics2/maven-metadata.xml" | grep -o "<version>26[^<]*" | tail -5 | sed 's/^/MODMAVEN /'
