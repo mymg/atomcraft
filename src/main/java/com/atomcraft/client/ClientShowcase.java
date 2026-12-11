@@ -94,6 +94,7 @@ final class ClientShowcase {
             screensSeen++;
             AtomCraft.LOGGER.info("AtomCraft SHOWCASE tela {}: {}", screensSeen, screen.getClass().getSimpleName());
             if (screen instanceof ReplicatorScreen replicator) replicator.showcaseSelect(Items.IRON_INGOT);
+            if (screen instanceof com.atomcraft.client.screen.TerminalScreen terminal) terminal.showcaseSelect(com.atomcraft.chemistry.ChemicalElement.CARBON);
             // Mostra os painéis laterais em algumas máquinas.
             MachineScreen<?> machine = (MachineScreen<?>) screen;
             boolean fusion = screen instanceof GeneratorScreen && machine.getMenu().getType() == com.atomcraft.registry.ModMenus.FUSION_REACTOR.get();
@@ -103,6 +104,11 @@ final class ClientShowcase {
                     : screen instanceof ReplicatorScreen || screen instanceof com.atomcraft.client.screen.OrganicReconstructorScreen
                     ? MachineScreen.SidePanel.EXTRA : MachineScreen.SidePanel.NONE);
             return;
+        }
+        if (screen instanceof com.atomcraft.client.screen.TerminalScreen terminal) {
+            // Terminal: primeiro a tabela (com a reserva do carbono), depois a aba de máquinas
+            if (ticks == 40) terminal.showcaseMachines();
+            if (ticks == 70) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture terminal_machines");
         }
         if (++ticks == 25) {
             var key = BuiltInRegistries.MENU.getKey(((MachineScreen<?>) screen).getMenu().getType());

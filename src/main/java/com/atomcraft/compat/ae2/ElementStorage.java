@@ -30,8 +30,11 @@ final class ElementStorage implements MEStorage {
     public void getAvailableStacks(KeyCounter out) {
         ElementNetwork net = network.get();
         if (net == null || !net.hasStorage()) return;
+        // A reserva mínima do Terminal fica fora do alcance do AE2
+        Composition reserves = net.reserves();
         net.totals().elements().forEach((element, amount) -> {
-            if (amount > 0) out.add(ElementKey.of(element), amount);
+            long usable = amount - reserves.get(element);
+            if (usable > 0) out.add(ElementKey.of(element), usable);
         });
     }
 
@@ -62,7 +65,7 @@ final class ElementStorage implements MEStorage {
         ElementNetwork net = network.get();
         if (net == null || !net.hasStorage()) return 0;
         Composition single = one(key.element());
-        long available = Math.min(amount, net.maxExtractable(single));
+        long available = Math.min(amount, net.availableForMachines(key.element()));
         if (available > 0 && mode == Actionable.MODULATE && !net.extract(single, available)) return 0;
         return available;
     }

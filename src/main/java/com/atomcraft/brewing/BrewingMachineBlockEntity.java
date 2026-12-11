@@ -205,7 +205,7 @@ public class BrewingMachineBlockEntity extends MachineBlockEntity implements Ene
                 status = MachineStatus.NO_STORAGE;
                 return;
             }
-            if (!network.extract(cost, 1)) {
+            if (!network.extract(cost, 1, this)) {
                 status = MachineStatus.NO_ELEMENTS;
                 return;
             }

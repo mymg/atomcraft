@@ -61,7 +61,7 @@ public class PartitionScreen extends Screen {
     protected void init() {
         left = (width - WIDTH) / 2;
         top = (height - HEIGHT) / 2;
-        limitBox = new EditBox(font, left + 150, top + TerminalScreen.STORAGE_Y + 3, 70, 14, Component.translatable("gui.atomcraft.partition_limit"));
+        limitBox = new EditBox(font, left + 150, top + TerminalScreen.BOTTOM_ROW_Y + 3, 70, 14, Component.translatable("gui.atomcraft.partition_limit"));
         limitBox.setMaxLength(12);
         limitBox.setResponder(text -> {
             if (selected == null || !limits.containsKey(selected)) return;
@@ -98,7 +98,7 @@ public class PartitionScreen extends Screen {
     }
 
     private int clearY() {
-        return top + TerminalScreen.STORAGE_Y + 4;
+        return top + TerminalScreen.BOTTOM_ROW_Y + 4;
     }
 
     /** Botão "Voidar excesso", à esquerda do "Limpar". */
@@ -136,7 +136,7 @@ public class PartitionScreen extends Screen {
             }
         }
 
-        int y = top + TerminalScreen.STORAGE_Y + 7;
+        int y = top + TerminalScreen.BOTTOM_ROW_Y + 7;
         if (selected != null && limits.containsKey(selected)) {
             Component label = Component.translatable("gui.atomcraft.partition_limit_of", ClientState.symbol(selected));
             graphics.text(font, label, left + 146 - font.width(label), y, TechGui.TEXT_LIGHT, false);

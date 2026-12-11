@@ -165,6 +165,11 @@ final class Showcase {
             modules.set(2, ItemResource.of(ModItems.MODULES.get(com.atomcraft.fusion.ModuleType.INJECTOR).get(0).get()), 1);
         }
         level.setBlock(base.south(3), ModBlocks.TERMINAL.get().defaultBlockState(), Block.UPDATE_ALL);
+        if (level.getBlockEntity(base.south(3)) instanceof com.atomcraft.block.entity.TerminalBlockEntity terminal) {
+            terminal.setReserve(com.atomcraft.chemistry.ChemicalElement.CARBON, 5_000);
+            terminal.setReserve(com.atomcraft.chemistry.ChemicalElement.IRON, 2_000);
+        }
+        if (level.getBlockEntity(base.east()) instanceof com.atomcraft.block.entity.MachineBlockEntity first) first.setPriority(3);
         CombustionGeneratorBlockEntity combustion = (CombustionGeneratorBlockEntity) level.getBlockEntity(base.south(2));
         combustion.fuel().set(0, ItemResource.of(Items.COAL), 12);
         combustion.upgrades().set(0, ItemResource.of(ModItems.EFFICIENCY_UPGRADE.get()), 2);

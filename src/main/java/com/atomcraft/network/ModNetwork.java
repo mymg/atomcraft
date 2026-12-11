@@ -42,6 +42,25 @@ public final class ModNetwork {
                 });
         registrar.playToClient(NetworkContentsPayload.TYPE, NetworkContentsPayload.STREAM_CODEC,
                 (payload, context) -> ClientState.setNetwork(payload.totals(), payload.capacity(), payload.used()));
+        registrar.playToClient(TerminalDataPayload.TYPE, TerminalDataPayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player().containerMenu instanceof com.atomcraft.menu.TerminalMenu menu && menu.containerId == payload.containerId()) {
+                menu.receive(payload);
+            }
+        });
+        registrar.playToServer(TerminalActionPayload.TYPE, TerminalActionPayload.STREAM_CODEC, (payload, context) -> {
+            if (!(context.player() instanceof ServerPlayer player) || !inReach(player, payload.terminal())) return;
+            if (!(player.level().getBlockEntity(payload.terminal()) instanceof com.atomcraft.block.entity.TerminalBlockEntity terminal)) return;
+            if (payload.action() == TerminalActionPayload.RESERVE) {
+                var elements = com.atomcraft.chemistry.ChemicalElement.values();
+                if (payload.index() >= 0 && payload.index() < elements.length) terminal.setReserve(elements[payload.index()], payload.amount());
+            } else if (payload.action() == TerminalActionPayload.PRIORITY) {
+                // Só máquinas da mesma rede do terminal
+                for (MachineBlockEntity machine : com.atomcraft.storage.ElementNetwork.scan(player.level(), payload.terminal()).machines()) {
+                    if (machine.getBlockPos().equals(payload.target())) machine.setPriority(payload.index());
+                }
+            }
+            if (player.containerMenu instanceof com.atomcraft.menu.TerminalMenu menu) menu.resync();
+        });
         registrar.playToServer(ReplicatePayload.TYPE, ReplicatePayload.STREAM_CODEC, ModNetwork::handleReplicate);
         registrar.playToServer(MachineTogglePayload.TYPE, MachineTogglePayload.STREAM_CODEC, ModNetwork::handleToggle);
         registrar.playToServer(ChunkLoaderPayload.TYPE, ChunkLoaderPayload.STREAM_CODEC, (payload, context) -> {
