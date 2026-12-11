@@ -580,8 +580,14 @@ Com o aprimoramento de **Voo**, você voa como no modo criativo (dois toques no 
 - **Óculos Analisadores**: mostram a composição química do bloco ou item que você mira, numa linha acima da barra
   de vida (fora do meio da tela). Com o **Jade** instalado, a fórmula aparece no próprio tooltip do Jade.
 
-Funcionam no inventário, na cabeça (os óculos) ou nos slots do **Curios** (opcional): anel (ímã), cabeça (óculos) e
-costas (jetpack).
+- **Alimentador Nutritivo**: quando você fica com fome, monta a comida escolhida na hora com os elementos da rede
+  (pelo Transmissor Sem Fio com o seu Cartão de Rede, no alcance do cartão) e 500 FE do transmissor. Come só quando
+  a comida cabe inteira na barra de fome, ou com a fome em 6 ou menos. Agachado + clique com uma comida **pesquisada**
+  na outra mão escolhe a comida; sem comida na outra mão, liga/desliga. Avisa (a cada 30 s no máximo) se faltar
+  sinal, energia ou elementos. Configurável em `feederEnergyPerMeal` e `feederEmergencyLevel`.
+
+Funcionam no inventário, na cabeça (os óculos) ou nos slots do **Curios** (opcional): anel (ímã), cabeça (óculos),
+costas (jetpack) e cinto (alimentador).
 
 ### Armadura Nano Desgastada
 

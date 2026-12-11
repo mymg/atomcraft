@@ -195,6 +195,12 @@ public final class Config {
     public static final ModConfigSpec.IntValue BENCH_CHARGE = BUILDER
             .comment("Bancada de Módulos: FE por tick para recarregar o equipamento e a armadura vestida")
             .defineInRange("benchChargePerTick", 10_000, 1, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue FEEDER_ENERGY = BUILDER
+            .comment("Alimentador Nutritivo: FE tirados do transmissor por refeição (além dos elementos da comida)")
+            .defineInRange("feederEnergyPerMeal", 500, 0, 1_000_000);
+    public static final ModConfigSpec.IntValue FEEDER_EMERGENCY = BUILDER
+            .comment("Alimentador Nutritivo: com a fome neste nível ou abaixo, come mesmo que desperdice parte da comida")
+            .defineInRange("feederEmergencyLevel", 6, 0, 20);
     public static final ModConfigSpec.IntValue MAGNET_RANGE = BUILDER
             .comment("Anel Magnético: raio em blocos")
             .defineInRange("magnetRange", 8, 1, 32);

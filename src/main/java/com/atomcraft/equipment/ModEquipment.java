@@ -47,6 +47,8 @@ public final class ModEquipment {
                     Equippable.builder(EquipmentSlot.CHEST).setEquipSound(SoundEvents.ARMOR_EQUIP_IRON).setAsset(asset("hydrogen_jetpack")).build()));
     public static final DeferredItem<MagnetItem> MAGNET = ModItems.ITEMS.registerItem("magnet_ring", MagnetItem::new,
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<NutrientFeederItem> NUTRIENT_FEEDER = ModItems.ITEMS.registerItem("nutrient_feeder", NutrientFeederItem::new,
+            p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<AnalyzerGlassesItem> ANALYZER_GLASSES = ModItems.ITEMS.registerItem("analyzer_glasses", AnalyzerGlassesItem::new,
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON).component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
                     Equippable.builder(EquipmentSlot.HEAD).setEquipSound(SoundEvents.ARMOR_EQUIP_GENERIC).build()));

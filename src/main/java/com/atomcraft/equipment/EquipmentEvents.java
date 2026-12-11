@@ -73,6 +73,7 @@ public final class EquipmentEvents {
         JET_PENDING.remove(event.getEntity().getUUID());
         FLIGHT.remove(event.getEntity().getUUID());
         LAST_POSITION.remove(event.getEntity().getUUID());
+        NutrientFeederItem.forget(event.getEntity().getUUID());
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -82,6 +83,7 @@ public final class EquipmentEvents {
         if (time % 2 == 0) tickMagnet(player);
         if (time % 10 == 0) tickExo(player, 10);
         if (time % 20 == 0) recharge(player);
+        if (time % 20 == 10) NutrientFeederItem.tick(player);
     }
 
     // ---------------------------------------------------------------- Jetpack

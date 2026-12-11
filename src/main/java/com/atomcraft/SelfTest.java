@@ -257,6 +257,39 @@ final class SelfTest {
                 "pedregulho desintegrado vai para a rede");
         long after = transmitter.network().totals().elements().values().stream().mapToLong(Long::longValue).sum();
         check(failures, after > before, "rede ganhou os elementos do pedregulho (" + before + " → " + after + ")");
+
+        // Alimentador Nutritivo: monta a comida pesquisada com os elementos da rede
+        var feeder = new net.minecraft.world.item.ItemStack(com.atomcraft.equipment.ModEquipment.NUTRIENT_FEEDER.get());
+        check(failures, com.atomcraft.equipment.NutrientFeederItem.feed(player, feeder) == com.atomcraft.equipment.NutrientFeederItem.Result.NO_FOOD,
+                "alimentador sem comida escolhida não faz nada");
+        com.atomcraft.equipment.NutrientFeederItem.setFood(feeder, Items.COOKED_BEEF);
+        player.getFoodData().setFoodLevel(20);
+        check(failures, com.atomcraft.equipment.NutrientFeederItem.feed(player, feeder) == com.atomcraft.equipment.NutrientFeederItem.Result.NOT_HUNGRY,
+                "alimentador não alimenta quem está satisfeito");
+        player.getFoodData().setFoodLevel(4);
+        var researchData = com.atomcraft.research.ResearchData.get(level.getServer());
+        if (!researchData.isResearched(player.getUUID(), Items.COOKED_BEEF)) {
+            check(failures, com.atomcraft.equipment.NutrientFeederItem.feed(player, feeder) == com.atomcraft.equipment.NutrientFeederItem.Result.NOT_RESEARCHED,
+                    "comida não pesquisada não é montada");
+            researchData.unlock(player.getUUID(), Items.COOKED_BEEF);
+        }
+        var beef = com.atomcraft.chemistry.AtomicValues.get(level, Items.COOKED_BEEF).composition();
+        while (transmitter.network().canExtract(beef, 1)) transmitter.network().extract(beef, 1);
+        check(failures, com.atomcraft.equipment.NutrientFeederItem.feed(player, feeder) == com.atomcraft.equipment.NutrientFeederItem.Result.NO_ELEMENTS,
+                "sem os elementos da comida na rede não alimenta");
+        transmitter.network().insert(beef, 2);
+        int energyBefore = transmitter.energy().getAmountAsInt();
+        var result = com.atomcraft.equipment.NutrientFeederItem.feed(player, feeder);
+        check(failures, result == com.atomcraft.equipment.NutrientFeederItem.Result.FED && player.getFoodData().getFoodLevel() == 12
+                        && transmitter.energy().getAmountAsInt() == energyBefore - Config.FEEDER_ENERGY.get()
+                        && transmitter.network().canExtract(beef, 1) && !transmitter.network().canExtract(beef, 2),
+                "alimentador montou um bife: fome 4 → " + player.getFoodData().getFoodLevel() + ", gastou energia e um bife de elementos (" + result + ")");
+        player.setPos(drivePos.getX() + 300, drivePos.getY(), drivePos.getZ());
+        player.getFoodData().setFoodLevel(4);
+        check(failures, com.atomcraft.equipment.NutrientFeederItem.feed(player, feeder) == com.atomcraft.equipment.NutrientFeederItem.Result.NO_SIGNAL,
+                "fora do alcance do transmissor não alimenta");
+        player.setPos(drivePos.getX() + 5, drivePos.getY(), drivePos.getZ());
+        player.getFoodData().setFoodLevel(20);
     }
 
     /** Fluidos: tanque (capability, despejo para baixo, item), canos (puxar → entregar), bomba e Atomizador. */
