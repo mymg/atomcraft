@@ -131,7 +131,19 @@ public final class Ae2SelfTest {
                             finished = true;
                             return;
                         }
-                        plan = grid.getCraftingService().beginCraftingCalculation(level, IActionSource::empty, wanted, recipe.count(),
+                        // Quem pede precisa estar na rede (como um terminal), senão o AE2 nem olha as receitas
+                        var requester = new appeng.api.networking.crafting.ICraftingSimulationRequester() {
+                            @Override
+                            public IActionSource getActionSource() {
+                                return IActionSource.ofMachine(be);
+                            }
+
+                            @Override
+                            public appeng.api.networking.IGridNode getGridNode() {
+                                return be.managedNode().getNode();
+                            }
+                        };
+                        plan = grid.getCraftingService().beginCraftingCalculation(level, requester, wanted, recipe.count(),
                                 appeng.api.networking.crafting.CalculationStrategy.REPORT_MISSING_ITEMS);
                         stage = 1;
                     }
@@ -146,7 +158,7 @@ public final class Ae2SelfTest {
                         var result = plan.get();
                         check.accept(result.missingItems().isEmpty(), "AE2 ponta a ponta: pedido calculado sem faltar nada (falta " + describe(result.missingItems()) + "; usa " + describe(result.usedItems())
                                         + "; rede " + describe(grid.getStorageService().getCachedInventory()) + "; receita " + recipe.elements().formula() + ")");
-                        var submit = grid.getCraftingService().submitJob(result, null, null, true, IActionSource.empty());
+                        var submit = grid.getCraftingService().submitJob(result, null, null, true, IActionSource.ofMachine(be));
                         check.accept(submit.successful(), "AE2 ponta a ponta: pedido enviado (" + submit.errorCode() + ")");
                         if (!submit.successful()) {
                             finished = true;
