@@ -98,6 +98,9 @@ public class MeAtomicInterfaceBlockEntity extends BlockEntity
     private @Nullable ElementNetwork network;
     private int ticks;
     private int pushed;
+    /** Diagnóstico (autoteste): ticks rodados, tentativas de devolver ao ME e quanto o ME aceitou. */
+    private int tickCount, deliverTries;
+    private long delivered;
 
     public MeAtomicInterfaceBlockEntity(BlockPos pos, BlockState state) {
         super(Ae2Content.INTERFACE_ENTITY.get(), pos, state);
@@ -132,6 +135,10 @@ public class MeAtomicInterfaceBlockEntity extends BlockEntity
     /** Pedidos do AE2 aceitos desde que carregou (autoteste). */
     public int pushedCount() {
         return pushed;
+    }
+
+    public String debug() {
+        return "ticks " + tickCount + ", tentativas " + deliverTries + ", entregues " + delivered;
     }
 
     public int pendingJobs() {
@@ -313,6 +320,7 @@ public class MeAtomicInterfaceBlockEntity extends BlockEntity
 
     private void tick() {
         if (!(level instanceof ServerLevel)) return;
+        tickCount++;
         // Garantia: se o "primeiro tick" do AE2 não criou o nó (bloco posto por comando/estrutura), cria aqui
         if (node.getNode() == null) createNode();
         if (ticks++ % 100 == 0) {
@@ -346,6 +354,8 @@ public class MeAtomicInterfaceBlockEntity extends BlockEntity
                 if (resource.isEmpty() || resource.getItem() != job.item) continue;
                 long want = Math.min(job.remaining, output.getAmountAsInt(slot));
                 long accepted = inventory.insert(AEItemKey.of(resource), want, Actionable.MODULATE, source);
+                deliverTries++;
+                delivered += accepted;
                 if (accepted <= 0) continue;
                 try (Transaction transaction = Transaction.openRoot()) {
                     output.extract(slot, resource, (int) accepted, transaction);
