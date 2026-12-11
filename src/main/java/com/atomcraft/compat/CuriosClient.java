@@ -29,12 +29,12 @@ public final class CuriosClient {
     /** Usa o mesmo modelo GeckoLib do item vestido no slot de armadura, posado pelo modelo do jogador. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     static final class GeoCurioRenderer implements ICurioRenderer {
-        private final String model;
+        private final String modelName;
         private final EquipmentSlot slot;
         private GeoArmors.Renderer renderer;
 
         GeoCurioRenderer(String model, EquipmentSlot slot) {
-            this.model = model;
+            this.modelName = model;
             this.slot = slot;
         }
         private static java.lang.reflect.Field levelRenderState;
@@ -60,7 +60,7 @@ public final class CuriosClient {
             if (!(stack.getItem() instanceof com.geckolib.animatable.GeoItem item) || !(parent.getModel() instanceof HumanoidModel<?> model)) return;
             // O mesmo item vestido no slot de armadura já é desenhado pela armadura
             if (slotContext.entity().getItemBySlot(slot).is(stack.getItem())) return;
-            if (renderer == null) renderer = new GeoArmors.Renderer(model);
+            if (renderer == null) renderer = new GeoArmors.Renderer(modelName);
             float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
             var camera = camera();
             if (camera == null) return;

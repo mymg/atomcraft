@@ -55,7 +55,7 @@ public final class MachineHighlight {
         if (entity == null) return;
         ACTIVE.put(pos.immutable(), entity);
         EXPIRES.put(pos.immutable(), level.getGameTime() + DURATION);
-        int distance = (int) Math.round(Math.sqrt(minecraft.player.distanceToSqr(pos.getCenter())));
+        int distance = (int) Math.round(Math.sqrt(minecraft.player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5)));
         minecraft.player.sendSystemMessage(Component.translatable("message.atomcraft.highlight", name,
                 pos.getX() + ", " + pos.getY() + ", " + pos.getZ(), distance).withStyle(ChatFormatting.AQUA));
     }
