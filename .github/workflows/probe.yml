@@ -10,8 +10,9 @@ jobs:
       - run: |
           set +e +o pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon -q createMinecraftArtifacts > /dev/null 2>&1 || ./gradlew --no-daemon -q compileJava > /dev/null 2>&1
-          J=$(find build ~/.gradle -name "*sources*.jar" 2>/dev/null | xargs -I{} sh -c 'unzip -l {} 2>/dev/null | grep -q "net/minecraft/world/inventory/AnvilMenu.java" && echo {}' | head -1)
+          ./gradlew --no-daemon createMinecraftArtifacts 2>&1 | tail -5
+          find build -name "*.jar" | head -20
+          J=$(find build ~/.gradle -name "*.jar" 2>/dev/null | grep -i source | head -50 | xargs -I{} sh -c 'unzip -l {} 2>/dev/null | grep -q "net/minecraft/world/inventory/AnvilMenu.java" && echo {}' | head -1)
           echo "JAR $J"
           mkdir src_out && cd src_out && unzip -q -o "$J" 'net/minecraft/world/inventory/AnvilMenu.java' 'net/minecraft/world/inventory/ItemCombinerMenu.java' 'net/minecraft/client/gui/screens/inventory/AnvilScreen.java' 'net/minecraft/client/gui/screens/inventory/ItemCombinerScreen.java' && cd ..
           tar czf o.tgz src_out && echo "B64START"; base64 -w0 o.tgz; echo; echo "B64END"
