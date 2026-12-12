@@ -74,7 +74,7 @@ public class TeleporterScreen extends MachineScreen<TeleporterMenu> {
         };
     }
 
-    private @Nullable TeleporterListPayload.Destination selectedDestination() {
+    private TeleporterListPayload.@Nullable Destination selectedDestination() {
         if (selected == null) return null;
         for (var d : menu.list().destinations()) if (d.id().equals(selected)) return d;
         return null;
