@@ -44,6 +44,7 @@ public class AtomCraft {
         com.atomcraft.fishing.ModFishing.init();
         com.atomcraft.brewing.ModBrewing.init();
         com.atomcraft.organic.ModOrganic.init();
+        com.atomcraft.anvil.ModAnvil.init();
         // Âncora Quântica: bloqueio de spawn natural nas chunks carregadas
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event) -> {
             var reason = event.getSpawnType();

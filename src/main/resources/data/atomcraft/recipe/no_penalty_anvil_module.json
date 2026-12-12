@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PBP",
+    "ACA",
+    "PBP"
+  ],
+  "key": {
+    "P": "atomcraft:invar_plate",
+    "B": "minecraft:book",
+    "A": "minecraft:anvil",
+    "C": "atomcraft:circuit_board"
+  },
+  "result": {
+    "id": "atomcraft:no_penalty_anvil_module",
+    "count": 1
+  }
+}

@@ -264,6 +264,21 @@ O custo sai do Teleporter de origem: energia da bateria dele (1.000.000 FE) e **
 Espera de 2 s entre teleportes. Tudo configurável em `teleporter*`. Receita: Fios Supercondutores, olho do Ender,
 Lentes Atômicas, placa de circuito, chapas de liga de titânio e um Transmissor Sem Fio.
 
+## Bigorna Elétrica
+
+Funciona como a bigorna vanilla (consertar, juntar encantamentos, renomear, pagando níveis), mas **nunca quebra** e
+cada operação gasta energia da bateria dela (500.000 FE): **2.000 FE + 1.000 FE por nível** do custo. O painel à
+direita tem 6 slots de módulos (só o maior nível de cada um vale):
+
+| Módulo | Efeito |
+|---|---|
+| Economia de XP I / II / III | Custo em níveis −25% / −50% / −75% (mínimo 1) |
+| Sem Limite | Sem o "Caro demais!" dos 40 níveis |
+| Sem Penalidade | O item não fica mais caro a cada uso |
+| Reparo com Elementos | Com o slot da direita vazio, conserta com os elementos do material de reparo tirados da rede |
+
+Configurável em `anvil*`.
+
 ## Conduítes e tubos de itens
 
 Conduítes levam energia; tubos de itens, itens. Mesmos níveis e modos dos canos de fluido (agachado + mão vazia no lado: normal → puxar → desligado).

@@ -240,7 +240,7 @@ for tag, formula, rarity in COMPAT:
     w(f"data/atomcraft/atomcraft/compositions/compat/{tag.replace(':', '_').replace('/', '_')}.json", entry)
 
 # ---------- Blocos ----------
-MACHINES = ["atomizer", "analyzer", "replicator", "advanced_replicator", "drive", "terminal", "combustion_generator", "carbon_generator", "fusion_reactor", "synthesizer", "alloy_forge", "quantum_replicator", "wireless_transmitter", "chunk_loader", "pump", "fishing_machine", "brewing_machine", "organic_reconstructor", "teleporter"]
+MACHINES = ["atomizer", "analyzer", "replicator", "advanced_replicator", "drive", "terminal", "combustion_generator", "carbon_generator", "fusion_reactor", "synthesizer", "alloy_forge", "quantum_replicator", "wireless_transmitter", "chunk_loader", "pump", "fishing_machine", "brewing_machine", "organic_reconstructor", "teleporter", "electric_anvil"]
 GENERATORS = ["combustion_generator", "carbon_generator"]
 for b in MACHINES:
     if b == "quantum_replicator":
@@ -860,6 +860,43 @@ shaped("infinite_network_card", ["DED", "ECE", "DED"], {"D": "minecraft:diamond"
 shaped("dimensional_network_card", ["OEO", "SCS", "OEO"], {"O": "minecraft:crying_obsidian", "E": "minecraft:ender_eye", "S": "minecraft:nether_star", "C": "atomcraft:infinite_network_card"}, "atomcraft:dimensional_network_card")
 shaped("atomic_disintegrator", [" TD", " CT", "S  "], {"T": "atomcraft:tungsten_carbide_plate", "D": "minecraft:diamond", "C": CIRCUIT,
                                                         "S": "atomcraft:titanium_alloy_ingot"}, "atomcraft:atomic_disintegrator")
+# Bigorna Elétrica e módulos
+shaped("electric_anvil", ["PLP", "CAC", "PRP"], {"P": pl("steel"), "L": AME, "C": CIRCUIT, "A": "minecraft:anvil", "R": "minecraft:redstone_block"},
+       "atomcraft:electric_anvil")
+ANVIL_MODULES = {"xp_saver": (120, 230, 80), "no_limit": (255, 90, 90), "no_penalty": (90, 170, 255), "element_repair": (80, 220, 255)}
+for m in ("xp_saver_anvil_module_1", "xp_saver_anvil_module_2", "xp_saver_anvil_module_3", "no_limit_anvil_module", "no_penalty_anvil_module", "element_repair_anvil_module"):
+    item_model(m)
+shaped("xp_saver_anvil_module_1", ["PXP", "XCX", "PXP"], {"P": pl("steel"), "X": "minecraft:experience_bottle", "C": CIRCUIT}, "atomcraft:xp_saver_anvil_module_1")
+shaped("xp_saver_anvil_module_2", ["PLP", "LML", "PLP"], {"P": pl("stainless_steel"), "L": "minecraft:lapis_block", "M": "atomcraft:xp_saver_anvil_module_1"},
+       "atomcraft:xp_saver_anvil_module_2")
+shaped("xp_saver_anvil_module_3", ["PEP", "EME", "PEP"], {"P": pl("titanium_alloy"), "E": "minecraft:emerald_block", "M": "atomcraft:xp_saver_anvil_module_2"},
+       "atomcraft:xp_saver_anvil_module_3")
+shaped("no_limit_anvil_module", ["PDP", "ECE", "PDP"], {"P": pl("superalloy"), "D": "minecraft:diamond_block", "E": "minecraft:ender_eye", "C": CIRCUIT},
+       "atomcraft:no_limit_anvil_module")
+shaped("no_penalty_anvil_module", ["PBP", "ACA", "PBP"], {"P": pl("invar"), "B": "minecraft:book", "A": "minecraft:anvil", "C": CIRCUIT},
+       "atomcraft:no_penalty_anvil_module")
+shaped("element_repair_anvil_module", ["PLP", "LCL", "PFP"], {"P": pl("stainless_steel"), "L": AME, "C": CIRCUIT, "F": "atomcraft:alloy_forge"},
+       "atomcraft:element_repair_anvil_module")
+MAT_LANG.update({
+    "block.atomcraft.electric_anvil": ("Electric Anvil", "Bigorna Elétrica"),
+    "item.atomcraft.xp_saver_anvil_module_1": ("Anvil Module: XP Saver I", "Módulo de Bigorna: Economia de XP I"),
+    "item.atomcraft.xp_saver_anvil_module_2": ("Anvil Module: XP Saver II", "Módulo de Bigorna: Economia de XP II"),
+    "item.atomcraft.xp_saver_anvil_module_3": ("Anvil Module: XP Saver III", "Módulo de Bigorna: Economia de XP III"),
+    "item.atomcraft.no_limit_anvil_module": ("Anvil Module: No Limit", "Módulo de Bigorna: Sem Limite"),
+    "item.atomcraft.no_penalty_anvil_module": ("Anvil Module: No Penalty", "Módulo de Bigorna: Sem Penalidade"),
+    "item.atomcraft.element_repair_anvil_module": ("Anvil Module: Element Repair", "Módulo de Bigorna: Reparo com Elementos"),
+    "anvil_module.atomcraft.xp_saver.desc": ("Level cost −%s%%", "Custo em níveis −%s%%"),
+    "anvil_module.atomcraft.no_limit.desc": ("No \"Too Expensive!\" limit (40 levels)", "Sem o limite de \"Caro demais!\" (40 níveis)"),
+    "anvil_module.atomcraft.no_penalty.desc": ("Items don't get more expensive with each use", "O item não fica mais caro a cada uso"),
+    "anvil_module.atomcraft.element_repair.desc": ("With the right slot empty, repairs using the repair material's elements from the network",
+        "Com o slot da direita vazio, conserta com os elementos do material de reparo tirados da rede"),
+    "tooltip.atomcraft.anvil_module_hint": ("Goes in the Electric Anvil's module panel (only the highest tier counts)",
+        "Vai no painel de módulos da Bigorna Elétrica (só o maior nível vale)"),
+    "gui.atomcraft.anvil_modules": ("Modules", "Módulos"),
+    "gui.atomcraft.anvil_energy_hint": ("Each operation uses 2,000 FE + 1,000 FE per level; it never breaks",
+        "Cada operação gasta 2.000 FE + 1.000 FE por nível; nunca quebra"),
+})
+
 shaped("teleporter", ["WEW", "LCL", "PSP"], {"W": "atomcraft:superconducting_wire", "E": "minecraft:ender_eye", "L": AME,
                                               "C": CIRCUIT, "P": pl("titanium_alloy"), "S": "atomcraft:wireless_transmitter"}, "atomcraft:teleporter")
 shaped("chunk_loader", ["PEP", "ECE", "PDP"], {"P": "atomcraft:steel_plate", "E": "minecraft:ender_pearl", "C": CIRCUIT,
@@ -1950,7 +1987,7 @@ def atom(d, c, cx=7.5, cy=7.5):
     d.point((int(cx), int(cy)), fill=(255, 255, 255, 255)); d.point((int(cx) + 1, int(cy) + 1), fill=(255, 255, 255, 255))
 
 COLORS = {"atomizer": (80, 220, 255, 255), "analyzer": (190, 110, 240, 255), "replicator": (255, 170, 60, 255), "drive": (90, 220, 120, 255),
-    "terminal": (39, 201, 181, 255), "synthesizer": (120, 230, 140, 255), "combustion_generator": (255, 120, 30, 255), "carbon_generator": (226, 50, 50, 255), "fusion_reactor": (255, 90, 190, 255), "alloy_forge": (255, 140, 40, 255), "advanced_replicator": (190, 110, 255, 255), "wireless_transmitter": (80, 220, 255, 255), "chunk_loader": (255, 192, 64, 255), "pump": (70, 140, 255, 255), "fishing_machine": (80, 200, 230, 255), "brewing_machine": (200, 90, 230, 255), "organic_reconstructor": (90, 220, 120, 255), "teleporter": (150, 110, 255, 255)}
+    "terminal": (39, 201, 181, 255), "synthesizer": (120, 230, 140, 255), "combustion_generator": (255, 120, 30, 255), "carbon_generator": (226, 50, 50, 255), "fusion_reactor": (255, 90, 190, 255), "alloy_forge": (255, 140, 40, 255), "advanced_replicator": (190, 110, 255, 255), "wireless_transmitter": (80, 220, 255, 255), "chunk_loader": (255, 192, 64, 255), "pump": (70, 140, 255, 255), "fishing_machine": (80, 200, 230, 255), "brewing_machine": (200, 90, 230, 255), "organic_reconstructor": (90, 220, 120, 255), "teleporter": (150, 110, 255, 255), "electric_anvil": (255, 200, 60, 255)}
 img, d = frame(); d.line([4, 5, 11, 5], fill=(60, 63, 70, 255)); d.line([4, 10, 11, 10], fill=(60, 63, 70, 255)); save(img, "block/machine_side.png")
 for name, c in COLORS.items():
     if name not in GENERATORS:  # os geradores usam generator_top.png / generator_side.png
@@ -1987,6 +2024,10 @@ for name, c in COLORS.items():
             for gy in range(3):
                 x0, y0 = 3 + gx * 4, 3 + gy * 4
                 d.rectangle([x0, y0, x0 + 2, y0 + 2], fill=c if (gx, gy) == (1, 1) else (40, 70, 80, 255))
+    elif name == "electric_anvil":
+        # Bigorna com um raio (provisório)
+        d.rectangle([3, 5, 12, 7], fill=(150, 156, 168, 255)); d.rectangle([6, 8, 9, 10], fill=(120, 126, 138, 255))
+        d.rectangle([4, 11, 11, 12], fill=(150, 156, 168, 255)); d.polygon([(9, 1), (6, 4), (8, 4), (7, 6), (10, 3), (8, 3)], fill=c)
     elif name == "teleporter":
         # Portal quântico: anel roxo com núcleo ciano (provisório)
         d.ellipse([3, 3, 12, 12], outline=c); d.ellipse([5, 5, 10, 10], outline=(110, 80, 200, 255))
@@ -2226,6 +2267,18 @@ d.ellipse([4, 4, 11, 11], fill=(150, 96, 214, 255), outline=(98, 58, 150, 255))
 d.polygon([(5, 7), (7, 5), (8, 5), (6, 7)], fill=(214, 180, 255, 255)); d.point((9, 9), fill=(200, 150, 255, 255))
 d.ellipse([6, 6, 9, 9], outline=(90, 230, 220, 255))
 save(img, "item/atomic_lens.png")
+# Módulos da Bigorna Elétrica (provisórios): placa com um ícone colorido
+def anvil_module(color, path, pips=0):
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    d.rectangle([2, 3, 13, 12], fill=(70, 74, 84, 255), outline=(38, 40, 48, 255))
+    d.rectangle([4, 6, 11, 7], fill=(160, 166, 178, 255)); d.rectangle([6, 8, 9, 9], fill=(130, 136, 148, 255))
+    d.rectangle([5, 10, 10, 10], fill=(160, 166, 178, 255)); d.rectangle([3, 4, 5, 5], fill=color + (255,))
+    for k in range(pips):
+        d.point((12 - k * 2, 4), fill=(255, 255, 255, 255))
+    save(img, path)
+for _n, _c, _p in (("xp_saver_anvil_module_1", (120, 230, 80), 1), ("xp_saver_anvil_module_2", (120, 230, 80), 2), ("xp_saver_anvil_module_3", (120, 230, 80), 3),
+                   ("no_limit_anvil_module", (255, 90, 90), 0), ("no_penalty_anvil_module", (90, 170, 255), 0), ("element_repair_anvil_module", (80, 220, 255), 0)):
+    anvil_module(_c, f"item/{_n}.png", _p)
 
 # Replicador Quântico: carcaça, vidro, núcleo e a frente do controlador (provisórios)
 QV = (190, 110, 255, 255)

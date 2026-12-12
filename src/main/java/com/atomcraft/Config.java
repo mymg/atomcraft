@@ -195,6 +195,15 @@ public final class Config {
     public static final ModConfigSpec.IntValue BENCH_CHARGE = BUILDER
             .comment("Bancada de Módulos: FE por tick para recarregar o equipamento e a armadura vestida")
             .defineInRange("benchChargePerTick", 10_000, 1, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue ANVIL_CAPACITY = BUILDER
+            .comment("Bigorna Elétrica: energia guardada (FE)")
+            .defineInRange("anvilCapacity", 500_000, 1, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue ANVIL_ENERGY_BASE = BUILDER
+            .comment("Bigorna Elétrica: FE fixos por operação")
+            .defineInRange("anvilEnergyBase", 2_000, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue ANVIL_ENERGY_PER_LEVEL = BUILDER
+            .comment("Bigorna Elétrica: FE a mais por nível de experiência do custo")
+            .defineInRange("anvilEnergyPerLevel", 1_000, 0, 1_000_000);
     public static final ModConfigSpec.IntValue TELEPORTER_CAPACITY = BUILDER
             .comment("Teleporter: energia guardada (FE)")
             .defineInRange("teleporterCapacity", 1_000_000, 1, Integer.MAX_VALUE);
