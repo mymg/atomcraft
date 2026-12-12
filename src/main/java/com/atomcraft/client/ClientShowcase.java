@@ -55,8 +55,8 @@ final class ClientShowcase {
             if (jeiTicks == 460 && screen != null) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture guide_index");
             if (jeiTicks == 480) com.atomcraft.compat.GuideMe.open(Minecraft.getInstance().player, "machines/atomizer.md");
             if (jeiTicks == 540 && screen != null) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture guide_atomizer");
-            if (jeiTicks == 560) com.atomcraft.compat.GuideMe.open(Minecraft.getInstance().player, "getting-started.md");
-            if (jeiTicks == 620 && screen != null) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture guide_getting_started");
+            if (jeiTicks == 560) com.atomcraft.compat.GuideMe.open(Minecraft.getInstance().player, "energy/energy-matrix.md");
+            if (jeiTicks == 620 && screen != null) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture guide_energy_matrix");
             if (jeiTicks == 640 && screen != null) Minecraft.getInstance().gui.setScreen(null);
             return;
         }

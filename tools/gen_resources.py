@@ -1591,6 +1591,8 @@ wf("assets/atomcraft/guideme_guides/manual.json", {"item_settings": {
     "tooltip_lines": [{"translate": "tooltip.atomcraft.atomic_manual", "color": "dark_gray"}],
     "model": "atomcraft:item/atomic_manual"}, "default_language": "en_us"})
 w("assets/atomcraft/models/item/atomic_manual.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "atomcraft:item/atomic_manual"}})
+# Sem item próprio: esta definição só faz o jogo carregar o modelo, que o GuideME usa no item de guia
+wf("assets/atomcraft/items/atomic_manual.json", {"model": {"type": "minecraft:model", "model": "atomcraft:item/atomic_manual"}})
 wf("data/atomcraft/recipe/atomic_manual.json", {"neoforge:conditions": GUIDEME_LOADED, "type": "minecraft:crafting_shapeless", "category": "misc",
     "ingredients": ["minecraft:book", "minecraft:amethyst_shard", "minecraft:redstone"],
     "result": {"id": "guideme:guide", "count": 1, "components": {"guideme:guide_id": "atomcraft:manual"}}})
