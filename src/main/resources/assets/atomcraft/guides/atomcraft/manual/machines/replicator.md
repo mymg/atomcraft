@@ -30,7 +30,7 @@ whether it contains exotic elements. Items it can't build show up darkened with 
 | Replicator | Different elements | Exotics |
 |---|---|---|
 | Atomic | up to 4 | no |
-| Advanced | up to 6 | yes |
-| Quantum (multiblock) | no limit | yes |
+| [Advanced](advanced-replicator.md) | up to 6 | yes |
+| [Quantum (multiblock)](../multiblocks/quantum-replicator.md) | no limit | yes |
 
 <RecipeFor id="replicator" />

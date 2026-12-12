@@ -53,8 +53,8 @@ final class ClientShowcase {
             // Manual Atômico (GuideME): página inicial e a do Atomizador
             if (jeiTicks == 400) com.atomcraft.compat.GuideMe.open(Minecraft.getInstance().player, "index.md");
             if (jeiTicks == 460 && screen != null) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture guide_index");
-            if (jeiTicks == 480) com.atomcraft.compat.GuideMe.open(Minecraft.getInstance().player, "machines/atomizer.md");
-            if (jeiTicks == 540 && screen != null) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture guide_atomizer");
+            if (jeiTicks == 480) com.atomcraft.compat.GuideMe.open(Minecraft.getInstance().player, "multiblocks/fusion-reactor.md");
+            if (jeiTicks == 540 && screen != null) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture guide_fusion_reactor");
             if (jeiTicks == 560) com.atomcraft.compat.GuideMe.open(Minecraft.getInstance().player, "energy/energy-matrix.md");
             if (jeiTicks == 620 && screen != null) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture guide_energy_matrix");
             if (jeiTicks == 640 && screen != null) Minecraft.getInstance().gui.setScreen(null);
