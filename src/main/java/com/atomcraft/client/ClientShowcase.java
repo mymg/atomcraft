@@ -124,6 +124,18 @@ final class ClientShowcase {
             }
             return;
         }
+        if (screen instanceof com.atomcraft.client.screen.ElectricAnvilScreen) {
+            // Bigorna Elétrica (não é uma MachineScreen): print 25 ticks depois de abrir
+            idleTicks = 0;
+            if (screen != current) {
+                current = screen;
+                ticks = 0;
+                screensSeen++;
+                return;
+            }
+            if (++ticks == 25) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture electric_anvil");
+            return;
+        }
         if (!(screen instanceof MachineScreen<?>)) return;
         idleTicks = 0;
         if (screen != current) {
