@@ -778,7 +778,10 @@ Atômico** (livro + ametista + redstone; também fica na aba do criativo). As p�
 girar e links entre os tópicos. Sem o GuideME o mod funciona normalmente, só sem o guia.
 Hoje o manual cobre: primeiros passos, elementos e pesquisa, rede, upgrades, máquinas básicas, metais e minérios,
 Forja de Ligas, Sintetizador, energia (geradores, células e Matriz de Energia), multiblocos (Reator de Fusão e
-Replicador Quântico), Replicador Avançado e logística (conduítes, tubos, fluidos, Façades e AE2).
+Replicador Quântico), Replicador Avançado, logística (conduítes, tubos, fluidos, Façades e AE2), produção (Pesca,
+Poções e Reconstrutor Orgânico), equipamentos (acesso sem fio, Desintegrador, Bancada de Aprimoramentos, Exoesqueleto,
+Jetpack, acessórios, ferramentas de liga e Armadura Nano) e mundo (Âncora Quântica, Cápsula de Restauração, Moldura
+Ender Antiga e Laboratórios de Pesquisa).
 
 As páginas são arquivos Markdown em `src/main/resources/assets/atomcraft/guides/atomcraft/manual/` (inglês) e
 `.../manual/_pt_br/` (português), e você pode editá-las à vontade: o gerador não mexe nelas. A sintaxe (tags como
