@@ -79,6 +79,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
             disabledTick();
         } else {
             serverTick();
+            tickCryo();
         }
         afterTick();
     }
@@ -157,7 +158,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
     /** Slots da aba de upgrades: chips por padrão; o Reator de Fusão usa módulos. */
     protected FilteredItemHandler createUpgrades() {
         return new FilteredItemHandler(Upgrades.SLOTS, Upgrades.MAX_PER_SLOT,
-                (slot, resource) -> resource.getItem() instanceof UpgradeChipItem chip && supportsUpgrade(chip.type()),
+                (slot, resource) -> resource.getItem() instanceof UpgradeChipItem chip && acceptsChip(chip.type()),
                 this::setChanged);
     }
 
@@ -166,13 +167,49 @@ public abstract class MachineBlockEntity extends BlockEntity implements MenuProv
         return false;
     }
 
+    /** Criogenia: vale para as máquinas que aceitam velocidade (menos geradores e bomba, ver {@link #usesCryo()}). */
+    public final boolean acceptsChip(UpgradeType type) {
+        return type == UpgradeType.CRYO ? supportsUpgrade(UpgradeType.SPEED) && usesCryo() : supportsUpgrade(type);
+    }
+
+    /** Se o chip de criogenia acelera esta máquina. */
+    protected boolean usesCryo() {
+        return true;
+    }
+
+    private static final com.atomcraft.chemistry.Composition ONE_HELIUM =
+            new com.atomcraft.chemistry.Composition(java.util.Map.of(com.atomcraft.chemistry.ChemicalElement.HELIUM, 1L));
+    /** Até quando o hélio dos chips de criogenia já está pago (tempo do jogo). */
+    private long cryoPaidUntil = Long.MIN_VALUE;
+    private boolean cryoActive;
+
+    /** Chips de criogenia em efeito agora (0 se faltou hélio). */
+    public int activeCryo() {
+        return cryoActive ? upgradeCount(UpgradeType.CRYO) : 0;
+    }
+
+    /** Paga o hélio dos chips de criogenia enquanto a máquina trabalha (um período por vez). */
+    private void tickCryo() {
+        int chips = upgradeCount(UpgradeType.CRYO);
+        if (chips == 0 || level == null) {
+            cryoActive = false;
+            return;
+        }
+        if (status != MachineStatus.WORKING) return;
+        long now = level.getGameTime();
+        if (now < cryoPaidUntil && cryoActive) return;
+        long helium = (long) chips * com.atomcraft.Config.CRYO_HELIUM.get();
+        cryoActive = helium == 0 || network().extract(ONE_HELIUM, helium, this);
+        cryoPaidUntil = now + com.atomcraft.Config.CRYO_PERIOD.get();
+    }
+
     public FilteredItemHandler upgrades() {
         return upgrades;
     }
 
     /** Quantidade de chips instalados de um tipo (até {@link Upgrades#MAX_PER_TYPE}). */
     public int upgradeCount(UpgradeType type) {
-        if (!supportsUpgrade(type)) return 0;
+        if (!acceptsChip(type)) return 0;
         int count = 0;
         for (int i = 0; i < upgrades.size(); i++) {
             if (upgrades.getResource(i).getItem() instanceof UpgradeChipItem chip && chip.type() == type) {

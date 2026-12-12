@@ -308,7 +308,7 @@ public class ReplicatorBlockEntity extends MachineBlockEntity implements EnergyR
 
         // Recalculado a cada tick: chips instalados no meio da produção já valem.
         int speed = upgradeCount(UpgradeType.SPEED);
-        int newMax = Upgrades.ticks(value.replicateTicks(), speed);
+        int newMax = Upgrades.ticks(value.replicateTicks(), speed, activeCryo());
         progress = rescaleProgress(progress, maxProgress, newMax);
         maxProgress = newMax;
         energyNeeded = Upgrades.energy(value.energyCost(), speed, upgradeCount(UpgradeType.EFFICIENCY));

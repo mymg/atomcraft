@@ -221,7 +221,7 @@ public class AnalyzerBlockEntity extends MachineBlockEntity implements GeoBlockE
     }
 
     private int analyzeTicks() {
-        return Upgrades.ticks(Config.ANALYZE_TICKS.get(), upgradeCount(UpgradeType.SPEED));
+        return Upgrades.ticks(Config.ANALYZE_TICKS.get(), upgradeCount(UpgradeType.SPEED), activeCryo());
     }
 
     @Override

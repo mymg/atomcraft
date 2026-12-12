@@ -33,7 +33,7 @@ public final class ModFluids {
 
     static {
         TAB_ORDER.add(PUMP_ITEM);
-        for (FluidTier tier : FluidTier.values()) {
+        for (FluidTier tier : FluidTier.standard()) {
             DeferredBlock<TankBlock> tank = ModBlocks.BLOCKS.registerBlock(tier.id() + "_fluid_tank",
                     properties -> new TankBlock(tier, properties),
                     properties -> properties.mapColor(MapColor.METAL).strength(2.0f).sound(SoundType.METAL).noOcclusion()
@@ -47,6 +47,7 @@ public final class ModFluids {
         }
         for (PipeType type : PipeType.values()) {
             for (FluidTier tier : FluidTier.values()) {
+                if (!tier.hasPipe(type)) continue;
                 DeferredBlock<PipeBlock> pipe = ModBlocks.BLOCKS.registerBlock(tier.id() + "_" + type.suffix(),
                         properties -> new PipeBlock(type, tier, properties),
                         properties -> properties.mapColor(MapColor.METAL).strength(0.5f).sound(SoundType.METAL).noOcclusion());

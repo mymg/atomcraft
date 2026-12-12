@@ -165,6 +165,11 @@ public class PumpBlockEntity extends MachineBlockEntity implements EnergyReceive
     }
 
     @Override
+    protected boolean usesCryo() {
+        return false;
+    }
+
+    @Override
     public boolean supportsUpgrade(UpgradeType type) {
         return type == UpgradeType.SPEED;
     }

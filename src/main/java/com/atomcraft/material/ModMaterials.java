@@ -41,6 +41,8 @@ public final class ModMaterials {
     public static final DeferredItem<Item> CIRCUIT_BOARD = component("circuit_board");
     /** Entra no lugar da ametista nas receitas do mod (1 ametista → 1 lente). */
     public static final DeferredItem<Item> ATOMIC_LENS = component("atomic_lens");
+    /** Filamentos de V₃Si numa matriz de cobre, resfriados com hélio (Forja de Ligas). */
+    public static final DeferredItem<Item> SUPERCONDUCTING_WIRE = component("superconducting_wire");
 
     static {
         for (OreType ore : OreType.values()) {
@@ -85,6 +87,7 @@ public final class ModMaterials {
         TAB_ORDER.add(SILICON_WAFER);
         TAB_ORDER.add(CIRCUIT_BOARD);
         TAB_ORDER.add(ATOMIC_LENS);
+        TAB_ORDER.add(SUPERCONDUCTING_WIRE);
     }
 
     private static DeferredItem<Item> component(String name) {

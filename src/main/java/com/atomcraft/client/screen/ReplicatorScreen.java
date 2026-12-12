@@ -356,7 +356,7 @@ public class ReplicatorScreen extends MachineScreen<ReplicatorMenu> {
                 int speed = installedUpgrades(UpgradeType.SPEED);
                 long units = quantityValue();
                 long energyTotal = Upgrades.energy(value.energyCost(), speed, installedUpgrades(UpgradeType.EFFICIENCY)) * units;
-                long ticksTotal = (long) Upgrades.ticks(value.replicateTicks(), speed) * units;
+                long ticksTotal = (long) Upgrades.ticks(value.replicateTicks(), speed, installedUpgrades(UpgradeType.CRYO)) * units;
                 graphics.text(font, Component.translatable("gui.atomcraft.energy_cost", GuiUtil.formatAmount(energyTotal)),
                         x, y + 46, TechGui.TEXT_TEAL, false);
                 graphics.text(font, Component.translatable("gui.atomcraft.time", GuiUtil.formatDuration(ticksTotal)),

@@ -41,6 +41,10 @@ As máquinas têm abas do lado direito da interface, como no Mekanism:
     Nos geradores, a geração por tick sobe 50% por chip.
   - **Eficiência**: o custo de energia cai 20% por chip (acumulativo).
     Nos geradores, cada chip rende +25% de energia por combustível.
+  - **Criogenia**: resfria a máquina com hélio da rede; cada chip vale meio chip de velocidade (+50%) **sem** o custo
+    extra de energia. Enquanto trabalha, gasta 1 He por chip a cada 10 s (`cryoHeliumPerChip`, `cryoPeriodTicks`);
+    sem hélio, não faz efeito. Geradores e a Bomba não aceitam. Receita: chip de Eficiência, 4 Fios Supercondutores,
+    gelo azul e placa de circuito.
 
 ## Sintetizador e schematics
 
@@ -255,6 +259,11 @@ de um bloco em modo "puxar" vai para os blocos em modo normal, em rodízio.
 | Avançado | 4.000 FE/t | 32 itens/s |
 | Elite | 16.000 FE/t | 64 itens/s |
 | Supremo | 64.000 FE/t | 128 itens/s |
+| Supercondutor | 256.000 FE/t | — |
+
+O **Conduíte Supercondutor** é só de energia: 8 Conduítes Supremos em volta de um **Fio Supercondutor** → 8 (usa o
+modelo do Conduíte Supremo com textura própria, `block/superconducting_energy_pipe.png`). O **Fio Supercondutor**
+(filamentos de V₃Si numa matriz de cobre, resfriados com hélio líquido) é feito na Forja de Ligas com V₃ Si Cu₄ He₂.
 
 Receitas: 2 placas + redstone (conduíte) ou funil (tubo de itens) → 8; cada nível seguinte: 8 do anterior + 1 placa.
 Modelos e texturas próprios (`<nível>_energy_pipe_*` = conduíte, `<nível>_item_pipe_*`); a colisão segue a

@@ -47,12 +47,14 @@ public enum PipeType {
                 case ADVANCED -> 4_000;
                 case ELITE -> 16_000;
                 case ULTIMATE -> 64_000;
+                case SUPERCONDUCTING -> 256_000;
             };
             case ITEM -> switch (tier) {
                 case BASIC -> 4;
                 case ADVANCED -> 16;
                 case ELITE -> 32;
                 case ULTIMATE -> 64;
+                case SUPERCONDUCTING -> 0;
             };
         };
     }

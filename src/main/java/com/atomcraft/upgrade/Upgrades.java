@@ -5,6 +5,7 @@ package com.atomcraft.upgrade;
  * <ul>
  *   <li>Velocidade: tempo ÷ (1 + n); cada chip aumenta o custo de energia em 25%.</li>
  *   <li>Eficiência: custo de energia × 0,8ⁿ.</li>
+ *   <li>Criogenia: tempo ÷ (1 + velocidade + n/2), sem aumentar o custo de energia; gasta hélio da rede.</li>
  *   <li>Geradores: velocidade multiplica a geração por (1 + n/2); eficiência rende +25% de FE por combustível por chip.</li>
  * </ul>
  */
@@ -19,6 +20,11 @@ public final class Upgrades {
     /** Duração de uma operação com {@code speed} chips de velocidade. */
     public static int ticks(int baseTicks, int speed) {
         return Math.max(1, (int) Math.ceil(baseTicks / (1.0 + speed)));
+    }
+
+    /** Duração com chips de velocidade e de criogenia ativos (cada chip de criogenia vale meio chip de velocidade, sem custo de energia). */
+    public static int ticks(int baseTicks, int speed, int cryo) {
+        return Math.max(1, (int) Math.ceil(baseTicks / (1.0 + speed + 0.5 * cryo)));
     }
 
     /** Custo de energia de uma operação. */

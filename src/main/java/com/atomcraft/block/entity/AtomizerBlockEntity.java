@@ -167,7 +167,7 @@ public class AtomizerBlockEntity extends MachineBlockEntity implements EnergyRec
 
         // Recalculado a cada tick: chips instalados no meio da operação já valem.
         int speed = upgradeCount(UpgradeType.SPEED);
-        int newMax = Upgrades.ticks(value.atomizeTicks(), speed);
+        int newMax = Upgrades.ticks(value.atomizeTicks(), speed, activeCryo());
         progress = rescaleProgress(progress, maxProgress, newMax);
         maxProgress = newMax;
         if (progress == 0) energyUsed = 0;

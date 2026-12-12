@@ -1,0 +1,7 @@
+{
+  "parent": "atomcraft:block/ultimate_energy_pipe_item",
+  "textures": {
+    "pipe": "atomcraft:block/superconducting_energy_pipe",
+    "particle": "atomcraft:block/superconducting_energy_pipe"
+  }
+}
