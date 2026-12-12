@@ -21,7 +21,7 @@ import java.util.List;
 /** Teleporter: energia e status por dados do menu; nome e destinos por {@link TeleporterListPayload}. */
 public class TeleporterMenu extends BaseMenu {
 
-    public static final int WIDTH = 240, HEIGHT = 214;
+    public static final int WIDTH = 240, HEIGHT = 222;
 
     private final ContainerData data;
     private int listTimer = 20;
