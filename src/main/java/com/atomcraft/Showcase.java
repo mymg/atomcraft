@@ -617,33 +617,6 @@ final class Showcase {
             player.connection.teleport(here.getX() - 1.5, here.getY(), here.getZ() + 0.5, player.getYRot(), player.getXRot());
             if (level.getBlockEntity(here) instanceof MenuProvider provider) player.openMenu(provider);
         }
-        if (ticks == 3200) {
-            // Bigorna Elétrica com módulos, uma espada gasta e um livro encantado
-            player.closeContainer();
-            BlockPos at = base.south(13).east(3);
-            level.setBlock(at, com.atomcraft.anvil.ModAnvil.ELECTRIC_ANVIL.get().defaultBlockState(), Block.UPDATE_ALL);
-            if (level.getBlockEntity(at) instanceof com.atomcraft.anvil.ElectricAnvilBlockEntity anvil) {
-                anvil.energy().set(420_000);
-                anvil.modules().setItem(0, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.XP_SAVER, 2).get()));
-                anvil.modules().setItem(1, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.NO_LIMIT, 1).get()));
-                anvil.modules().setItem(2, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.ELEMENT_REPAIR, 1).get()));
-                player.connection.teleport(at.getX() - 1.5, at.getY(), at.getZ() + 0.5, player.getYRot(), player.getXRot());
-                player.experienceLevel = Math.max(player.experienceLevel, 30);
-                player.openMenu(anvil);
-                if (player.containerMenu instanceof com.atomcraft.anvil.ElectricAnvilMenu menu) {
-                    var sword = new net.minecraft.world.item.ItemStack(Items.DIAMOND_SWORD);
-                    sword.setDamageValue(900);
-                    var book = new net.minecraft.world.item.ItemStack(Items.ENCHANTED_BOOK);
-                    var stored = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
-                    stored.set(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
-                            .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS), 4);
-                    book.set(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS, stored.toImmutable());
-                    menu.getSlot(0).set(sword);
-                    menu.getSlot(1).set(book);
-                    menu.broadcastChanges();
-                }
-            }
-        }
         if (ticks == 3360) {
             // Visão das máquinas de 2 blocos (Replicador, Drive, Atomizador e Analisador animados)
             player.closeContainer();
@@ -696,6 +669,32 @@ final class Showcase {
             pod.link(player);
             pod.energy().set(pod.energy().getCapacityAsInt());
             player.openMenu(pod);
+        }
+        if (ticks == 5420) {
+            // Por último (no Laboratório do Nether, ao lado do jogador): Bigorna Elétrica com módulos, uma espada gasta e um livro encantado
+            player.closeContainer();
+            BlockPos at = player.blockPosition().east(2);
+            level.setBlock(at, com.atomcraft.anvil.ModAnvil.ELECTRIC_ANVIL.get().defaultBlockState(), Block.UPDATE_ALL);
+            if (level.getBlockEntity(at) instanceof com.atomcraft.anvil.ElectricAnvilBlockEntity anvil) {
+                anvil.energy().set(420_000);
+                anvil.modules().setItem(0, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.XP_SAVER, 2).get()));
+                anvil.modules().setItem(1, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.NO_LIMIT, 1).get()));
+                anvil.modules().setItem(2, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.ELEMENT_REPAIR, 1).get()));
+                player.experienceLevel = Math.max(player.experienceLevel, 30);
+                player.openMenu(anvil);
+                if (player.containerMenu instanceof com.atomcraft.anvil.ElectricAnvilMenu menu) {
+                    var sword = new net.minecraft.world.item.ItemStack(Items.DIAMOND_SWORD);
+                    sword.setDamageValue(900);
+                    var book = new net.minecraft.world.item.ItemStack(Items.ENCHANTED_BOOK);
+                    var stored = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+                    stored.set(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                            .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS), 4);
+                    book.set(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS, stored.toImmutable());
+                    menu.getSlot(0).set(sword);
+                    menu.getSlot(1).set(book);
+                    menu.broadcastChanges();
+                }
+            }
         }
         if (ticks == 5600) AtomCraft.LOGGER.info("AtomCraft SHOWCASE DONE");
     }
