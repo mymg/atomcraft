@@ -13,6 +13,6 @@ jobs:
           ./gradlew --no-daemon createMinecraftArtifacts 2>&1 | tail -5
           find build -name "*.jar" | head -20
           curl -sfL https://repo1.maven.org/maven2/org/vineflower/vineflower/1.11.1/vineflower-1.11.1.jar -o vf.jar
-          mkdir cls && cd cls && unzip -q ../build/moddev/artifacts/minecraft-patched-26.2.0.93.jar 'net/minecraft/world/inventory/AnvilMenu*.class' 'net/minecraft/world/inventory/ItemCombinerMenu*.class' 'net/minecraft/client/gui/screens/inventory/AnvilScreen*.class' && cd ..
+          mkdir cls && cd cls && unzip -q ../build/moddev/artifacts/minecraft-patched-26.2.0.93.jar 'net/minecraft/world/inventory/AnvilMenu*.class' 'net/minecraft/world/inventory/ItemCombinerMenu*.class' 'net/minecraft/client/gui/screens/inventory/ItemCombinerScreen*.class' && cd ..
           mkdir src_out && java -jar vf.jar -log=ERROR cls src_out > /dev/null 2>&1; find src_out -name "*.java" | head
           tar czf o.tgz src_out && echo "B64START"; base64 -w0 o.tgz; echo; echo "B64END"
