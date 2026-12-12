@@ -8,8 +8,9 @@ jobs:
         with: { distribution: temurin, java-version: 25 }
       - run: |
           set +e +o pipefail
-          M=https://maven.neoforged.net/releases
-          curl -sfL $M/org/appliedenergistics/guideme/26.2.1-alpha/guideme-26.2.1-alpha.jar -o gm.jar
-          unzip -l gm.jar | awk '{print $4}' | grep -E "^guideme/[A-Za-z]+\.class$" | head -40
-          for c in guideme.GuidesCommon guideme.Guides guideme.Guide guideme.PageAnchor guideme.internal.hotkey.OpenGuideHotkey guideme.internal.datadriven.DataDrivenGuide; do javap -cp gm.jar $c; done
-          unzip -p gm.jar META-INF/neoforge.mods.toml | head -40
+          curl -sfL https://maven.neoforged.net/releases/org/appliedenergistics/guideme/26.2.1-alpha/guideme-26.2.1-alpha.jar -o gm.jar
+          unzip -l gm.jar | awk '{print $4}' | grep -iE "jei|emi|rei|model|GuideItem|itemsettings" | head -30
+          mkdir g && cd g && unzip -q ../gm.jar && cd ..
+          for c in $(cd g && find . -name "*.class" | grep -iE "GuideItem|ItemSettings|Jei|DispatchModel" | sed 's#^\./##; s#\.class$##; s#/#.#g'); do echo "=== $c"; javap -p -cp gm.jar $c | head -40; done
+          find g -name "*.json" | grep -i "items\|models" | head
+          for f in $(find g -path "*assets/guideme/items/*" | head -3); do echo "== $f"; cat $f; done
