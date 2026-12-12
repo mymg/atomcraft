@@ -30,7 +30,7 @@ exóticos. Os itens que ele não consegue fazer aparecem escurecidos, com um cad
 | Replicador | Elementos diferentes | Exóticos |
 |---|---|---|
 | Atômico | até 4 | não |
-| Avançado | até 6 | sim |
-| Quântico (multibloco) | sem limite | sim |
+| [Avançado](advanced-replicator.md) | até 6 | sim |
+| [Quântico (multibloco)](../multiblocks/quantum-replicator.md) | sem limite | sim |
 
 <RecipeFor id="replicator" />
