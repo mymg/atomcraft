@@ -27,6 +27,9 @@ public class ElectricAnvilScreen extends ItemCombinerScreen<ElectricAnvilMenu> {
     private static final Identifier TEXT_FIELD_DISABLED_SPRITE = Identifier.withDefaultNamespace("container/anvil/text_field_disabled");
     private static final Identifier ERROR_SPRITE = Identifier.withDefaultNamespace("container/anvil/error");
     private static final Identifier ANVIL_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/anvil.png");
+    private static final boolean SHOWCASE = System.getenv("ATOMCRAFT_SHOWCASE") != null;
+    /** Largura da bigorna vanilla; o painel dos módulos fica à direita, dentro de imageWidth (para o JEI não cobrir). */
+    private static final int BASE_W = 176;
     private static final int PANEL_X = 178, PANEL_W = 46, PANEL_Y = 4, PANEL_H = 108;
 
     private EditBox name;
@@ -36,6 +39,7 @@ public class ElectricAnvilScreen extends ItemCombinerScreen<ElectricAnvilMenu> {
         super(menu, inventory, title, ANVIL_LOCATION);
         this.player = inventory.player;
         this.titleLabelX = 60;
+        this.imageWidth = PANEL_X + PANEL_W;
     }
 
     @Override
@@ -105,15 +109,22 @@ public class ElectricAnvilScreen extends ItemCombinerScreen<ElectricAnvilMenu> {
             if (!menu.getSlot(2).mayPickup(player)) color = 0xFFFF6060;
         }
         if (line != null) {
-            int tx = imageWidth - 8 - font.width(line) - 2;
-            graphics.fill(tx - 2, 67, imageWidth - 8, 79, 0x4F000000);
+            int tx = BASE_W - 8 - font.width(line) - 2;
+            graphics.fill(tx - 2, 67, BASE_W - 8, 79, 0x4F000000);
             graphics.text(font, line, tx, 69, color);
         }
     }
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+        // A textura da bigorna só tem 176 de largura: desenha com essa largura e devolve a largura com o painel
+        int width = imageWidth;
+        imageWidth = BASE_W;
+        try {
+            super.extractBackground(graphics, mouseX, mouseY, a);
+        } finally {
+            imageWidth = width;
+        }
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, menu.getSlot(0).hasItem() ? TEXT_FIELD_SPRITE : TEXT_FIELD_DISABLED_SPRITE,
                 leftPos + 59, topPos + 20, 110, 16);
         // Painel dos módulos e da energia
@@ -134,6 +145,11 @@ public class ElectricAnvilScreen extends ItemCombinerScreen<ElectricAnvilMenu> {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        if (SHOWCASE) {
+            // No print do CI, sem tooltip do mouse por cima
+            super.extractRenderState(graphics, -1000, -1000, partialTick);
+            return;
+        }
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         int x = leftPos + PANEL_X + 5, y = topPos + PANEL_Y + 76;
         if (mouseX >= x && mouseX < x + PANEL_W - 10 && mouseY >= y && mouseY < y + 28) {

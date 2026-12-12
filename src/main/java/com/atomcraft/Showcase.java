@@ -680,7 +680,7 @@ final class Showcase {
                 anvil.modules().setItem(0, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.XP_SAVER, 2).get()));
                 anvil.modules().setItem(1, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.NO_LIMIT, 1).get()));
                 anvil.modules().setItem(2, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.ELEMENT_REPAIR, 1).get()));
-                player.experienceLevel = Math.max(player.experienceLevel, 30);
+                player.giveExperienceLevels(30);
                 player.openMenu(anvil);
                 if (player.containerMenu instanceof com.atomcraft.anvil.ElectricAnvilMenu menu) {
                     var sword = new net.minecraft.world.item.ItemStack(Items.DIAMOND_SWORD);
