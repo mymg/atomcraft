@@ -55,6 +55,26 @@ public class AtomCraftJeiPlugin implements IModPlugin {
     public void registerItemSubtypes(mezz.jei.api.registration.ISubtypeRegistration registration) {
         registration.registerFromDataComponentTypes(com.atomcraft.facade.ModFacades.FACADE.get(),
                 com.atomcraft.registry.ModComponents.FACADE_LOOK.get());
+        // Manual Atômico: o item de guia do GuideME, diferenciado pelo id do guia
+        if (com.atomcraft.compat.GuideMe.loaded()) {
+            var guide = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("guideme", "guide"));
+            var guideId = net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("guideme", "guide_id"));
+            if (guide != null && guideId != null) {
+                try {
+                    registration.registerFromDataComponentTypes(guide, guideId);
+                } catch (RuntimeException e) {
+                    AtomCraft.LOGGER.debug("AtomCraft: subtipos do guia do GuideME já registrados", e);
+                }
+            }
+        }
+    }
+
+    /** O Manual Atômico (só com o GuideME) aparece na lista do JEI. */
+    @Override
+    public void registerExtraIngredients(mezz.jei.api.registration.IExtraIngredientRegistration registration) {
+        var manual = com.atomcraft.compat.GuideMe.manual();
+        if (!manual.isEmpty()) registration.addExtraItemStacks(java.util.List.of(manual));
     }
 
     @Override
@@ -103,6 +123,12 @@ public class AtomCraftJeiPlugin implements IModPlugin {
                         && stack.has(com.atomcraft.registry.ModComponents.FACADE_LOOK.get()))
                 .toList();
         if (!looks.isEmpty()) items.removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, looks);
+        var manual = com.atomcraft.compat.GuideMe.manual();
+        if (!manual.isEmpty()) {
+            boolean listed = items.getAllIngredients(mezz.jei.api.constants.VanillaTypes.ITEM_STACK).stream()
+                    .anyMatch(stack -> net.minecraft.world.item.ItemStack.isSameItemSameComponents(stack, manual));
+            AtomCraft.LOGGER.info("AtomCraft JEI: Manual Atômico na lista: {}", listed);
+        }
         AtomCraft.LOGGER.info("AtomCraft JEI: {} façades com aparência ocultas", looks.size());
         JeiBridge.onDataChanged = this::refresh;
         JeiBridge.showCategory = this::show;

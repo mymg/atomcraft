@@ -91,6 +91,14 @@ final class Showcase {
         for (var ore : com.atomcraft.material.OreType.values()) {
             player.getInventory().add(new net.minecraft.world.item.ItemStack(com.atomcraft.material.ModMaterials.ORES.get(ore).get(), 4));
         }
+        // Manual Atômico e Bio Scanner na barra (para conferir os modelos nas capturas do mundo)
+        var displacedA = player.getInventory().getItem(7).copy();
+        var displacedB = player.getInventory().getItem(8).copy();
+        var manual = com.atomcraft.compat.GuideMe.manual();
+        if (!manual.isEmpty()) player.getInventory().setItem(7, manual);
+        player.getInventory().setItem(8, new net.minecraft.world.item.ItemStack(com.atomcraft.organic.ModOrganic.BIO_SCANNER.get()));
+        player.getInventory().add(displacedA);
+        player.getInventory().add(displacedB);
         player.getInventory().add(new net.minecraft.world.item.ItemStack(com.atomcraft.material.ModMaterials.CIRCUIT_BOARD.get(), 4));
 
         DriveBlockEntity drive = (DriveBlockEntity) level.getBlockEntity(base);
