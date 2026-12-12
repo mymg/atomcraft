@@ -9,6 +9,7 @@ item_ids:
 - atomcraft:advanced_energy_pipe
 - atomcraft:elite_energy_pipe
 - atomcraft:ultimate_energy_pipe
+- atomcraft:superconducting_energy_pipe
 - atomcraft:basic_item_pipe
 - atomcraft:advanced_item_pipe
 - atomcraft:elite_item_pipe
@@ -38,6 +39,10 @@ item_ids:
 | Advanced | 4,000 FE/t | 32 items/s |
 | Elite | 16,000 FE/t | 64 items/s |
 | Ultimate | 64,000 FE/t | 128 items/s |
+| Superconducting | 256,000 FE/t | — |
+
+The <ItemLink id="superconducting_energy_pipe" /> is a fifth, energy-only tier: 8 Ultimate Conduits around a
+<ItemLink id="superconducting_wire" /> make 8.
 
 ## Side modes
 

@@ -9,6 +9,7 @@ item_ids:
 - atomcraft:advanced_energy_pipe
 - atomcraft:elite_energy_pipe
 - atomcraft:ultimate_energy_pipe
+- atomcraft:superconducting_energy_pipe
 - atomcraft:basic_item_pipe
 - atomcraft:advanced_item_pipe
 - atomcraft:elite_item_pipe
@@ -38,6 +39,10 @@ item_ids:
 | Avançado | 4.000 FE/t | 32 itens/s |
 | Elite | 16.000 FE/t | 64 itens/s |
 | Supremo | 64.000 FE/t | 128 itens/s |
+| Supercondutor | 256.000 FE/t | — |
+
+O <ItemLink id="superconducting_energy_pipe" /> é um quinto nível, só de energia: 8 Conduítes Supremos em volta de um
+<ItemLink id="superconducting_wire" /> fazem 8.
 
 ## Modos dos lados
 

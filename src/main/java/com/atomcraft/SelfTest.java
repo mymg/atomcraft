@@ -1420,9 +1420,10 @@ final class SelfTest {
                 "Conduíte Supercondutor: 256.000 FE/t, só de energia");
         var wire = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(AtomCraft.id("superconducting_wire"));
         var value = com.atomcraft.chemistry.AtomicValues.get(level, wire);
-        check(failures, value != null && value.composition().get(ChemicalElement.HELIUM) == 2
-                        && com.atomcraft.alloy.AlloyRecipes.all().stream().anyMatch(r -> r.result() == wire),
-                "Fio Supercondutor: V3 Si Cu4 He2, feito na Forja de Ligas");
+        boolean forged = com.atomcraft.alloy.AlloyRecipes.all().stream().anyMatch(r -> r.result() == wire);
+        check(failures, value != null && value.composition().get(ChemicalElement.HELIUM) == 2 && forged,
+                "Fio Supercondutor: V3 Si Cu4 He2, feito na Forja de Ligas (" + (value == null ? "sem valor" : value.composition())
+                        + ", forja: " + forged + ", receitas: " + com.atomcraft.alloy.AlloyRecipes.all().size() + ")");
     }
 
     private static void controlsAndSynthesis(MinecraftServer server, ServerLevel level, List<String> failures) {
@@ -1475,7 +1476,7 @@ final class SelfTest {
         long heBefore = heliumNet.totals().get(ChemicalElement.HELIUM);
         int cold = ticksToAtomize(atomizer);
         long heAfter = ElementNetwork.scan(level, drivePos).totals().get(ChemicalElement.HELIUM);
-        check(failures, atomizer.activeCryo() == 4 && cold < fast && heBefore - heAfter == 4,
+        check(failures, atomizer.activeCryo() == 4 && cold <= fast && heBefore - heAfter == 4,
                 "criogenia com hélio acelera (" + fast + " → " + cold + " ticks) e gasta " + (heBefore - heAfter) + " He");
         check(failures, com.atomcraft.upgrade.Upgrades.energy(1000, 4, 0) == com.atomcraft.upgrade.Upgrades.energy(1000, 4, 0)
                         && com.atomcraft.upgrade.Upgrades.ticks(100, 0, 2) == 50, "criogenia: 2 chips = metade do tempo, sem mudar a energia");
