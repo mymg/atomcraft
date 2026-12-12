@@ -247,6 +247,23 @@ Ligado, impede o spawn natural (inclusive patrulhas e reforços) de mobs daquele
 Na configuração (`chunkLoader`) dá para desativar o bloco por completo (útil em modpacks com FTB Chunks e afins),
 limitar o raio (0–2), o número máximo de chunks por bloco, o custo por chunk e a capacidade de energia.
 
+## Teleporter
+
+Leva o jogador até outro Teleporter, em qualquer dimensão. No topo da interface ficam o **nome** (Enter ou Salvar) e
+o botão **Público/Privado** (públicos aparecem para todos; privados, só para o dono). A lista mostra os seus
+Teleporters e os públicos, com o custo de cada viagem; escolha um e clique em **Teleportar** (ou clique duplo). O
+jogador chega em cima do Teleporter de destino, que precisa de 2 blocos livres acima.
+
+O custo sai do Teleporter de origem: energia da bateria dele (1.000.000 FE) e **hélio** da rede dele.
+
+| Viagem | Energia | Hélio |
+|---|---|---|
+| Mesma dimensão | 10.000 FE + 50 FE por bloco (até 250.000) | 1 a cada 256 blocos (mín. 1, máx. 16) |
+| Outra dimensão | 250.000 FE | 16 |
+
+Espera de 2 s entre teleportes. Tudo configurável em `teleporter*`. Receita: Fios Supercondutores, olho do Ender,
+Lentes Atômicas, placa de circuito, chapas de liga de titânio e um Transmissor Sem Fio.
+
 ## Conduítes e tubos de itens
 
 Conduítes levam energia; tubos de itens, itens. Mesmos níveis e modos dos canos de fluido (agachado + mão vazia no lado: normal → puxar → desligado).

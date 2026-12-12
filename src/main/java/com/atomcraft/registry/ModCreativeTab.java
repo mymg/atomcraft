@@ -41,6 +41,7 @@ public final class ModCreativeTab {
                 output.accept(ModItems.SYNTHESIZER.get());
                 output.accept(ModItems.ALLOY_FORGE.get());
                 output.accept(ModItems.CHUNK_LOADER.get());
+                output.accept(ModItems.TELEPORTER.get());
                 output.accept(com.atomcraft.restoration.ModRestoration.POD_ITEM.get());
                 output.accept(com.atomcraft.fishing.ModFishing.FISHING_MACHINE_ITEM.get());
                 output.accept(com.atomcraft.brewing.ModBrewing.BREWING_MACHINE_ITEM.get());

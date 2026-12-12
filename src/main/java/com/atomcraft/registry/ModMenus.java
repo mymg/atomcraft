@@ -56,5 +56,8 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<com.atomcraft.menu.ChunkLoaderMenu>> CHUNK_LOADER =
             MENUS.register("chunk_loader", () -> IMenuTypeExtension.create(com.atomcraft.menu.ChunkLoaderMenu::client));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.atomcraft.teleport.TeleporterMenu>> TELEPORTER =
+            MENUS.register("teleporter", () -> IMenuTypeExtension.create(com.atomcraft.teleport.TeleporterMenu::client));
+
     private ModMenus() {}
 }

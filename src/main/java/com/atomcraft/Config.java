@@ -195,6 +195,27 @@ public final class Config {
     public static final ModConfigSpec.IntValue BENCH_CHARGE = BUILDER
             .comment("Bancada de Módulos: FE por tick para recarregar o equipamento e a armadura vestida")
             .defineInRange("benchChargePerTick", 10_000, 1, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue TELEPORTER_CAPACITY = BUILDER
+            .comment("Teleporter: energia guardada (FE)")
+            .defineInRange("teleporterCapacity", 1_000_000, 1, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue TELEPORTER_BASE_ENERGY = BUILDER
+            .comment("Teleporter: FE fixos por teleporte na mesma dimensão")
+            .defineInRange("teleporterBaseEnergy", 10_000, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue TELEPORTER_ENERGY_PER_BLOCK = BUILDER
+            .comment("Teleporter: FE a mais por bloco de distância (mesma dimensão; o total não passa do custo entre dimensões)")
+            .defineInRange("teleporterEnergyPerBlock", 50, 0, 1_000_000);
+    public static final ModConfigSpec.IntValue TELEPORTER_CROSS_DIM_ENERGY = BUILDER
+            .comment("Teleporter: FE por teleporte entre dimensões")
+            .defineInRange("teleporterCrossDimensionEnergy", 250_000, 0, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue TELEPORTER_BLOCKS_PER_HELIUM = BUILDER
+            .comment("Teleporter: blocos de distância por átomo de hélio (mínimo 1 He por teleporte)")
+            .defineInRange("teleporterBlocksPerHelium", 256, 1, 1_000_000);
+    public static final ModConfigSpec.IntValue TELEPORTER_CROSS_DIM_HELIUM = BUILDER
+            .comment("Teleporter: hélio por teleporte entre dimensões (e o máximo na mesma dimensão)")
+            .defineInRange("teleporterCrossDimensionHelium", 16, 0, 1_000_000);
+    public static final ModConfigSpec.IntValue TELEPORTER_COOLDOWN = BUILDER
+            .comment("Teleporter: espera entre teleportes de um jogador (ticks)")
+            .defineInRange("teleporterCooldownTicks", 40, 0, 72_000);
     public static final ModConfigSpec.IntValue CRYO_HELIUM = BUILDER
             .comment("Chip de Criogenia: átomos de hélio por chip a cada período, enquanto a máquina trabalha")
             .defineInRange("cryoHeliumPerChip", 1, 0, 1_000_000);

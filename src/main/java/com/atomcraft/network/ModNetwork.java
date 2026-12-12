@@ -61,6 +61,25 @@ public final class ModNetwork {
             }
             if (player.containerMenu instanceof com.atomcraft.menu.TerminalMenu menu) menu.resync();
         });
+        registrar.playToClient(TeleporterListPayload.TYPE, TeleporterListPayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player().containerMenu instanceof com.atomcraft.teleport.TeleporterMenu menu && menu.containerId == payload.containerId()) {
+                menu.receive(payload);
+            }
+        });
+        registrar.playToServer(TeleporterActionPayload.TYPE, TeleporterActionPayload.STREAM_CODEC, (payload, context) -> {
+            if (!(context.player() instanceof ServerPlayer player) || !inReach(player, payload.pos())) return;
+            if (!(player.level().getBlockEntity(payload.pos()) instanceof com.atomcraft.teleport.TeleporterBlockEntity teleporter)) return;
+            switch (payload.action()) {
+                case TeleporterActionPayload.RENAME -> teleporter.setTeleporterName(payload.text());
+                case TeleporterActionPayload.TOGGLE_PUBLIC -> teleporter.setPublic(!teleporter.isPublic());
+                case TeleporterActionPayload.TELEPORT -> {
+                    net.minecraft.network.chat.Component problem = teleporter.teleport(player, payload.target());
+                    if (problem != null) player.sendOverlayMessage(problem.copy().withStyle(net.minecraft.ChatFormatting.RED));
+                }
+                default -> {}
+            }
+            if (player.containerMenu instanceof com.atomcraft.teleport.TeleporterMenu menu) menu.resync();
+        });
         registrar.playToServer(ReplicatePayload.TYPE, ReplicatePayload.STREAM_CODEC, ModNetwork::handleReplicate);
         registrar.playToServer(MachineTogglePayload.TYPE, MachineTogglePayload.STREAM_CODEC, ModNetwork::handleToggle);
         registrar.playToServer(ChunkLoaderPayload.TYPE, ChunkLoaderPayload.STREAM_CODEC, (payload, context) -> {

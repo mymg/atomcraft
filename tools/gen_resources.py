@@ -240,7 +240,7 @@ for tag, formula, rarity in COMPAT:
     w(f"data/atomcraft/atomcraft/compositions/compat/{tag.replace(':', '_').replace('/', '_')}.json", entry)
 
 # ---------- Blocos ----------
-MACHINES = ["atomizer", "analyzer", "replicator", "advanced_replicator", "drive", "terminal", "combustion_generator", "carbon_generator", "fusion_reactor", "synthesizer", "alloy_forge", "quantum_replicator", "wireless_transmitter", "chunk_loader", "pump", "fishing_machine", "brewing_machine", "organic_reconstructor"]
+MACHINES = ["atomizer", "analyzer", "replicator", "advanced_replicator", "drive", "terminal", "combustion_generator", "carbon_generator", "fusion_reactor", "synthesizer", "alloy_forge", "quantum_replicator", "wireless_transmitter", "chunk_loader", "pump", "fishing_machine", "brewing_machine", "organic_reconstructor", "teleporter"]
 GENERATORS = ["combustion_generator", "carbon_generator"]
 for b in MACHINES:
     if b == "quantum_replicator":
@@ -860,6 +860,8 @@ shaped("infinite_network_card", ["DED", "ECE", "DED"], {"D": "minecraft:diamond"
 shaped("dimensional_network_card", ["OEO", "SCS", "OEO"], {"O": "minecraft:crying_obsidian", "E": "minecraft:ender_eye", "S": "minecraft:nether_star", "C": "atomcraft:infinite_network_card"}, "atomcraft:dimensional_network_card")
 shaped("atomic_disintegrator", [" TD", " CT", "S  "], {"T": "atomcraft:tungsten_carbide_plate", "D": "minecraft:diamond", "C": CIRCUIT,
                                                         "S": "atomcraft:titanium_alloy_ingot"}, "atomcraft:atomic_disintegrator")
+shaped("teleporter", ["WEW", "LCL", "PSP"], {"W": "atomcraft:superconducting_wire", "E": "minecraft:ender_eye", "L": AME,
+                                              "C": CIRCUIT, "P": pl("titanium_alloy"), "S": "atomcraft:wireless_transmitter"}, "atomcraft:teleporter")
 shaped("chunk_loader", ["PEP", "ECE", "PDP"], {"P": "atomcraft:steel_plate", "E": "minecraft:ender_pearl", "C": CIRCUIT,
                                                "D": "minecraft:diamond"}, "atomcraft:chunk_loader")
 shaped("wireless_transmitter", ["EAE", "CWC", "PRP"], {"E": "minecraft:ender_pearl", "A": AME, "C": CIRCUIT, "W": "atomcraft:atomic_cable",
@@ -869,6 +871,29 @@ MAT_LANG.update({
     "item.atomcraft.atomic_disintegrator": ("Atomic Disintegrator", "Desintegrador Atômico"),
     "block.atomcraft.wireless_transmitter": ("Wireless Transmitter", "Transmissor Sem Fio"),
     "block.atomcraft.chunk_loader": ("Quantum Anchor", "Âncora Quântica"),
+    "block.atomcraft.teleporter": ("Teleporter", "Teleporter"),
+    "gui.atomcraft.teleporter_name": ("Name", "Nome"),
+    "gui.atomcraft.save": ("Save", "Salvar"),
+    "gui.atomcraft.teleporter_public": ("Public", "Público"),
+    "gui.atomcraft.teleporter_private": ("Private", "Privado"),
+    "gui.atomcraft.teleporter_public_hint": ("Public teleporters show up for every player; private ones only for you",
+        "Teleporters públicos aparecem para todos os jogadores; os privados, só para você"),
+    "gui.atomcraft.teleporter_none": ("No other teleporters you can use", "Nenhum outro Teleporter que você possa usar"),
+    "gui.atomcraft.teleporter_pick": ("Pick a destination", "Escolha um destino"),
+    "gui.atomcraft.teleporter_to": ("To: %s", "Para: %s"),
+    "gui.atomcraft.teleport": ("Teleport", "Teleportar"),
+    "gui.atomcraft.teleporter_owner": ("Owner: %s", "Dono: %s"),
+    "gui.atomcraft.teleporter_cost": ("Cost: %s FE + %s helium", "Custo: %s FE + %s de hélio"),
+    "gui.atomcraft.teleporter_double_click": ("Double-click: teleport", "Clique duplo: teleportar"),
+    "gui.atomcraft.dim_overworld": ("Overworld", "Superfície"),
+    "gui.atomcraft.dim_nether": ("Nether", "Nether"),
+    "gui.atomcraft.dim_end": ("The End", "Fim"),
+    "message.atomcraft.teleport_failed": ("Teleport failed", "O teleporte falhou"),
+    "message.atomcraft.teleport_missing": ("That teleporter no longer exists", "Esse Teleporter não existe mais"),
+    "message.atomcraft.teleport_cooldown": ("Wait a moment before teleporting again", "Espere um pouco antes de teleportar de novo"),
+    "message.atomcraft.teleport_blocked": ("The destination is blocked (it needs 2 free blocks on top)", "O destino está bloqueado (precisa de 2 blocos livres em cima)"),
+    "message.atomcraft.teleport_no_energy": ("Not enough energy: needs %s FE", "Energia insuficiente: precisa de %s FE"),
+    "message.atomcraft.teleport_no_helium": ("The network lacks %s helium", "Faltam %s de hélio na rede"),
     "gui.atomcraft.spawn_block": ("Block spawns: %s", "Bloquear spawn: %s"),
     "gui.atomcraft.spawn_off": ("off", "desligado"),
     "gui.atomcraft.spawn_hostile": ("hostile", "hostis"),
@@ -1925,7 +1950,7 @@ def atom(d, c, cx=7.5, cy=7.5):
     d.point((int(cx), int(cy)), fill=(255, 255, 255, 255)); d.point((int(cx) + 1, int(cy) + 1), fill=(255, 255, 255, 255))
 
 COLORS = {"atomizer": (80, 220, 255, 255), "analyzer": (190, 110, 240, 255), "replicator": (255, 170, 60, 255), "drive": (90, 220, 120, 255),
-    "terminal": (39, 201, 181, 255), "synthesizer": (120, 230, 140, 255), "combustion_generator": (255, 120, 30, 255), "carbon_generator": (226, 50, 50, 255), "fusion_reactor": (255, 90, 190, 255), "alloy_forge": (255, 140, 40, 255), "advanced_replicator": (190, 110, 255, 255), "wireless_transmitter": (80, 220, 255, 255), "chunk_loader": (255, 192, 64, 255), "pump": (70, 140, 255, 255), "fishing_machine": (80, 200, 230, 255), "brewing_machine": (200, 90, 230, 255), "organic_reconstructor": (90, 220, 120, 255)}
+    "terminal": (39, 201, 181, 255), "synthesizer": (120, 230, 140, 255), "combustion_generator": (255, 120, 30, 255), "carbon_generator": (226, 50, 50, 255), "fusion_reactor": (255, 90, 190, 255), "alloy_forge": (255, 140, 40, 255), "advanced_replicator": (190, 110, 255, 255), "wireless_transmitter": (80, 220, 255, 255), "chunk_loader": (255, 192, 64, 255), "pump": (70, 140, 255, 255), "fishing_machine": (80, 200, 230, 255), "brewing_machine": (200, 90, 230, 255), "organic_reconstructor": (90, 220, 120, 255), "teleporter": (150, 110, 255, 255)}
 img, d = frame(); d.line([4, 5, 11, 5], fill=(60, 63, 70, 255)); d.line([4, 10, 11, 10], fill=(60, 63, 70, 255)); save(img, "block/machine_side.png")
 for name, c in COLORS.items():
     if name not in GENERATORS:  # os geradores usam generator_top.png / generator_side.png
@@ -1962,6 +1987,10 @@ for name, c in COLORS.items():
             for gy in range(3):
                 x0, y0 = 3 + gx * 4, 3 + gy * 4
                 d.rectangle([x0, y0, x0 + 2, y0 + 2], fill=c if (gx, gy) == (1, 1) else (40, 70, 80, 255))
+    elif name == "teleporter":
+        # Portal quântico: anel roxo com núcleo ciano (provisório)
+        d.ellipse([3, 3, 12, 12], outline=c); d.ellipse([5, 5, 10, 10], outline=(110, 80, 200, 255))
+        d.rectangle([7, 7, 8, 8], fill=(140, 255, 240, 255))
     elif name == "pump":
         # Gota de fluido sobre um cano
         d.polygon([(7, 3), (10, 8), (9, 10), (6, 10), (5, 8)], fill=c); d.point((6, 7), fill=(200, 230, 255, 255))

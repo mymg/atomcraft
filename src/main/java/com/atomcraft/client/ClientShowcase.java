@@ -148,6 +148,7 @@ final class ClientShowcase {
             if (ticks == 100) terminal.showcaseMachines();
             if (ticks == 140) AtomCraft.LOGGER.info("AtomCraft SHOWCASE capture terminal_machines");
         }
+        if (screen instanceof com.atomcraft.client.screen.TeleporterScreen teleporter && ticks == 12) teleporter.showcaseSelectFirst();
         if (++ticks == 25) {
             var key = BuiltInRegistries.MENU.getKey(((MachineScreen<?>) screen).getMenu().getType());
             String name = key == null ? "unknown" : key.getPath();
