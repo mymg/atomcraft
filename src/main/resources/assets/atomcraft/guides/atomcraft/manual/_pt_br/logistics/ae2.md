@@ -2,7 +2,7 @@
 navigation:
   parent: logistics/logistics-index.md
   title: Applied Energistics 2
-  icon: me_atomic_interface
+  icon: atomic_cable
   position: 40
 item_ids:
 - atomcraft:me_atomic_interface
@@ -10,9 +10,8 @@ item_ids:
 
 # Applied Energistics 2
 
-<BlockImage id="me_atomic_interface" scale="3" />
 
-Com o AE2 instalado aparece a **Interface ME Atômica**. Encoste um cabo do AE2 em um lado e um
+Esta página só vale com o Applied Energistics 2 instalado. Com ele, aparece a **Interface ME Atômica**. Encoste um cabo do AE2 em um lado e um
 <ItemLink id="atomic_cable" /> (ou um drive ou máquina da rede atômica) em outro. Ela usa 1 canal.
 
 ## Elementos nos terminais

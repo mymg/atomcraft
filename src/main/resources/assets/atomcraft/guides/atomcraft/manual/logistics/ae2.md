@@ -2,7 +2,7 @@
 navigation:
   parent: logistics/logistics-index.md
   title: Applied Energistics 2
-  icon: me_atomic_interface
+  icon: atomic_cable
   position: 40
 item_ids:
 - atomcraft:me_atomic_interface
@@ -10,9 +10,8 @@ item_ids:
 
 # Applied Energistics 2
 
-<BlockImage id="me_atomic_interface" scale="3" />
 
-With AE2 installed, the **ME Atomic Interface** appears. Touch an AE2 cable to one side and an
+This page only applies with Applied Energistics 2 installed. With it, the **ME Atomic Interface** appears. Touch an AE2 cable to one side and an
 <ItemLink id="atomic_cable" /> (or a drive or machine of the atomic network) to another. It uses 1 channel.
 
 ## Elements in the terminals
