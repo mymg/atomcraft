@@ -776,6 +776,8 @@ Com o [GuideME](https://www.curseforge.com/minecraft/mc-mods/guideme) instalado 
 guia dentro do jogo: segure **G** sobre qualquer item do AtomCraft para abrir a página dele, ou faça o **Manual
 Atômico** (livro + ametista + redstone; também fica na aba do criativo). As páginas têm receitas, cenas 3D que dá para
 girar e links entre os tópicos. Sem o GuideME o mod funciona normalmente, só sem o guia.
+Hoje o manual cobre: primeiros passos, elementos e pesquisa, rede, upgrades, máquinas básicas, metais e minérios,
+Forja de Ligas, Sintetizador e energia (geradores, células e Matriz de Energia).
 
 As páginas são arquivos Markdown em `src/main/resources/assets/atomcraft/guides/atomcraft/manual/` (inglês) e
 `.../manual/_pt_br/` (português), e você pode editá-las à vontade: o gerador não mexe nelas. A sintaxe (tags como
