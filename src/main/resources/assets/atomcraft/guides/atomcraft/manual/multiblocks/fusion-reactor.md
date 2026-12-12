@@ -215,7 +215,7 @@ network (its owner discovers the element when it is first produced).
   <IsometricCamera yaw="195" pitch="30" />
 </GameScene>
 
-Helium is used in the <ItemLink id="superconducting_wire" /> and by the Cryogenic Chip (see
+Helium is used in the <ItemLink id="superconducting_wire" />, by the <ItemLink id="teleporter" /> and by the Cryogenic Chip (see
 [Side Tabs and Upgrades](../mechanics/upgrades.md)).
 
 ## Structure

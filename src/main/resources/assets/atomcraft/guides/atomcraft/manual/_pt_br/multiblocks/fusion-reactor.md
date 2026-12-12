@@ -215,7 +215,7 @@ o elemento quando ele é produzido pela primeira vez).
   <IsometricCamera yaw="195" pitch="30" />
 </GameScene>
 
-O hélio é usado no <ItemLink id="superconducting_wire" /> e pelo Chip de Criogenia (veja
+O hélio é usado no <ItemLink id="superconducting_wire" />, pelo <ItemLink id="teleporter" /> e pelo Chip de Criogenia (veja
 [Abas Laterais e Upgrades](../mechanics/upgrades.md)).
 
 ## Estrutura

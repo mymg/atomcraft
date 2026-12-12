@@ -592,6 +592,31 @@ final class Showcase {
                 bench.insertEquipment(chest);
             }
         }
+        if (ticks == 3040) {
+            // Teleporters: este (público) e dois destinos, um na mesma dimensão e outro no Nether
+            player.closeContainer();
+            BlockPos here = base.south(13);
+            String[] names = {"Base Principal", "Mina de Titânio", "Fortaleza do Nether"};
+            BlockPos[] spots = {here, base.offset(180, 0, 13), here};
+            for (int i = 0; i < 3; i++) {
+                ServerLevel where = i == 2 ? level.getServer().getLevel(net.minecraft.world.level.Level.NETHER) : level;
+                if (where == null) continue;
+                BlockPos pos = i == 2 ? new BlockPos(40, 80, 40) : spots[i];
+                where.getChunk(pos);
+                where.setBlock(pos, ModBlocks.TELEPORTER.get().defaultBlockState(), Block.UPDATE_ALL);
+                if (where.getBlockEntity(pos) instanceof com.atomcraft.teleport.TeleporterBlockEntity teleporter) {
+                    teleporter.setOwner(player);
+                    teleporter.setTeleporterName(names[i]);
+                    teleporter.setPublic(i == 0);
+                    teleporter.energy().set(640_000);
+                }
+            }
+        }
+        if (ticks == 3060) {
+            BlockPos here = base.south(13);
+            player.connection.teleport(here.getX() - 1.5, here.getY(), here.getZ() + 0.5, player.getYRot(), player.getXRot());
+            if (level.getBlockEntity(here) instanceof MenuProvider provider) player.openMenu(provider);
+        }
         if (ticks == 3360) {
             // Visão das máquinas de 2 blocos (Replicador, Drive, Atomizador e Analisador animados)
             player.closeContainer();

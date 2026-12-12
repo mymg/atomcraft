@@ -206,6 +206,7 @@ final class SelfTest {
         chunkLoader(level, failures);
         creativeTabs(level, failures);
         superconductors(level, failures);
+        teleporter(level, failures);
         fluids(level, failures);
         fishing(level, failures);
         brewing(level, failures);
@@ -1409,6 +1410,57 @@ final class SelfTest {
         boolean accepts = level.getBlockEntity(pos) instanceof com.atomcraft.block.entity.MachineBlockEntity machine && machine.acceptsChip(UpgradeType.CRYO);
         level.removeBlock(pos, false);
         return accepts;
+    }
+
+    /** Teleporter: registro, nome, público/privado, custo, hélio da rede e o teleporte em si. */
+    private static void teleporter(ServerLevel level, List<String> failures) {
+        BlockPos a = new BlockPos(40, 120, 80), b = new BlockPos(40, 120, 380);
+        level.getChunk(a);
+        level.getChunk(b);
+        place(level, a.below(), ModBlocks.DRIVE.get());
+        ((DriveBlockEntity) level.getBlockEntity(a.below())).disks().set(0, ItemResource.of(ModItems.DISK_64K.get()), 1);
+        place(level, a, ModBlocks.TELEPORTER.get());
+        place(level, b, ModBlocks.TELEPORTER.get());
+        level.removeBlock(a.above(), false);
+        level.removeBlock(b.above(), false);
+        level.removeBlock(b.above(2), false);
+        var here = (com.atomcraft.teleport.TeleporterBlockEntity) level.getBlockEntity(a);
+        var there = (com.atomcraft.teleport.TeleporterBlockEntity) level.getBlockEntity(b);
+        var owner = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.fromString("00000000-0000-0000-0000-00000000a7e1"), "teleporter_test"));
+        here.setOwner(owner);
+        there.setOwner(owner);
+        here.setTeleporterName("Base");
+        there.setTeleporterName("Mina");
+        var registry = com.atomcraft.teleport.TeleporterRegistry.get(level.getServer());
+        var entry = registry.get(there.id());
+        check(failures, entry != null && entry.name().equals("Mina") && entry.pos().equals(b), "Teleporter registrado com nome e posição");
+        var cost = here.costTo(entry);
+        check(failures, cost.energy() == Config.TELEPORTER_BASE_ENERGY.get() + 300L * Config.TELEPORTER_ENERGY_PER_BLOCK.get()
+                        && cost.helium() == 2, "custo de 300 blocos: " + cost.energy() + " FE e " + cost.helium() + " He");
+        var stranger = java.util.UUID.randomUUID();
+        check(failures, !entry.visibleTo(stranger), "Teleporter privado não aparece para outros jogadores");
+        there.setPublic(true);
+        check(failures, registry.get(there.id()).visibleTo(stranger), "Teleporter público aparece para todos");
+        owner.setPos(a.getX() + 0.5, a.getY() + 1, a.getZ() + 0.5);
+        here.energy().set(1_000_000);
+        var noHelium = here.teleport(owner, there.id());
+        check(failures, noHelium != null && owner.blockPosition().equals(a.above()), "sem hélio na rede não teleporta");
+        com.atomcraft.storage.ElementNetwork.scan(level, a.below()).insert(new Composition(java.util.Map.of(ChemicalElement.HELIUM, 1L)), 5);
+        var result = here.teleport(owner, there.id());
+        long he = com.atomcraft.storage.ElementNetwork.scan(level, a.below()).totals().get(ChemicalElement.HELIUM);
+        // (o FakePlayer não se move de verdade: a conexão dele é falsa; num jogador real, teleportTo leva até lá)
+        check(failures, result == null && he == 3
+                        && here.energy().getAmountAsLong() == 1_000_000 - cost.energy(),
+                "teleportou para cima do outro Teleporter, gastou energia e 2 He (" + (result == null ? "ok" : result.getString()) + ", " + owner.blockPosition() + ")");
+        level.setBlock(b.above(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        var blocked = here.teleport(owner, there.id());
+        check(failures, blocked != null, "destino com bloco em cima não aceita teleporte");
+        level.removeBlock(b, false);
+        check(failures, registry.get(there.id()) == null, "Teleporter quebrado sai da lista");
+        level.removeBlock(b.above(), false);
+        level.removeBlock(a, false);
+        level.removeBlock(a.below(), false);
     }
 
     /** Conduíte Supercondutor e Fio Supercondutor. */

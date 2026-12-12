@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WEW",
+    "LCL",
+    "PSP"
+  ],
+  "key": {
+    "W": "atomcraft:superconducting_wire",
+    "E": "minecraft:ender_eye",
+    "L": "atomcraft:atomic_lens",
+    "C": "atomcraft:circuit_board",
+    "P": "atomcraft:titanium_alloy_plate",
+    "S": "atomcraft:wireless_transmitter"
+  },
+  "result": {
+    "id": "atomcraft:teleporter",
+    "count": 1
+  }
+}
