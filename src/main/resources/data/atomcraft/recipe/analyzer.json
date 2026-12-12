@@ -9,7 +9,7 @@
   "key": {
     "P": "atomcraft:steel_plate",
     "C": "atomcraft:circuit_board",
-    "A": "minecraft:amethyst_shard",
+    "A": "atomcraft:atomic_lens",
     "R": "minecraft:redstone"
   },
   "result": {

@@ -109,6 +109,11 @@ final class SelfTest {
             boolean exists = server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, AtomCraft.id(recipe))).isPresent();
             check(failures, exists, "receita " + recipe + " carregada");
         }
+        // Lente Atômica: mesma composição da ametista (1 → 1) e no lugar dela nas receitas
+        var lensValue = com.atomcraft.chemistry.AtomicValues.get(server.overworld(), com.atomcraft.material.ModMaterials.ATOMIC_LENS.get());
+        var amethystValue = com.atomcraft.chemistry.AtomicValues.get(server.overworld(), net.minecraft.world.item.Items.AMETHYST_SHARD);
+        check(failures, lensValue != null && amethystValue != null && lensValue.composition().equals(amethystValue.composition()),
+                "Lente Atômica tem a composição da ametista (" + (lensValue == null ? "sem valor" : lensValue.composition()) + ")");
         // Manual Atômico: receita condicional (só com o GuideME) que dá o item de guia do GuideME
         var manualRecipe = server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, AtomCraft.id("atomic_manual")));
         if (com.atomcraft.compat.GuideMe.loaded()) {

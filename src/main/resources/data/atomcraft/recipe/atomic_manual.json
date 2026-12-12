@@ -9,7 +9,7 @@
   "category": "misc",
   "ingredients": [
     "minecraft:book",
-    "minecraft:amethyst_shard",
+    "atomcraft:atomic_lens",
     "minecraft:redstone"
   ],
   "result": {

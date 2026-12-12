@@ -10,7 +10,7 @@
     "I": "minecraft:iron_ingot",
     "R": "minecraft:redstone",
     "C": "minecraft:chest",
-    "A": "minecraft:amethyst_shard"
+    "A": "atomcraft:atomic_lens"
   },
   "result": {
     "id": "atomcraft:drive",

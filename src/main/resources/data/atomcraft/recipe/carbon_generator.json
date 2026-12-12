@@ -8,7 +8,7 @@
   ],
   "key": {
     "P": "atomcraft:steel_plate",
-    "A": "minecraft:amethyst_shard",
+    "A": "atomcraft:atomic_lens",
     "G": "atomcraft:combustion_generator",
     "B": "minecraft:blast_furnace"
   },
