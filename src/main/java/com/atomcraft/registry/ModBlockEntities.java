@@ -70,6 +70,9 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.atomcraft.block.entity.ChunkLoaderBlockEntity>> CHUNK_LOADER =
             BLOCK_ENTITIES.register("chunk_loader", () -> new BlockEntityType<>(com.atomcraft.block.entity.ChunkLoaderBlockEntity::new,
                     ModBlocks.CHUNK_LOADER.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.atomcraft.anvil.ElectricAnvilBlockEntity>> ELECTRIC_ANVIL =
+            BLOCK_ENTITIES.register("electric_anvil", () -> new BlockEntityType<>(com.atomcraft.anvil.ElectricAnvilBlockEntity::new,
+                    com.atomcraft.anvil.ModAnvil.ELECTRIC_ANVIL.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.atomcraft.teleport.TeleporterBlockEntity>> TELEPORTER =
             BLOCK_ENTITIES.register("teleporter", () -> new BlockEntityType<>(com.atomcraft.teleport.TeleporterBlockEntity::new,
                     ModBlocks.TELEPORTER.get()));

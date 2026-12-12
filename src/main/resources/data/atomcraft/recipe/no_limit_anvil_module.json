@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PDP",
+    "ECE",
+    "PDP"
+  ],
+  "key": {
+    "P": "atomcraft:superalloy_plate",
+    "D": "minecraft:diamond_block",
+    "E": "minecraft:ender_eye",
+    "C": "atomcraft:circuit_board"
+  },
+  "result": {
+    "id": "atomcraft:no_limit_anvil_module",
+    "count": 1
+  }
+}

@@ -207,6 +207,7 @@ final class SelfTest {
         creativeTabs(level, failures);
         superconductors(level, failures);
         teleporter(level, failures);
+        electricAnvil(level, failures);
         fluids(level, failures);
         fishing(level, failures);
         brewing(level, failures);
@@ -1410,6 +1411,79 @@ final class SelfTest {
         boolean accepts = level.getBlockEntity(pos) instanceof com.atomcraft.block.entity.MachineBlockEntity machine && machine.acceptsChip(UpgradeType.CRYO);
         level.removeBlock(pos, false);
         return accepts;
+    }
+
+    /** Bigorna Elétrica: custo vanilla, módulos de economia/limite/penalidade, energia e reparo com elementos. */
+    private static void electricAnvil(ServerLevel level, List<String> failures) {
+        BlockPos pos = new BlockPos(48, 120, 80);
+        level.getChunk(pos);
+        place(level, pos.below(), ModBlocks.DRIVE.get());
+        ((DriveBlockEntity) level.getBlockEntity(pos.below())).disks().set(0, ItemResource.of(ModItems.DISK_64K.get()), 1);
+        place(level, pos, com.atomcraft.anvil.ModAnvil.ELECTRIC_ANVIL.get());
+        var anvil = (com.atomcraft.anvil.ElectricAnvilBlockEntity) level.getBlockEntity(pos);
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.fromString("00000000-0000-0000-0000-00000000a7e2"), "anvil_test"));
+        player.setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
+        anvil.energy().set(100_000);
+        var menu = new com.atomcraft.anvil.ElectricAnvilMenu(0, player.getInventory(), anvil);
+        var sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
+        sword.setDamageValue(1000);
+        menu.getSlot(0).set(sword.copy());
+        menu.getSlot(1).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 4));
+        int plain = menu.getCost();
+        var repaired = menu.getSlot(2).getItem();
+        check(failures, plain == 3 && repaired.getDamageValue() < 1000 && repaired.getOrDefault(net.minecraft.core.component.DataComponents.REPAIR_COST, 0) == 1,
+                "reparo com diamantes como na bigorna vanilla (custo " + plain + ", dano " + repaired.getDamageValue() + ")");
+        anvil.modules().setItem(0, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.XP_SAVER, 3).get()));
+        anvil.modules().setItem(1, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.NO_PENALTY, 1).get()));
+        menu.createResult();
+        check(failures, menu.getCost() == 1 && menu.getSlot(2).getItem().getOrDefault(net.minecraft.core.component.DataComponents.REPAIR_COST, 0) == 0,
+                "Economia de XP III (custo " + menu.getCost() + ") e Sem Penalidade (custo acumulado não sobe)");
+        // Caro demais: item com custo acumulado alto
+        var pricey = sword.copy();
+        pricey.set(net.minecraft.core.component.DataComponents.REPAIR_COST, 100);
+        anvil.modules().clearContent();
+        menu.getSlot(0).set(pricey);
+        menu.createResult();
+        boolean blocked = menu.getSlot(2).getItem().isEmpty();
+        anvil.modules().setItem(0, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.NO_LIMIT, 1).get()));
+        menu.createResult();
+        check(failures, blocked && !menu.getSlot(2).getItem().isEmpty() && menu.getCost() > 40, "Sem Limite libera o \"Caro demais\" (custo " + menu.getCost() + ")");
+        // Energia: gasta base + por nível ao pegar, e sem energia não deixa pegar
+        anvil.modules().clearContent();
+        menu.getSlot(0).set(sword.copy());
+        menu.getSlot(1).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 4));
+        player.experienceLevel = 30;
+        long before = anvil.energy().getAmountAsLong();
+        long expected = com.atomcraft.anvil.ElectricAnvilMenu.energyFor(menu.getCost());
+        var taken = menu.getSlot(2).remove(1);
+        menu.getSlot(2).onTake(player, taken);
+        check(failures, anvil.energy().getAmountAsLong() == before - expected && player.experienceLevel == 30 - plain && menu.getSlot(1).getItem().getCount() == 1,
+                "pegar o resultado gasta " + expected + " FE e os níveis (sobrou " + anvil.energy().getAmountAsLong() + " FE)");
+        anvil.energy().set(10);
+        menu.getSlot(0).set(sword.copy());
+        menu.getSlot(1).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 4));
+        check(failures, !menu.getSlot(2).mayPickup(player), "sem energia não deixa pegar o resultado");
+        // Reparo com Elementos: carbono da rede no lugar dos diamantes
+        anvil.energy().set(100_000);
+        anvil.modules().setItem(0, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.ELEMENT_REPAIR, 1).get()));
+        menu.getSlot(1).set(net.minecraft.world.item.ItemStack.EMPTY);
+        menu.getSlot(0).set(sword.copy());
+        boolean nothing = menu.getSlot(2).getItem().isEmpty();
+        var diamond = com.atomcraft.chemistry.AtomicValues.get(level, net.minecraft.world.item.Items.DIAMOND);
+        var network = com.atomcraft.storage.ElementNetwork.scan(level, pos.below());
+        network.insert(diamond.composition(), 2);
+        menu.createResult();
+        var fixed = menu.getSlot(2).getItem();
+        int damage = fixed.getDamageValue();
+        var out = menu.getSlot(2).remove(1);
+        menu.getSlot(2).onTake(player, out);
+        boolean drained = com.atomcraft.storage.ElementNetwork.scan(level, pos.below()).maxExtractable(diamond.composition()) == 0;
+        check(failures, nothing && !fixed.isEmpty() && damage < 1000 && drained,
+                "Reparo com Elementos usa 2 diamantes em elementos da rede (dano " + damage + ")");
+        menu.removed(player);
+        level.removeBlock(pos, false);
+        level.removeBlock(pos.below(), false);
     }
 
     /** Teleporter: registro, nome, público/privado, custo, hélio da rede e o teleporte em si. */

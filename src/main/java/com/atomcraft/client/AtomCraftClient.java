@@ -101,6 +101,7 @@ public class AtomCraftClient {
         event.register(ModMenus.MODULE_BENCH.get(), com.atomcraft.client.screen.ModuleBenchScreen::new);
         event.register(ModMenus.CHUNK_LOADER.get(), com.atomcraft.client.screen.ChunkLoaderScreen::new);
         event.register(ModMenus.TELEPORTER.get(), com.atomcraft.client.screen.TeleporterScreen::new);
+        event.register(ModMenus.ELECTRIC_ANVIL.get(), com.atomcraft.client.screen.ElectricAnvilScreen::new);
         event.register(com.atomcraft.restoration.ModRestoration.POD_MENU.get(), com.atomcraft.client.screen.RestorationPodScreen::new);
         event.register(com.atomcraft.fishing.ModFishing.FISHING_MACHINE_MENU.get(), com.atomcraft.client.screen.FishingMachineScreen::new);
         event.register(com.atomcraft.brewing.ModBrewing.BREWING_MACHINE_MENU.get(), com.atomcraft.client.screen.BrewingMachineScreen::new);

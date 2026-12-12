@@ -59,5 +59,8 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<com.atomcraft.teleport.TeleporterMenu>> TELEPORTER =
             MENUS.register("teleporter", () -> IMenuTypeExtension.create(com.atomcraft.teleport.TeleporterMenu::client));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.atomcraft.anvil.ElectricAnvilMenu>> ELECTRIC_ANVIL =
+            MENUS.register("electric_anvil", () -> IMenuTypeExtension.create(com.atomcraft.anvil.ElectricAnvilMenu::client));
+
     private ModMenus() {}
 }

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PLP",
+    "LML",
+    "PLP"
+  ],
+  "key": {
+    "P": "atomcraft:stainless_steel_plate",
+    "L": "minecraft:lapis_block",
+    "M": "atomcraft:xp_saver_anvil_module_1"
+  },
+  "result": {
+    "id": "atomcraft:xp_saver_anvil_module_2",
+    "count": 1
+  }
+}

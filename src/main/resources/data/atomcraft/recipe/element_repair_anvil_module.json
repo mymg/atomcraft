@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PLP",
+    "LCL",
+    "PFP"
+  ],
+  "key": {
+    "P": "atomcraft:stainless_steel_plate",
+    "L": "atomcraft:atomic_lens",
+    "C": "atomcraft:circuit_board",
+    "F": "atomcraft:alloy_forge"
+  },
+  "result": {
+    "id": "atomcraft:element_repair_anvil_module",
+    "count": 1
+  }
+}

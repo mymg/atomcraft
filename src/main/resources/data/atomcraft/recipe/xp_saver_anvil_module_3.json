@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PEP",
+    "EME",
+    "PEP"
+  ],
+  "key": {
+    "P": "atomcraft:titanium_alloy_plate",
+    "E": "minecraft:emerald_block",
+    "M": "atomcraft:xp_saver_anvil_module_2"
+  },
+  "result": {
+    "id": "atomcraft:xp_saver_anvil_module_3",
+    "count": 1
+  }
+}

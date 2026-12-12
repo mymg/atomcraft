@@ -80,6 +80,9 @@ public final class ModNetwork {
             }
             if (player.containerMenu instanceof com.atomcraft.teleport.TeleporterMenu menu) menu.resync();
         });
+        registrar.playToServer(AnvilRenamePayload.TYPE, AnvilRenamePayload.STREAM_CODEC, (payload, context) -> {
+            if (context.player().containerMenu instanceof com.atomcraft.anvil.ElectricAnvilMenu menu) menu.setItemName(payload.name());
+        });
         registrar.playToServer(ReplicatePayload.TYPE, ReplicatePayload.STREAM_CODEC, ModNetwork::handleReplicate);
         registrar.playToServer(MachineTogglePayload.TYPE, MachineTogglePayload.STREAM_CODEC, ModNetwork::handleToggle);
         registrar.playToServer(ChunkLoaderPayload.TYPE, ChunkLoaderPayload.STREAM_CODEC, (payload, context) -> {
