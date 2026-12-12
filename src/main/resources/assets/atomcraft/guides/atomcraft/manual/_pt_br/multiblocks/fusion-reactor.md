@@ -225,6 +225,41 @@ o elemento quando ele é produzido pela primeira vez).
 * <ItemLink id="reactor_port" />s podem ficar no lugar de qualquer carcaça. Elas ligam o reator à rede de elementos
   (hidrogênio entra, hélio sai) e entregam energia a cabos de qualquer mod.
 
+A camada central, vista de cima:
+
+<GameScene zoom="3" interactive={true}>
+  <Block x="1" y="0" z="0" id="atomcraft:reactor_casing" />
+  <Block x="2" y="0" z="0" id="atomcraft:reactor_glass" />
+  <Block x="3" y="0" z="0" id="atomcraft:fusion_reactor" p:facing="north" />
+  <Block x="4" y="0" z="0" id="atomcraft:reactor_glass" />
+  <Block x="5" y="0" z="0" id="atomcraft:reactor_casing" />
+  <Block x="0" y="0" z="1" id="atomcraft:reactor_casing" />
+  <Block x="6" y="0" z="1" id="atomcraft:reactor_casing" />
+  <Block x="0" y="0" z="2" id="atomcraft:reactor_glass" />
+  <Block x="2" y="0" z="2" id="atomcraft:magnetic_coil" />
+  <Block x="3" y="0" z="2" id="atomcraft:magnetic_coil" />
+  <Block x="4" y="0" z="2" id="atomcraft:magnetic_coil" />
+  <Block x="6" y="0" z="2" id="atomcraft:reactor_glass" />
+  <Block x="0" y="0" z="3" id="atomcraft:reactor_casing" />
+  <Block x="2" y="0" z="3" id="atomcraft:magnetic_coil" />
+  <Block x="3" y="0" z="3" id="atomcraft:central_solenoid" />
+  <Block x="4" y="0" z="3" id="atomcraft:magnetic_coil" />
+  <Block x="6" y="0" z="3" id="atomcraft:reactor_casing" />
+  <Block x="0" y="0" z="4" id="atomcraft:reactor_glass" />
+  <Block x="2" y="0" z="4" id="atomcraft:magnetic_coil" />
+  <Block x="3" y="0" z="4" id="atomcraft:magnetic_coil" />
+  <Block x="4" y="0" z="4" id="atomcraft:magnetic_coil" />
+  <Block x="6" y="0" z="4" id="atomcraft:reactor_glass" />
+  <Block x="0" y="0" z="5" id="atomcraft:reactor_casing" />
+  <Block x="6" y="0" z="5" id="atomcraft:reactor_casing" />
+  <Block x="1" y="0" z="6" id="atomcraft:reactor_casing" />
+  <Block x="2" y="0" z="6" id="atomcraft:reactor_glass" />
+  <Block x="3" y="0" z="6" id="atomcraft:reactor_casing" />
+  <Block x="4" y="0" z="6" id="atomcraft:reactor_glass" />
+  <Block x="5" y="0" z="6" id="atomcraft:reactor_casing" />
+  <IsometricCamera yaw="195" pitch="60" />
+</GameScene>
+
 O holograma do **Mostrar estrutura** marca com contorno vermelho os lugares que precisam ficar vazios.
 
 ## Módulos
