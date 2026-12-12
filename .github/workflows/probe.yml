@@ -9,8 +9,5 @@ jobs:
       - run: |
           set +e +o pipefail
           curl -sfL https://maven.neoforged.net/releases/org/appliedenergistics/guideme/26.2.1-alpha/guideme-26.2.1-alpha.jar -o gm.jar
-          unzip -l gm.jar | awk '{print $4}' | grep -iE "jei|emi|rei|model|GuideItem|itemsettings" | head -30
-          mkdir g && cd g && unzip -q ../gm.jar && cd ..
-          for c in $(cd g && find . -name "*.class" | grep -iE "GuideItem|ItemSettings|Jei|DispatchModel" | sed 's#^\./##; s#\.class$##; s#/#.#g'); do echo "=== $c"; javap -p -cp gm.jar $c | head -40; done
-          find g -name "*.json" | grep -i "items\|models" | head
-          for f in $(find g -path "*assets/guideme/items/*" | head -3); do echo "== $f"; cat $f; done
+          javap -c -p -cp gm.jar guideme.internal.item.GuideItemDispatchModel | grep -E "invoke|getstatic|ldc" | head -40
+          unzip -l gm.jar | grep -i jei
