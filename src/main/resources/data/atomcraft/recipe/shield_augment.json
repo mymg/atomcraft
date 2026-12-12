@@ -5,7 +5,7 @@
     "atomcraft:blank_augment",
     "minecraft:shield",
     "minecraft:redstone_block",
-    "minecraft:amethyst_shard"
+    "atomcraft:atomic_lens"
   ],
   "result": {
     "id": "atomcraft:shield_augment",

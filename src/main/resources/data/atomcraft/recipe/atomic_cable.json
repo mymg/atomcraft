@@ -9,7 +9,7 @@
   "key": {
     "N": "minecraft:iron_nugget",
     "R": "minecraft:redstone",
-    "A": "minecraft:amethyst_shard"
+    "A": "atomcraft:atomic_lens"
   },
   "result": {
     "id": "atomcraft:atomic_cable",

@@ -7,7 +7,8 @@ navigation:
 
 # Primeiros Passos
 
-As primeiras máquinas só pedem itens do vanilla. Faça nesta ordem:
+As primeiras máquinas só pedem itens do vanilla e a <ItemLink id="atomic_lens" />, que entra no lugar da ametista em
+todas as receitas do AtomCraft (1 fragmento de ametista → 1 lente). Faça nesta ordem:
 
 1. <ItemLink id="combustion_generator" />: queima qualquer coisa com carbono (carvão, troncos, tábuas...) para gerar energia.
 2. <ItemLink id="drive" /> e um <ItemLink id="element_disk_16k" />: onde os elementos ficam guardados.
@@ -36,6 +37,7 @@ dos símbolos. Atomizar ou analisar um único item revela os elementos que ele c
 * Chapas de aço e placas de circuito liberam o <ItemLink id="analyzer" /> e o <ItemLink id="replicator" />.
 * Os níveis seguintes acompanham as ligas: aço → aço inox e invar → liga de titânio e carbeto de tungstênio → superliga.
 
+<RecipeFor id="atomic_lens" />
 <RecipeFor id="combustion_generator" />
 <RecipeFor id="drive" />
 <RecipeFor id="element_disk_16k" />

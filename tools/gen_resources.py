@@ -473,7 +473,9 @@ for b in MACHINES + ["atomic_cable"] + REACTOR_PARTS:
 def shaped(name, pattern, key, result, count=1):
     w(f"data/atomcraft/recipe/{name}.json", {"type": "minecraft:crafting_shaped", "category": "misc",
         "pattern": pattern, "key": key, "result": {"id": result, "count": count}})
-IRON, RED, AME = "minecraft:iron_ingot", "minecraft:redstone", "minecraft:amethyst_shard"
+IRON, RED = "minecraft:iron_ingot", "minecraft:redstone"
+# Lente Atômica: entra no lugar da ametista em todas as receitas do mod (1 ametista → 1 lente)
+AME = "atomcraft:atomic_lens"
 shaped("atomizer", ["IAI", "ARA", "IRI"], {"I": IRON, "A": AME, "R": RED}, "atomcraft:atomizer")
 # Progressão: atomizador, drive, terminal, gerador a combustão, disco 16k, cabo e Forja de Ligas usam só
 # itens do vanilla; o resto pede ligas (aço → inox/invar → titânio/carbeto → superliga) e circuitos.
@@ -538,7 +540,7 @@ ORE_TYPES = [
     ("tungsten", "Tungsten", "Tungstênio", (250, 214, 120), "W9", "rare", "diamond", "tungsten", (4, 3, -64, -8)),
 ]
 COMPONENTS = [("copper_wire", "Copper Wire", "Fio de Cobre"), ("silicon_wafer", "Silicon Wafer", "Wafer de Silício"),
-              ("circuit_board", "Circuit Board", "Placa de Circuito")]
+              ("circuit_board", "Circuit Board", "Placa de Circuito"), ("atomic_lens", "Atomic Lens", "Lente Atômica")]
 MAT_LANG = {}
 
 def item_model(name, texture=None):
@@ -717,6 +719,8 @@ for cid, e, p in COMPONENTS:
     MAT_LANG[f"item.atomcraft.{cid}"] = (e, p)
 w("data/atomcraft/atomcraft/compositions/silicon_wafer.json", {"item": "atomcraft:silicon_wafer", "elements": parse("Si9")})
 shaped("copper_wire", ["CCC"], {"C": "minecraft:copper_ingot"}, "atomcraft:copper_wire", 6)
+recipe("atomic_lens", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": ["minecraft:amethyst_shard"],
+                       "result": {"id": "atomcraft:atomic_lens", "count": 1}})
 shaped("circuit_board", ["WRW", "GSG", "WRW"], {"W": "atomcraft:copper_wire", "R": "minecraft:redstone", "G": "minecraft:gold_nugget",
                                                 "S": "atomcraft:silicon_wafer"}, "atomcraft:circuit_board", 2)
 
@@ -973,9 +977,9 @@ wf("assets/atomcraft/models/item/analyzer_glasses.json", {"parent": "minecraft:i
 EQUIP_MODULES = [  # (id, en, pt, descrição en, descrição pt, cor, receita sem o módulo vazio)
     ("night_vision", "Night Vision", "Visão Noturna", "See in the dark", "Enxergar no escuro", (120, 230, 120), ["minecraft:golden_carrot", "minecraft:glowstone_dust"]),
     ("respirator", "Respirator", "Respirador", "Breathe underwater", "Respirar debaixo d'água", (90, 160, 255), ["minecraft:kelp", "minecraft:glass_bottle", "atomcraft:stainless_steel_plate"]),
-    ("analyzer", "Analyzer", "Analisador", "Shows the composition of what you look at", "Mostra a composição do que você mira", (190, 110, 240), ["minecraft:spyglass", "minecraft:amethyst_shard"]),
+    ("analyzer", "Analyzer", "Analisador", "Shows the composition of what you look at", "Mostra a composição do que você mira", (190, 110, 240), ["minecraft:spyglass", AME]),
     ("plating", "Plating", "Blindagem", "+2 armor and +1 toughness per level", "+2 de armadura e +1 de resistência por nível", (150, 168, 200), ["atomcraft:titanium_alloy_plate", "atomcraft:titanium_alloy_plate", "atomcraft:tungsten_carbide_plate"]),
-    ("shield", "Energy Shield", "Escudo de Energia", "Absorbs damage using the battery", "Absorve dano gastando a bateria", (80, 220, 255), ["minecraft:shield", "minecraft:redstone_block", "minecraft:amethyst_shard"]),
+    ("shield", "Energy Shield", "Escudo de Energia", "Absorbs damage using the battery", "Absorve dano gastando a bateria", (80, 220, 255), ["minecraft:shield", "minecraft:redstone_block", AME]),
     ("speed", "Speed", "Velocidade", "+15% speed per level", "+15% de velocidade por nível", (255, 210, 80), ["minecraft:sugar", "minecraft:piston", "minecraft:redstone"]),
     ("step_assist", "Step Assist", "Subida de Degraus", "Walk up full blocks", "Sobe blocos inteiros andando", (230, 150, 70), ["minecraft:piston", "minecraft:stone_stairs"]),
     ("jump", "Jump Boost", "Salto", "Jump higher (per level)", "Pula mais alto (por nível)", (110, 230, 160), ["minecraft:slime_ball", "minecraft:slime_ball", "minecraft:piston"]),
@@ -987,7 +991,7 @@ EQUIP_MODULES = [  # (id, en, pt, descrição en, descrição pt, cor, receita s
     ("silk_touch", "Silk Touch", "Toque Suave", "Blocks drop themselves (not with Fortune)", "Blocos caem inteiros (não junto com Fortuna)", (120, 255, 220), ["minecraft:emerald", "minecraft:string", "minecraft:slime_ball"]),
     ("fortune", "Fortune", "Fortuna", "More ore drops per level (not with Silk Touch)", "Mais minério por nível (não junto com Toque Suave)", (255, 220, 60), ["minecraft:lapis_block", "minecraft:gold_ingot", "minecraft:diamond"]),
     ("sharpness", "Sharpness", "Afiação", "+2 attack damage per level", "+2 de dano de ataque por nível", (230, 70, 70), ["minecraft:diamond", "minecraft:flint", "minecraft:quartz"]),
-    ("enchantment", "Enchantment", "Encantamento", "Adds its enchantments to the equipment", "Soma os encantamentos dele aos do equipamento", (170, 90, 255), ["minecraft:book", "minecraft:lapis_block", "minecraft:amethyst_shard"]),
+    ("enchantment", "Enchantment", "Encantamento", "Adds its enchantments to the equipment", "Soma os encantamentos dele aos do equipamento", (170, 90, 255), ["minecraft:book", "minecraft:lapis_block", AME]),
 ]
 for mid, en, pt, den, dpt, color, ingredients in EQUIP_MODULES:
     item_model(f"{mid}_augment")
@@ -1594,7 +1598,7 @@ w("assets/atomcraft/models/item/atomic_manual.json", {"parent": "minecraft:item/
 # Sem item próprio: esta definição só faz o jogo carregar o modelo, que o GuideME usa no item de guia
 wf("assets/atomcraft/items/atomic_manual.json", {"model": {"type": "minecraft:model", "model": "atomcraft:item/atomic_manual"}})
 wf("data/atomcraft/recipe/atomic_manual.json", {"neoforge:conditions": GUIDEME_LOADED, "type": "minecraft:crafting_shapeless", "category": "misc",
-    "ingredients": ["minecraft:book", "minecraft:amethyst_shard", "minecraft:redstone"],
+    "ingredients": ["minecraft:book", AME, "minecraft:redstone"],
     "result": {"id": "guideme:guide", "count": 1, "components": {"guideme:guide_id": "atomcraft:manual"}}})
 MAT_LANG.update({
     "item.atomcraft.atomic_manual": ("Atomic Manual", "Manual Atômico"),
@@ -2135,6 +2139,13 @@ d.rectangle([1, 3, 14, 12], fill=(30, 110, 60, 255), outline=(14, 56, 30, 255))
 d.rectangle([6, 6, 9, 9], fill=(40, 40, 46, 255)); d.line([(2, 5), (5, 5), (5, 7)], fill=(220, 180, 70, 255))
 d.line([(10, 8), (13, 8)], fill=(220, 180, 70, 255)); d.line([(7, 10), (7, 11), (12, 11)], fill=(220, 180, 70, 255))
 save(img, "item/circuit_board.png")
+# Lente Atômica: lente de ametista lapidada num aro de metal, com o brilho ciano do mod
+img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+d.ellipse([2, 2, 13, 13], fill=(150, 160, 176, 255), outline=(70, 76, 90, 255))
+d.ellipse([4, 4, 11, 11], fill=(150, 96, 214, 255), outline=(98, 58, 150, 255))
+d.polygon([(5, 7), (7, 5), (8, 5), (6, 7)], fill=(214, 180, 255, 255)); d.point((9, 9), fill=(200, 150, 255, 255))
+d.ellipse([6, 6, 9, 9], outline=(90, 230, 220, 255))
+save(img, "item/atomic_lens.png")
 
 # Replicador Quântico: carcaça, vidro, núcleo e a frente do controlador (provisórios)
 QV = (190, 110, 255, 255)

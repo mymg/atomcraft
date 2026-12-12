@@ -142,28 +142,29 @@ O resto pede ligas e circuitos, numa progressão aço → inox/invar → liga de
 
 | | Receita |
 |---|---|
-| **Atomizador** | ferro, ametista, redstone |
-| **Drive de Elementos** | ferro, baú, redstone, ametista |
-| **Cabo Atômico** (×8) | pepitas de ferro, redstone, ametista |
-| **Terminal de Elementos** | ferro, vidro, ametista, redstone |
+| **Atomizador** | ferro, Lente Atômica, redstone |
+| **Drive de Elementos** | ferro, baú, redstone, Lente Atômica |
+| **Cabo Atômico** (×8) | pepitas de ferro, redstone, Lente Atômica |
+| **Terminal de Elementos** | ferro, vidro, Lente Atômica, redstone |
 | **Gerador de Combustão** | ferro, fornalha, cobre, redstone |
-| **Forja de Ligas** | ferro, ametista, cobre, alto-forno, redstone |
-| **Analisador** | chapas de aço, placa de circuito, ametista, redstone |
+| **Forja de Ligas** | ferro, Lente Atômica, cobre, alto-forno, redstone |
+| **Analisador** | chapas de aço, placa de circuito, Lente Atômica, redstone |
 | **Replicador Atômico** | chapas de aço, placa de circuito, pérolas do Ender, bloco de redstone, diamante |
 | **Replicador Avançado** | chapas de aço inox, placas de circuito, diamantes, Replicador Atômico |
 | **Replicador Quântico** (controlador) | chapas de superliga, placas de circuito, fragmentos de eco, Replicador Avançado |
 | **Carcaça Quântica** ×8 | chapas de liga de titânio, chapas de duralumínio, redstone |
-| **Vidro Quântico** ×4 | carcaça quântica, vidro, ametista |
+| **Vidro Quântico** ×4 | carcaça quântica, vidro, Lente Atômica |
 | **Núcleo Quântico** | chapas de carbeto de tungstênio, placas de circuito, fragmentos de eco, estrela do Nether |
 | **Sintetizador** | ouro, placas de circuito, redstone, mesa de trabalho, chapas de latão |
-| **Gerador de Carbono** | chapas de aço, ametista, Gerador de Combustão, alto-forno |
+| **Gerador de Carbono** | chapas de aço, Lente Atômica, Gerador de Combustão, alto-forno |
 | **Reator de Fusão** (controlador) | chapas de superliga, placas de circuito, cristais do End, estrela do Nether |
 | **Carcaça do Reator** ×8 | chapas de aço inox, chapas de chumbo, redstone |
 | **Vidro de Contenção** ×4 | carcaça, vidro |
 | **Bobina Magnética** ×2 | fio de cobre, chapas de invar, bloco de ferro |
 | **Solenoide Central** | bobinas, chapas de carbeto de tungstênio, olho do Ender |
 | **Porta do Reator** ×2 | carcaça, Cabo Atômico, funil |
-| **Discos** 16K / 64K / 256K / 1M átomos | 16K: ferro, ametista, redstone · 64K: aço · 256K: inox + diamante · 1M: liga de titânio + olho do Ender (os três com circuito) |
+| **Discos** 16K / 64K / 256K / 1M átomos | 16K: ferro, Lente Atômica, redstone · 64K: aço · 256K: inox + diamante · 1M: liga de titânio + olho do Ender (os três com circuito) |
+| **Lente Atômica** | 1 fragmento de ametista (entra no lugar da ametista em todas as receitas do mod) |
 | **Fio de Cobre** ×6 | 3 lingotes de cobre |
 | **Placa de Circuito** ×2 | fio de cobre, redstone, pepitas de ouro, wafer de silício (feito na Forja) |
 
@@ -536,7 +537,7 @@ quebrados viram elementos direto nos Drives (o que não couber cai normalmente).
 
 | | Receita |
 |---|---|
-| **Transmissor Sem Fio** | pérolas do Ender, ametista, circuitos, Cabo Atômico, chapas de aço, bloco de redstone |
+| **Transmissor Sem Fio** | pérolas do Ender, Lente Atômica, circuitos, Cabo Atômico, chapas de aço, bloco de redstone |
 | **Cartão de Rede** | ouro, placa de circuito, fio de cobre, redstone |
 | **Desintegrador Atômico** | chapas de carbeto de tungstênio, diamante, placa de circuito, lingote de liga de titânio |
 
@@ -774,7 +775,7 @@ O **Terminal de Elementos** é o painel de controle da rede. Os botões embaixo,
 
 Com o [GuideME](https://www.curseforge.com/minecraft/mc-mods/guideme) instalado (o AE2 já traz ele), o mod ganha um
 guia dentro do jogo: segure **G** sobre qualquer item do AtomCraft para abrir a página dele, ou faça o **Manual
-Atômico** (livro + ametista + redstone; também fica na aba do criativo). As páginas têm receitas, cenas 3D que dá para
+Atômico** (livro + Lente Atômica + redstone; também fica na aba do criativo). As páginas têm receitas, cenas 3D que dá para
 girar e links entre os tópicos. Sem o GuideME o mod funciona normalmente, só sem o guia.
 Hoje o manual cobre: primeiros passos, elementos e pesquisa, rede, upgrades, máquinas básicas, metais e minérios,
 Forja de Ligas, Sintetizador, energia (geradores, células e Matriz de Energia), multiblocos (Reator de Fusão e

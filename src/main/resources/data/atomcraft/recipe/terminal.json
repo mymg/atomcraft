@@ -9,7 +9,7 @@
   "key": {
     "I": "minecraft:iron_ingot",
     "G": "minecraft:glass",
-    "A": "minecraft:amethyst_shard",
+    "A": "atomcraft:atomic_lens",
     "R": "minecraft:redstone"
   },
   "result": {

@@ -7,7 +7,8 @@ navigation:
 
 # Getting Started
 
-Your first machines only need vanilla items. Build them in this order:
+Your first machines only need vanilla items and the <ItemLink id="atomic_lens" />, which takes the place of amethyst in
+every AtomCraft recipe (1 amethyst shard → 1 lens). Build them in this order:
 
 1. <ItemLink id="combustion_generator" />: burns anything that contains carbon (coal, logs, planks...) for energy.
 2. <ItemLink id="drive" /> and an <ItemLink id="element_disk_16k" />: where the elements are stored.
@@ -36,6 +37,7 @@ Atomizing or analyzing a single item reveals the elements it contains. Discovery
 * Steel plates and circuit boards unlock the <ItemLink id="analyzer" /> and the <ItemLink id="replicator" />.
 * Later tiers follow the alloys: steel → stainless steel and invar → titanium alloy and tungsten carbide → superalloy.
 
+<RecipeFor id="atomic_lens" />
 <RecipeFor id="combustion_generator" />
 <RecipeFor id="drive" />
 <RecipeFor id="element_disk_16k" />

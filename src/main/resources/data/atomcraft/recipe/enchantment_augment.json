@@ -5,7 +5,7 @@
     "atomcraft:blank_augment",
     "minecraft:book",
     "minecraft:lapis_block",
-    "minecraft:amethyst_shard"
+    "atomcraft:atomic_lens"
   ],
   "result": {
     "id": "atomcraft:enchantment_augment",
