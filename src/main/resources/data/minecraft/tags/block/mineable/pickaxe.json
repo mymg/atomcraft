@@ -143,6 +143,7 @@
     "atomcraft:ultimate_energy_pipe",
     "atomcraft:ultimate_item_pipe",
     "atomcraft:ancient_ender_frame",
+    "atomcraft:superconducting_energy_pipe",
     {
       "id": "atomcraft:me_atomic_interface",
       "required": false

@@ -1,0 +1,115 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "atomcraft:block/superconducting_energy_pipe_core"
+      }
+    },
+    {
+      "when": {
+        "north": "normal|pull"
+      },
+      "apply": {
+        "model": "atomcraft:block/superconducting_energy_pipe_side"
+      }
+    },
+    {
+      "when": {
+        "north": "pull"
+      },
+      "apply": {
+        "model": "atomcraft:block/fluid_pipe_pull"
+      }
+    },
+    {
+      "when": {
+        "east": "normal|pull"
+      },
+      "apply": {
+        "model": "atomcraft:block/superconducting_energy_pipe_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "pull"
+      },
+      "apply": {
+        "model": "atomcraft:block/fluid_pipe_pull",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "normal|pull"
+      },
+      "apply": {
+        "model": "atomcraft:block/superconducting_energy_pipe_side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "pull"
+      },
+      "apply": {
+        "model": "atomcraft:block/fluid_pipe_pull",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "normal|pull"
+      },
+      "apply": {
+        "model": "atomcraft:block/superconducting_energy_pipe_side",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "pull"
+      },
+      "apply": {
+        "model": "atomcraft:block/fluid_pipe_pull",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "normal|pull"
+      },
+      "apply": {
+        "model": "atomcraft:block/superconducting_energy_pipe_side",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "up": "pull"
+      },
+      "apply": {
+        "model": "atomcraft:block/fluid_pipe_pull",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "normal|pull"
+      },
+      "apply": {
+        "model": "atomcraft:block/superconducting_energy_pipe_side",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "pull"
+      },
+      "apply": {
+        "model": "atomcraft:block/fluid_pipe_pull",
+        "x": 90
+      }
+    }
+  ]
+}

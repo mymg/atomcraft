@@ -1,0 +1,13 @@
+{
+  "result": "atomcraft:superconducting_wire",
+  "count": 1,
+  "elements": {
+    "V": 3,
+    "Si": 1,
+    "Cu": 4,
+    "He": 2
+  },
+  "energy": 60000,
+  "ticks": 300,
+  "order": 180
+}

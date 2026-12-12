@@ -432,7 +432,7 @@ final class Showcase {
 
     /** Quatro tanques (um de cada nível) com água e lava, ligados por canos; um lado em modo "puxar". */
     private static void fluidDisplay(ServerLevel level, BlockPos origin) {
-        var tiers = com.atomcraft.fluid.FluidTier.values();
+        var tiers = com.atomcraft.fluid.FluidTier.standard();
         float[] fill = {0.6f, 0.4f, 0.9f, 0.75f};
         for (int i = 0; i < tiers.length; i++) {
             BlockPos tankPos = origin.offset(-3 + i * 2, 0, 0);
@@ -454,7 +454,7 @@ final class Showcase {
                     com.atomcraft.fluid.PipeConnection.PULL), Block.UPDATE_ALL);
         }
         // Tubos de energia (em cima dos tanques) e de itens (acima deles), um de cada nível; o último com Façade de ouro
-        com.atomcraft.fluid.FluidTier[] pipeTiers = com.atomcraft.fluid.FluidTier.values();
+        com.atomcraft.fluid.FluidTier[] pipeTiers = com.atomcraft.fluid.FluidTier.standard();
         for (int x = -3; x <= 3; x++) {
             var tierHere = pipeTiers[Math.min(3, (x + 3) / 2)];
             level.setBlock(origin.offset(x, 1, 0), com.atomcraft.fluid.ModFluids.ENERGY_PIPES.get(tierHere).get().defaultBlockState(), Block.UPDATE_ALL);

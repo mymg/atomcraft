@@ -61,6 +61,7 @@ public final class ModCreativeTab {
                 output.accept(ModItems.MATRIX_PORT.get());
                 output.accept(ModItems.SPEED_UPGRADE.get());
                 output.accept(ModItems.EFFICIENCY_UPGRADE.get());
+                output.accept(ModItems.CRYO_UPGRADE.get());
                 output.accept(ModItems.SPEED_UPGRADE_SCHEMATIC.get());
                 output.accept(com.atomcraft.organic.ModOrganic.SIMULATION_UPGRADE.get());
                 output.accept(com.atomcraft.organic.ModOrganic.SIMULATION_UPGRADE_SCHEMATIC.get());

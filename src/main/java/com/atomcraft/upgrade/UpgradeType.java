@@ -7,7 +7,9 @@ public enum UpgradeType {
     /** Máquinas gastam menos FE; geradores rendem mais FE por combustível. */
     EFFICIENCY,
     /** Reconstrutor Orgânico: em vez de criar o mob, simula a morte dele e guarda os drops (1 chip basta). */
-    SIMULATION;
+    SIMULATION,
+    /** Resfria a máquina com hélio da rede: mais rápida sem o custo extra de energia do chip de velocidade. */
+    CRYO;
 
     public String translationKey() {
         return "upgrade.atomcraft." + name().toLowerCase();

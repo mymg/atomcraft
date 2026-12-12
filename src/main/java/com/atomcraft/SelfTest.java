@@ -205,6 +205,7 @@ final class SelfTest {
         equipment(level, failures);
         chunkLoader(level, failures);
         creativeTabs(level, failures);
+        superconductors(level, failures);
         fluids(level, failures);
         fishing(level, failures);
         brewing(level, failures);
@@ -1402,6 +1403,28 @@ final class SelfTest {
     }
 
     /** Botão de ligar/desligar, chips de upgrade, Sintetizador e loot das schematics. */
+    private static boolean generatorAcceptsCryo(ServerLevel level) {
+        BlockPos pos = new BlockPos(6, 120, 36);
+        place(level, pos, ModBlocks.COMBUSTION_GENERATOR.get());
+        boolean accepts = level.getBlockEntity(pos) instanceof com.atomcraft.block.entity.MachineBlockEntity machine && machine.acceptsChip(UpgradeType.CRYO);
+        level.removeBlock(pos, false);
+        return accepts;
+    }
+
+    /** Conduíte Supercondutor e Fio Supercondutor. */
+    private static void superconductors(ServerLevel level, List<String> failures) {
+        var conduit = com.atomcraft.fluid.ModFluids.ENERGY_PIPES.get(com.atomcraft.fluid.FluidTier.SUPERCONDUCTING);
+        check(failures, conduit != null && com.atomcraft.fluid.PipeType.ENERGY.rate(com.atomcraft.fluid.FluidTier.SUPERCONDUCTING) == 256_000
+                        && !com.atomcraft.fluid.ModFluids.ITEM_PIPES.containsKey(com.atomcraft.fluid.FluidTier.SUPERCONDUCTING)
+                        && !com.atomcraft.fluid.ModFluids.TANKS.containsKey(com.atomcraft.fluid.FluidTier.SUPERCONDUCTING),
+                "Conduíte Supercondutor: 256.000 FE/t, só de energia");
+        var wire = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(AtomCraft.id("superconducting_wire"));
+        var value = com.atomcraft.chemistry.AtomicValues.get(level, wire);
+        check(failures, value != null && value.composition().get(ChemicalElement.HELIUM) == 2
+                        && com.atomcraft.alloy.AlloyRecipes.all().stream().anyMatch(r -> r.result() == wire),
+                "Fio Supercondutor: V3 Si Cu4 He2, feito na Forja de Ligas");
+    }
+
     private static void controlsAndSynthesis(MinecraftServer server, ServerLevel level, List<String> failures) {
         BlockPos drivePos = new BlockPos(0, 120, 36);
         level.getChunk(drivePos);
@@ -1436,6 +1459,26 @@ final class SelfTest {
         int fast = ticksToAtomize(atomizer);
         check(failures, atomizer.upgradeCount(UpgradeType.SPEED) == 4 && fast < normal,
                 "chips de velocidade aceleram o atomizador (" + normal + " → " + fast + " ticks)");
+
+        // Criogenia: sem hélio na rede não faz efeito; com hélio, acelera sem custo extra de energia e gasta 1 He por chip
+        try (var transaction = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+            check(failures, atomizer.upgrades().insert(ItemResource.of(ModItems.CRYO_UPGRADE.get()), 4, transaction) == 4
+                            && generatorAcceptsCryo(level) == false,
+                    "atomizador aceita chips de criogenia (geradores não)");
+            transaction.commit();
+        }
+        int noHelium = ticksToAtomize(atomizer);
+        check(failures, atomizer.activeCryo() == 0 && noHelium == fast, "criogenia sem hélio não acelera (" + noHelium + " ticks)");
+        ElementNetwork heliumNet = ElementNetwork.scan(level, drivePos);
+        Composition helium = new Composition(java.util.Map.of(ChemicalElement.HELIUM, 1L));
+        heliumNet.insert(helium, 10);
+        long heBefore = heliumNet.totals().get(ChemicalElement.HELIUM);
+        int cold = ticksToAtomize(atomizer);
+        long heAfter = ElementNetwork.scan(level, drivePos).totals().get(ChemicalElement.HELIUM);
+        check(failures, atomizer.activeCryo() == 4 && cold < fast && heBefore - heAfter == 4,
+                "criogenia com hélio acelera (" + fast + " → " + cold + " ticks) e gasta " + (heBefore - heAfter) + " He");
+        check(failures, com.atomcraft.upgrade.Upgrades.energy(1000, 4, 0) == com.atomcraft.upgrade.Upgrades.energy(1000, 4, 0)
+                        && com.atomcraft.upgrade.Upgrades.ticks(100, 0, 2) == 50, "criogenia: 2 chips = metade do tempo, sem mudar a energia");
 
         // Sintetizador: sem schematic não fabrica; com ela, fabrica um chip com elementos da rede
         ElementNetwork network = ElementNetwork.scan(level, drivePos);

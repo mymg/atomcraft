@@ -233,6 +233,8 @@ public abstract class MachineScreen<M extends BaseMenu> extends AbstractContaine
                 int speed = installedUpgrades(UpgradeType.SPEED), efficiency = installedUpgrades(UpgradeType.EFFICIENCY);
                 graphics.text(font, Component.translatable("gui.atomcraft.upgrade_speed", speed), x, y + 40, TechGui.TEXT_LIGHT, false);
                 graphics.text(font, Component.translatable("gui.atomcraft.upgrade_efficiency", efficiency), x, y + 51, TechGui.TEXT_LIGHT, false);
+                int cryo = installedUpgrades(UpgradeType.CRYO);
+                if (cryo > 0) graphics.text(font, Component.translatable("gui.atomcraft.upgrade_cryo", cryo), x, y + 62, TechGui.TEXT_LIGHT, false);
             }
             case EXTRA -> extractExtraPanel(graphics, x, y);
             default -> {}

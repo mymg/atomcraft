@@ -79,6 +79,11 @@ public abstract class GeneratorBlockEntity extends MachineBlockEntity {
     }
 
     @Override
+    protected boolean usesCryo() {
+        return false;
+    }
+
+    @Override
     public boolean supportsUpgrade(UpgradeType type) {
         return true;
     }

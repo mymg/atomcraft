@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "CWC",
+    "CCC"
+  ],
+  "key": {
+    "C": "atomcraft:ultimate_energy_pipe",
+    "W": "atomcraft:superconducting_wire"
+  },
+  "result": {
+    "id": "atomcraft:superconducting_energy_pipe",
+    "count": 8
+  }
+}

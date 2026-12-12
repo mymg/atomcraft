@@ -432,7 +432,7 @@ for b in TALL_MACHINES:
 
 # Chips e schematics
 CHIPS = ["speed_upgrade", "efficiency_upgrade", "speed_upgrade_schematic", "efficiency_upgrade_schematic",
-         "simulation_upgrade", "simulation_upgrade_schematic", "bio_scanner"]
+         "simulation_upgrade", "simulation_upgrade_schematic", "bio_scanner", "cryo_upgrade"]
 for d in CHIPS:
     w(f"assets/atomcraft/models/item/{d}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"atomcraft:item/{d}"}})
     w(f"assets/atomcraft/items/{d}.json", {"model": {"type": "minecraft:model", "model": f"atomcraft:item/{d}"}})
@@ -540,7 +540,8 @@ ORE_TYPES = [
     ("tungsten", "Tungsten", "Tungstênio", (250, 214, 120), "W9", "rare", "diamond", "tungsten", (4, 3, -64, -8)),
 ]
 COMPONENTS = [("copper_wire", "Copper Wire", "Fio de Cobre"), ("silicon_wafer", "Silicon Wafer", "Wafer de Silício"),
-              ("circuit_board", "Circuit Board", "Placa de Circuito"), ("atomic_lens", "Atomic Lens", "Lente Atômica")]
+              ("circuit_board", "Circuit Board", "Placa de Circuito"), ("atomic_lens", "Atomic Lens", "Lente Atômica"),
+              ("superconducting_wire", "Superconducting Wire", "Fio Supercondutor")]
 MAT_LANG = {}
 
 def item_model(name, texture=None):
@@ -719,6 +720,8 @@ for cid, e, p in COMPONENTS:
     MAT_LANG[f"item.atomcraft.{cid}"] = (e, p)
 w("data/atomcraft/atomcraft/compositions/silicon_wafer.json", {"item": "atomcraft:silicon_wafer", "elements": parse("Si9")})
 shaped("copper_wire", ["CCC"], {"C": "minecraft:copper_ingot"}, "atomcraft:copper_wire", 6)
+shaped("cryo_upgrade", ["IWI", "WEW", "ICI"], {"I": "minecraft:blue_ice", "W": "atomcraft:superconducting_wire",
+                                              "E": "atomcraft:efficiency_upgrade", "C": CIRCUIT}, "atomcraft:cryo_upgrade")
 recipe("atomic_lens", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": ["minecraft:amethyst_shard"],
                        "result": {"id": "atomcraft:atomic_lens", "count": 1}})
 shaped("circuit_board", ["WRW", "GSG", "WRW"], {"W": "atomcraft:copper_wire", "R": "minecraft:redstone", "G": "minecraft:gold_nugget",
@@ -732,6 +735,11 @@ for mid, en_name, pt_name, color, formula, rarity, tier in sorted(MATERIALS, key
     energy, ticks = FORGE_TIER[tier] if mid in ALLOY_IDS else (2000, 60)
     w(f"data/atomcraft/atomcraft/alloys/{mid}.json", {"result": f"atomcraft:{mid}_ingot", "count": 1, "elements": parse(formula),
                                                       "energy": energy, "ticks": ticks, "order": order})
+# Fio Supercondutor: filamentos de V₃Si (supercondutor real) numa matriz de cobre, resfriados com hélio líquido
+SC_WIRE = "V3 Si1 Cu4 He2"
+w("data/atomcraft/atomcraft/compositions/superconducting_wire.json", {"item": "atomcraft:superconducting_wire", "elements": parse(SC_WIRE)})
+w("data/atomcraft/atomcraft/alloys/superconducting_wire.json", {"result": "atomcraft:superconducting_wire", "count": 1, "elements": parse(SC_WIRE),
+                                                                "energy": 60000, "ticks": 300, "order": order + 20})
 w("data/atomcraft/atomcraft/alloys/silicon_wafer.json", {"result": "atomcraft:silicon_wafer", "count": 1, "elements": parse("Si9"),
                                                          "energy": 6000, "ticks": 120, "order": order + 10})
 
@@ -1475,8 +1483,23 @@ for kind, kind_en, kind_pt, ingredient in PIPE_KINDS:
         prev = pipe
 w("data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"atomcraft:{b}" for b in MACHINES + ["atomic_cable", "module_bench"] + REACTOR_PARTS + MATERIAL_BLOCKS + ORE_BLOCKS + ENERGY_BLOCKS + DECOR_BLOCKS + ["restoration_pod"]]
     + [f"atomcraft:{t}_fluid_{k}" for t, *_ in FLUID_TIERS for k in ("tank", "pipe")]
-    + [f"atomcraft:{t}_{kind}" for t, *_ in FLUID_TIERS for kind, *_ in PIPE_KINDS] + ["atomcraft:ancient_ender_frame"]
+    + [f"atomcraft:{t}_{kind}" for t, *_ in FLUID_TIERS for kind, *_ in PIPE_KINDS] + ["atomcraft:ancient_ender_frame", "atomcraft:superconducting_energy_pipe"]
     + [{"id": "atomcraft:me_atomic_interface", "required": False}]})
+# Conduíte Supercondutor: 5º nível só de energia. Usa a geometria do Conduíte Supremo (modelos do usuário) com textura própria.
+SC = "superconducting_energy_pipe"
+for part in ("core", "side", "item"):
+    w(f"assets/atomcraft/models/block/{SC}_{part}.json", {"parent": f"atomcraft:block/ultimate_energy_pipe_{part}",
+        "textures": {"pipe": f"atomcraft:block/{SC}", "particle": f"atomcraft:block/{SC}"}})
+sc_parts = [{"apply": {"model": f"atomcraft:block/{SC}_core"}}]
+for d, rot in (("north", {}), ("east", {"y": 90}), ("south", {"y": 180}), ("west", {"y": 270}), ("up", {"x": 270}), ("down", {"x": 90})):
+    sc_parts.append({"when": {d: "normal|pull"}, "apply": {"model": f"atomcraft:block/{SC}_side"} | rot})
+    sc_parts.append({"when": {d: "pull"}, "apply": {"model": "atomcraft:block/fluid_pipe_pull"} | rot})
+wf(f"assets/atomcraft/blockstates/{SC}.json", {"multipart": sc_parts})
+w(f"assets/atomcraft/items/{SC}.json", {"model": {"type": "minecraft:model", "model": f"atomcraft:block/{SC}_item"}})
+self_drop(SC)
+shaped(SC, ["CCC", "CWC", "CCC"], {"C": "atomcraft:ultimate_energy_pipe", "W": "atomcraft:superconducting_wire"}, f"atomcraft:{SC}", 8)
+MAT_LANG[f"block.atomcraft.{SC}"] = ("Superconducting Conduit", "Conduíte Supercondutor")
+
 item_model("facade")
 shaped("facade", ["SG", "GS"], {"S": pl("steel"), "G": "minecraft:glass_pane"}, "atomcraft:facade", 8)
 MAT_LANG.update({
@@ -1768,6 +1791,11 @@ common = {
     "module.atomcraft.ignition.desc": ("Plasma warm-up: %s (base 5min)", "Aquecimento do plasma: %s (padrão 5min)"),
     "block.atomcraft.synthesizer": ("Synthesizer", "Sintetizador"),
     "item.atomcraft.speed_upgrade": ("Speed Upgrade Chip", "Chip de Velocidade"),
+    "item.atomcraft.cryo_upgrade": ("Cryogenic Upgrade Chip", "Chip de Criogenia"),
+    "upgrade.atomcraft.cryo": ("Cryogenics", "Criogenia"),
+    "upgrade.atomcraft.cryo.desc": ("+50% speed per chip with no extra energy cost; uses helium from the network while working (1 per chip every 10 s)",
+        "+50% de velocidade por chip sem custo extra de energia; gasta hélio da rede enquanto trabalha (1 por chip a cada 10 s)"),
+    "gui.atomcraft.upgrade_cryo": ("Cryogenics: %s", "Criogenia: %s"),
     "item.atomcraft.efficiency_upgrade": ("Efficiency Upgrade Chip", "Chip de Eficiência"),
     "item.atomcraft.speed_upgrade_schematic": ("Schematic: Speed Chip", "Schematic: Chip de Velocidade"),
     "item.atomcraft.efficiency_upgrade_schematic": ("Schematic: Efficiency Chip", "Schematic: Chip de Eficiência"),
@@ -2002,6 +2030,29 @@ schematic((120, 230, 255, 255), "item/efficiency_upgrade_schematic.png")
 # Chip de simulação (provisório): coração "digital"
 chip((240, 90, 200, 255), lambda d, c: (d.polygon([(8, 12), (4, 8), (4, 6), (6, 5), (8, 7), (10, 5), (12, 6), (12, 8)], fill=c)), "item/simulation_upgrade.png")
 schematic((240, 90, 200, 255), "item/simulation_upgrade_schematic.png")
+# Chip de Criogenia (provisório): floco de neve azul-gelo
+def snowflake(d, c):
+    d.line([(8, 4), (8, 12)], fill=c); d.line([(4, 8), (12, 8)], fill=c); d.line([(5, 5), (11, 11)], fill=c); d.line([(11, 5), (5, 11)], fill=c)
+    d.point((8, 8), fill=(255, 255, 255, 255))
+chip((170, 240, 255, 255), snowflake, "item/cryo_upgrade.png")
+# Fio Supercondutor (provisório): bobina de cobre com brilho azul-gelo
+_img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); _d = ImageDraw.Draw(_img)
+for k in range(5):
+    _d.ellipse([3 + k, 4, 7 + k, 12], outline=(201, 123, 58, 255))
+_d.ellipse([5, 6, 10, 10], outline=(150, 235, 255, 255))
+_d.line([(1, 8), (3, 8)], fill=(170, 240, 255, 255)); _d.line([(12, 8), (14, 8)], fill=(170, 240, 255, 255))
+save(_img, "item/superconducting_wire.png")
+# Conduíte Supercondutor: a textura do Conduíte Supremo (arte do usuário) tingida de azul-gelo
+_src = os.path.join(R, "assets/atomcraft/textures/block/ultimate_energy_pipe.png")
+if os.path.exists(_src):
+    _base = Image.open(_src).convert("RGBA")
+    _px = _base.load()
+    for _x in range(_base.width):
+        for _y in range(_base.height):
+            r, g, b, a = _px[_x, _y]
+            lum = (r * 3 + g * 6 + b) // 10
+            _px[_x, _y] = (min(255, lum * 6 // 10 + 40), min(255, lum * 9 // 10 + 50), min(255, lum + 70), a)
+    save(_base, "block/superconducting_energy_pipe.png")
 # Scanner Biológico (provisório): aparelho com tela verde
 _img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); _d = ImageDraw.Draw(_img)
 _d.rectangle([4, 2, 11, 14], fill=(70, 78, 92, 255), outline=(30, 34, 42, 255)); _d.rectangle([5, 3, 10, 8], fill=(40, 170, 90, 255))

@@ -69,6 +69,8 @@ public final class ModItems {
             properties -> new UpgradeChipItem(properties, UpgradeType.SPEED), properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<UpgradeChipItem> EFFICIENCY_UPGRADE = ITEMS.registerItem("efficiency_upgrade",
             properties -> new UpgradeChipItem(properties, UpgradeType.EFFICIENCY), properties -> properties.stacksTo(16).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<UpgradeChipItem> CRYO_UPGRADE = ITEMS.registerItem("cryo_upgrade",
+            properties -> new UpgradeChipItem(properties, UpgradeType.CRYO), properties -> properties.stacksTo(16).rarity(Rarity.RARE));
     public static final DeferredItem<SchematicItem> SPEED_UPGRADE_SCHEMATIC = ITEMS.registerItem("speed_upgrade_schematic",
             properties -> new SchematicItem(properties, SPEED_UPGRADE), properties -> properties.stacksTo(1).rarity(Rarity.RARE));
     public static final DeferredItem<SchematicItem> EFFICIENCY_UPGRADE_SCHEMATIC = ITEMS.registerItem("efficiency_upgrade_schematic",

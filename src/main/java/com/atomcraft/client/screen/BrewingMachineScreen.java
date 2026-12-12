@@ -176,7 +176,7 @@ public class BrewingMachineScreen extends MachineScreen<BrewingMachineMenu> {
                 int speed = installedUpgrades(UpgradeType.SPEED);
                 lines.add(Component.translatable("gui.atomcraft.energy_cost", String.format("%,d",
                         Upgrades.energy(hovered.energy(), speed, installedUpgrades(UpgradeType.EFFICIENCY)))));
-                lines.add(Component.translatable("gui.atomcraft.time", GuiUtil.formatDuration(Upgrades.ticks(hovered.ticks(), speed))));
+                lines.add(Component.translatable("gui.atomcraft.time", GuiUtil.formatDuration(Upgrades.ticks(hovered.ticks(), speed, installedUpgrades(UpgradeType.CRYO)))));
             }
             lines.add(Component.translatable(hovered.target().equals(menu.selected()) ? "gui.atomcraft.click_to_stop" : "gui.atomcraft.click_to_select"));
             tooltip(graphics, mouseX, mouseY, lines.toArray(Component[]::new));

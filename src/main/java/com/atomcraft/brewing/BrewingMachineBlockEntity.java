@@ -216,7 +216,7 @@ public class BrewingMachineBlockEntity extends MachineBlockEntity implements Ene
         }
 
         int speed = upgradeCount(UpgradeType.SPEED);
-        int newMax = Upgrades.ticks(recipe.ticks(), speed);
+        int newMax = Upgrades.ticks(recipe.ticks(), speed, activeCryo());
         progress = rescaleProgress(progress, maxProgress, newMax);
         maxProgress = newMax;
         energyNeeded = Upgrades.energy(recipe.energy(), speed, upgradeCount(UpgradeType.EFFICIENCY));

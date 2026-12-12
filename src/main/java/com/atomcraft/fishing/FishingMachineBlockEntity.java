@@ -225,7 +225,7 @@ public class FishingMachineBlockEntity extends MachineBlockEntity implements Ene
         if (!items.getStack(SLOT_BAIT).isEmpty()) lure += Config.FISHING_BAIT_TICKS.get();
         // Espera até o peixe aparecer (100–600 ticks menos a Isca) + o tempo até ele morder (20–80)
         int wait = Math.max(1, serverLevel.getRandom().nextIntBetweenInclusive(100, 600) - lure) + serverLevel.getRandom().nextIntBetweenInclusive(20, 80);
-        maxProgress = Upgrades.ticks(wait, upgradeCount(UpgradeType.SPEED));
+        maxProgress = Upgrades.ticks(wait, upgradeCount(UpgradeType.SPEED), activeCryo());
         progress = 0;
     }
 

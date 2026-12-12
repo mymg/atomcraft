@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IWI",
+    "WEW",
+    "ICI"
+  ],
+  "key": {
+    "I": "minecraft:blue_ice",
+    "W": "atomcraft:superconducting_wire",
+    "E": "atomcraft:efficiency_upgrade",
+    "C": "atomcraft:circuit_board"
+  },
+  "result": {
+    "id": "atomcraft:cryo_upgrade",
+    "count": 1
+  }
+}

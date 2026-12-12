@@ -1,0 +1,9 @@
+{
+  "item": "atomcraft:superconducting_wire",
+  "elements": {
+    "V": 3,
+    "Si": 1,
+    "Cu": 4,
+    "He": 2
+  }
+}
