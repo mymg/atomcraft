@@ -4,7 +4,8 @@ import com.atomcraft.anvil.ElectricAnvilMenu;
 import com.atomcraft.network.AnvilRenamePayload;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.inventory.ItemCombinerScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
@@ -21,7 +22,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * Bigorna Elétrica: a tela da bigorna vanilla (renomear, custo em níveis) com um painel à direita com os 6 slots de
  * módulos, a energia guardada e a energia da operação.
  */
-public class ElectricAnvilScreen extends ItemCombinerScreen<ElectricAnvilMenu> {
+public class ElectricAnvilScreen extends AbstractContainerScreen<ElectricAnvilMenu> implements ContainerListener {
 
     private static final Identifier TEXT_FIELD_SPRITE = Identifier.withDefaultNamespace("container/anvil/text_field");
     private static final Identifier TEXT_FIELD_DISABLED_SPRITE = Identifier.withDefaultNamespace("container/anvil/text_field_disabled");
@@ -36,14 +37,30 @@ public class ElectricAnvilScreen extends ItemCombinerScreen<ElectricAnvilMenu> {
     private final Player player;
 
     public ElectricAnvilScreen(ElectricAnvilMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, ANVIL_LOCATION);
+        // Mais larga que a bigorna vanilla: o painel dos módulos fica dentro da tela (o JEI não cobre)
+        super(menu, inventory, title, PANEL_X + PANEL_W, 166);
         this.player = inventory.player;
         this.titleLabelX = 60;
-        this.imageWidth = PANEL_X + PANEL_W;
+        this.inventoryLabelY = imageHeight - 94;
     }
 
     @Override
-    protected void subInit() {
+    protected void init() {
+        super.init();
+        subInit();
+        menu.addSlotListener(this);
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        menu.removeSlotListener(this);
+    }
+
+    @Override
+    public void dataChanged(AbstractContainerMenu container, int id, int value) {}
+
+    private void subInit() {
         name = new EditBox(font, leftPos + 62, topPos + 24, 103, 12, Component.translatable("container.repair"));
         name.setCanLoseFocus(false);
         name.setTextColor(-1);
@@ -117,14 +134,10 @@ public class ElectricAnvilScreen extends ItemCombinerScreen<ElectricAnvilMenu> {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        // A textura da bigorna só tem 176 de largura: desenha com essa largura e devolve a largura com o painel
-        int width = imageWidth;
-        imageWidth = BASE_W;
-        try {
-            super.extractBackground(graphics, mouseX, mouseY, a);
-        } finally {
-            imageWidth = width;
-        }
+        super.extractBackground(graphics, mouseX, mouseY, a);
+        // Fundo da bigorna vanilla (176 de largura) e o ícone de erro
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ANVIL_LOCATION, leftPos, topPos, 0.0F, 0.0F, BASE_W, imageHeight, 256, 256);
+        extractErrorIcon(graphics, leftPos, topPos);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, menu.getSlot(0).hasItem() ? TEXT_FIELD_SPRITE : TEXT_FIELD_DISABLED_SPRITE,
                 leftPos + 59, topPos + 20, 110, 16);
         // Painel dos módulos e da energia
@@ -159,8 +172,7 @@ public class ElectricAnvilScreen extends ItemCombinerScreen<ElectricAnvilMenu> {
         }
     }
 
-    @Override
-    protected void extractErrorIcon(GuiGraphicsExtractor graphics, int xo, int yo) {
+    private void extractErrorIcon(GuiGraphicsExtractor graphics, int xo, int yo) {
         if ((menu.getSlot(0).hasItem() || menu.getSlot(1).hasItem()) && !menu.getSlot(menu.getResultSlot()).hasItem()) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, xo + 99, yo + 45, 28, 21);
         }
