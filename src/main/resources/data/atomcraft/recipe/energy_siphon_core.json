@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LAL",
+    "BKB",
+    "LAL"
+  ],
+  "key": {
+    "L": "atomcraft:atomic_lens",
+    "A": "minecraft:redstone_block",
+    "B": "atomcraft:superconducting_wire",
+    "K": "minecraft:book"
+  },
+  "result": {
+    "id": "atomcraft:energy_siphon_core",
+    "count": 1
+  }
+}

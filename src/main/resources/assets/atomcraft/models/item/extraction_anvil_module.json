@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "atomcraft:item/extraction_anvil_module"
+  }
+}

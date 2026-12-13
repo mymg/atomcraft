@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LAL",
+    "BKB",
+    "LAL"
+  ],
+  "key": {
+    "L": "atomcraft:atomic_lens",
+    "A": "atomcraft:magnet_ring",
+    "B": "minecraft:iron_block",
+    "K": "minecraft:book"
+  },
+  "result": {
+    "id": "atomcraft:atomic_magnet_core",
+    "count": 1
+  }
+}

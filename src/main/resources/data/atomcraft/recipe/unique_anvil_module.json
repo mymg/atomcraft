@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PLP",
+    "LSL",
+    "PCP"
+  ],
+  "key": {
+    "P": "atomcraft:titanium_alloy_plate",
+    "L": "atomcraft:atomic_lens",
+    "S": "minecraft:nether_star",
+    "C": "atomcraft:circuit_board"
+  },
+  "result": {
+    "id": "atomcraft:unique_anvil_module",
+    "count": 1
+  }
+}

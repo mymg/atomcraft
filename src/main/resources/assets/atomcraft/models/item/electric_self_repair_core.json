@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "atomcraft:item/electric_self_repair_core"
+  }
+}

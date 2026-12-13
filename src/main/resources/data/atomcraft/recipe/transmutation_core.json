@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LAL",
+    "BKB",
+    "LAL"
+  ],
+  "key": {
+    "L": "atomcraft:atomic_lens",
+    "A": "minecraft:blast_furnace",
+    "B": "minecraft:blaze_rod",
+    "K": "minecraft:book"
+  },
+  "result": {
+    "id": "atomcraft:transmutation_core",
+    "count": 1
+  }
+}

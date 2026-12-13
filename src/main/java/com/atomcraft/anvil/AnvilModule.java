@@ -9,7 +9,13 @@ public enum AnvilModule {
     /** O item não fica mais caro a cada uso (o custo acumulado não sobe). */
     NO_PENALTY(1),
     /** Conserta com os elementos da rede (a composição do material de reparo), sem material no slot. */
-    ELEMENT_REPAIR(1);
+    ELEMENT_REPAIR(1),
+    /** Juntar dois encantamentos no nível máximo passa 1 nível do máximo vanilla (custo dobrado nesse nível). */
+    OVERLOAD(1),
+    /** Item encantado + livro: tira um encantamento do item para o livro, sem destruir o item. */
+    EXTRACTION(1),
+    /** Aplica os Núcleos de Encantamento Único (encantamentos que só existem nesta bigorna). */
+    UNIQUE(1);
 
     private final int maxTier;
 

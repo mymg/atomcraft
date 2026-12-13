@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LAL",
+    "BKB",
+    "LAL"
+  ],
+  "key": {
+    "L": "atomcraft:atomic_lens",
+    "A": "minecraft:experience_bottle",
+    "B": "atomcraft:superconducting_wire",
+    "K": "minecraft:book"
+  },
+  "result": {
+    "id": "atomcraft:electric_self_repair_core",
+    "count": 1
+  }
+}

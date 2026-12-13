@@ -42,6 +42,22 @@ public final class ModAnvil {
         }
     }
 
+    private static final java.util.Map<UniqueEnchantments, DeferredItem<UniqueCoreItem>> CORES = new java.util.EnumMap<>(UniqueEnchantments.class);
+
+    /** Núcleo de Encantamento Único de cada encantamento. */
+    public static DeferredItem<UniqueCoreItem> core(UniqueEnchantments enchantment) {
+        return CORES.get(enchantment);
+    }
+
+    static {
+        for (UniqueEnchantments enchantment : UniqueEnchantments.values()) {
+            DeferredItem<UniqueCoreItem> item = ModItems.ITEMS.registerItem(enchantment.id() + "_core", properties -> new UniqueCoreItem(properties, enchantment),
+                    properties -> properties.stacksTo(16).rarity(Rarity.EPIC));
+            CORES.put(enchantment, item);
+            TAB_ORDER.add(item);
+        }
+    }
+
     public static void init() {}
 
     private ModAnvil() {}
