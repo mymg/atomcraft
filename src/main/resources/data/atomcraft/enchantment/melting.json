@@ -1,6 +1,6 @@
 {
   "description": {
-    "translate": "enchantment.atomcraft.transmutation"
+    "translate": "enchantment.atomcraft.melting"
   },
   "supported_items": "#minecraft:enchantable/mining",
   "weight": 1,

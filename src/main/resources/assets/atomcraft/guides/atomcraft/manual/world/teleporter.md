@@ -12,7 +12,10 @@ item_ids:
 
 # Teleporter
 
-<BlockImage id="teleporter" scale="3" />
+<BlockImage id="teleporter" scale="2" />
+
+The Teleporter is **2 blocks tall** (it needs a free block above it to be placed); cables and pipes only connect to
+the **bottom block**.
 
 Takes you to another Teleporter, in any dimension, using energy and helium.
 
@@ -22,7 +25,8 @@ Takes you to another Teleporter, in any dimension, using energy and helium.
 2. Choose **Public** (every player sees it) or **Private** (only you).
 3. Pick a destination in the list (yours first, then the public ones) and click **Teleport**, or double-click it.
 
-You arrive on top of the destination Teleporter, which needs **2 free blocks** above it.
+You arrive **in front of** the destination Teleporter (the side it faced when placed), which needs **2 free blocks**
+there.
 
 ## Cost
 

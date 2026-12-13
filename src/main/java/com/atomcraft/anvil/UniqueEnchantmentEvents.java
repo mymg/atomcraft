@@ -47,13 +47,13 @@ public final class UniqueEnchantmentEvents {
         NeoForge.EVENT_BUS.addListener(UniqueEnchantmentEvents::onPlayerTick);
     }
 
-    /** Transmutação → Desintegração → Ímã Atômico, nessa ordem. */
+    /** Fusão → Desintegração → Ímã Atômico, nessa ordem. */
     private static void onBlockDrops(BlockDropsEvent event) {
         if (!(event.getBreaker() instanceof Player player) || !(event.getLevel() instanceof ServerLevel level)) return;
         ItemStack tool = event.getTool();
         if (tool.isEmpty()) return;
         var registries = level.registryAccess();
-        if (UniqueEnchantments.TRANSMUTATION.level(registries, tool) > 0) {
+        if (UniqueEnchantments.MELTING.level(registries, tool) > 0) {
             for (ItemEntity drop : event.getDrops()) {
                 ItemStack smelted = smelt(level, drop.getItem());
                 if (!smelted.isEmpty()) drop.setItem(smelted);

@@ -70,6 +70,7 @@ public class AtomCraftClient {
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.FUSION_REACTOR.get(), FusionReactorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ANALYZER.get(), AnalyzerRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.TELEPORTER.get(), com.atomcraft.client.render.TeleporterRenderer::new);
         event.registerBlockEntityRenderer(com.atomcraft.organic.ModOrganic.RECONSTRUCTOR_ENTITY.get(),
                 context -> new com.atomcraft.client.render.OrganicReconstructorRenderer());
         event.registerBlockEntityRenderer(ModBlockEntities.ATOMIZER.get(), context -> new TallMachineRenderer<>(context, "atomizer"));

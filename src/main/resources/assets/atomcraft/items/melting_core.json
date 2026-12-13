@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "atomcraft:item/transmutation_core"
+    "model": "atomcraft:item/melting_core"
   }
 }

@@ -252,7 +252,8 @@ limitar o raio (0–2), o número máximo de chunks por bloco, o custo por chunk
 Leva o jogador até outro Teleporter, em qualquer dimensão. No topo da interface ficam o **nome** (Enter ou Salvar) e
 o botão **Público/Privado** (públicos aparecem para todos; privados, só para o dono). A lista mostra os seus
 Teleporters e os públicos, com o custo de cada viagem; escolha um e clique em **Teleportar** (ou clique duplo). O
-jogador chega em cima do Teleporter de destino, que precisa de 2 blocos livres acima.
+jogador chega na frente do Teleporter de destino, que precisa de 2 blocos livres ali. O Teleporter tem 2 blocos de
+altura, como o Analisador e o Atomizador: cabos e tubos só conectam no bloco de baixo.
 
 O custo sai do Teleporter de origem: energia da bateria dele (1.000.000 FE) e **hélio** da rede dele.
 
@@ -281,7 +282,7 @@ direita tem 6 slots de módulos (só o maior nível de cada um vale):
 | Encantamentos Únicos | Aplica os Núcleos Únicos (item à esquerda, núcleo à direita, 10 níveis) |
 
 Encantamentos únicos (só pela bigorna, nunca na mesa, em baús ou trocas): **Desintegração** (blocos viram elementos na
-rede), **Ímã Atômico** (drops direto no inventário), **Transmutação** (minérios saem fundidos), **Sifão de Energia**
+rede), **Ímã Atômico** (drops direto no inventário), **Fusão** (minérios saem fundidos), **Sifão de Energia**
 (dano recarrega a armadura), **Estabilidade Quântica** (−25% de dano e empurrão de explosão por peça) e **Autorreparo
 Elétrico** (conserta com energia). Configurável em `siphon*` e `selfRepair*`.
 

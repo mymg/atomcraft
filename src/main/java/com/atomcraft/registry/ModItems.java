@@ -61,8 +61,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> CABLE = ITEMS.registerSimpleBlockItem(ModBlocks.CABLE);
     public static final DeferredItem<BlockItem> ALLOY_FORGE = ITEMS.registerSimpleBlockItem(ModBlocks.ALLOY_FORGE);
     public static final DeferredItem<BlockItem> CHUNK_LOADER = ITEMS.registerSimpleBlockItem(ModBlocks.CHUNK_LOADER);
-    public static final DeferredItem<BlockItem> TELEPORTER = ITEMS.registerSimpleBlockItem(ModBlocks.TELEPORTER,
-            properties -> properties.rarity(Rarity.RARE));
+    public static final DeferredItem<TallMachineItem> TELEPORTER = ITEMS.registerItem("teleporter",
+            properties -> new TallMachineItem(ModBlocks.TELEPORTER.get(), properties, "teleporter"),
+            properties -> properties.useBlockDescriptionPrefix().rarity(Rarity.RARE));
     public static final DeferredItem<BlockItem> TERMINAL = ITEMS.registerSimpleBlockItem(ModBlocks.TERMINAL);
     public static final DeferredItem<BlockItem> SYNTHESIZER = ITEMS.registerSimpleBlockItem(ModBlocks.SYNTHESIZER,
             properties -> properties.rarity(Rarity.UNCOMMON));

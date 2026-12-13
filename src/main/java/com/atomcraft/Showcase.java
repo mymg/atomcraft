@@ -603,7 +603,7 @@ final class Showcase {
                 if (where == null) continue;
                 BlockPos pos = i == 2 ? new BlockPos(40, 80, 40) : spots[i];
                 where.getChunk(pos);
-                where.setBlock(pos, ModBlocks.TELEPORTER.get().defaultBlockState(), Block.UPDATE_ALL);
+                com.atomcraft.block.TallMachineBlock.place(where, pos, ModBlocks.TELEPORTER.get().defaultBlockState());
                 if (where.getBlockEntity(pos) instanceof com.atomcraft.teleport.TeleporterBlockEntity teleporter) {
                     teleporter.setOwner(player);
                     teleporter.setTeleporterName(names[i]);

@@ -22,7 +22,7 @@ public enum UniqueEnchantments {
     /** Ferramentas: os drops vão direto para o inventário. */
     ATOMIC_MAGNET,
     /** Ferramentas: minérios e minérios brutos saem fundidos. */
-    TRANSMUTATION,
+    MELTING,
     /** Armas: o dano causado recarrega as baterias da armadura vestida. */
     ENERGY_SIPHON,
     /** Armadura: menos dano e empurrão de explosões (25% por peça). */

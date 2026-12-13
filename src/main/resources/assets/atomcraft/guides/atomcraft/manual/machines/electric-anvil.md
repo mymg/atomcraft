@@ -19,7 +19,7 @@ item_ids:
 - atomcraft:unique_anvil_module
 - atomcraft:disintegration_core
 - atomcraft:atomic_magnet_core
-- atomcraft:transmutation_core
+- atomcraft:melting_core
 - atomcraft:energy_siphon_core
 - atomcraft:quantum_stability_core
 - atomcraft:electric_self_repair_core
@@ -65,12 +65,12 @@ module installed (10 levels). Extraction turns a unique enchantment back into it
 |---|---|---|
 | <ItemLink id="disintegration_core" /> | Mining tools | Broken blocks become elements in your network (needs a <ItemLink id="wireless_transmitter" /> with your card) |
 | <ItemLink id="atomic_magnet_core" /> | Mining tools | Drops go straight to your inventory |
-| <ItemLink id="transmutation_core" /> | Mining tools | Ores and raw ores drop already smelted (not with Silk Touch) |
+| <ItemLink id="melting_core" /> | Mining tools | Ores and raw ores drop already smelted (not with Silk Touch) |
 | <ItemLink id="energy_siphon_core" /> | Weapons | Damage dealt recharges your worn armor's batteries (500 FE per damage point) |
 | <ItemLink id="quantum_stability_core" /> | Armor | −25% explosion damage and knockback per piece (4 pieces = immune) |
 | <ItemLink id="electric_self_repair_core" /> | Anything with durability | Repairs 2 points per second, using 200 FE per point from your batteries or the Wireless Transmitter (not with Mending) |
 
-With Disintegration and Atomic Magnet on the same tool, what becomes elements doesn't reach the inventory; Transmutation
+With Disintegration and Atomic Magnet on the same tool, what becomes elements doesn't reach the inventory; Melting
 runs first.
 
 Energy and levels are configurable (`anvil*` in the config).
@@ -99,7 +99,7 @@ Energy and levels are configurable (`anvil*` in the config).
 
 <RecipeFor id="atomic_magnet_core" />
 
-<RecipeFor id="transmutation_core" />
+<RecipeFor id="melting_core" />
 
 <RecipeFor id="energy_siphon_core" />
 

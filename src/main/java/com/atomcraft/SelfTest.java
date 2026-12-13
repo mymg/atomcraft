@@ -1563,11 +1563,11 @@ final class SelfTest {
             if (holder == null || table.map(set -> set.contains(holder)).orElse(false)) notInTable = false;
         }
         check(failures, notInTable, "os 6 encantamentos únicos existem e não estão na mesa de encantamento");
-        // Transmutação
+        // Fusão
         var ingots = com.atomcraft.anvil.UniqueEnchantmentEvents.smelt(level, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RAW_IRON, 3));
         var stone = com.atomcraft.anvil.UniqueEnchantmentEvents.smelt(level, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE));
         check(failures, ingots.is(net.minecraft.world.item.Items.IRON_INGOT) && ingots.getCount() == 3 && stone.isEmpty(),
-                "Transmutação: 3 ferro bruto → " + ingots.getCount() + " " + ingots.getItem() + ", pedregulho não muda");
+                "Fusão: 3 ferro bruto → " + ingots.getCount() + " " + ingots.getItem() + ", pedregulho não muda");
         // Sifão de Energia e Estabilidade Quântica
         var chest = new net.minecraft.world.item.ItemStack(com.atomcraft.equipment.ModEquipment.EXO_CHESTPLATE.get());
         var boots = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_BOOTS);
@@ -1592,9 +1592,12 @@ final class SelfTest {
         ((DriveBlockEntity) level.getBlockEntity(a.below())).disks().set(0, ItemResource.of(ModItems.DISK_64K.get()), 1);
         place(level, a, ModBlocks.TELEPORTER.get());
         place(level, b, ModBlocks.TELEPORTER.get());
-        level.removeBlock(a.above(), false);
-        level.removeBlock(b.above(), false);
-        level.removeBlock(b.above(2), false);
+        // Chega na frente do destino (norte, o lado padrão da frente)
+        level.removeBlock(b.north(), false);
+        level.removeBlock(b.north().above(), false);
+        boolean tall = com.atomcraft.block.TallMachineBlock.isUpper(level.getBlockState(a.above())) && level.getBlockEntity(a.above()) == null;
+        check(failures, tall && com.atomcraft.teleport.TeleporterBlockEntity.arrival(level.getBlockState(b), b).equals(b.north()),
+                "Teleporter tem 2 blocos (só a metade de baixo é a máquina) e o jogador chega na frente dele");
         var here = (com.atomcraft.teleport.TeleporterBlockEntity) level.getBlockEntity(a);
         var there = (com.atomcraft.teleport.TeleporterBlockEntity) level.getBlockEntity(b);
         var owner = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,
@@ -1623,13 +1626,13 @@ final class SelfTest {
         // (o FakePlayer não se move de verdade: a conexão dele é falsa; num jogador real, teleportTo leva até lá)
         check(failures, result == null && he == 3
                         && here.energy().getAmountAsLong() == 1_000_000 - cost.energy(),
-                "teleportou para cima do outro Teleporter, gastou energia e 2 He (" + (result == null ? "ok" : result.getString()) + ", " + owner.blockPosition() + ")");
-        level.setBlock(b.above(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+                "teleportou para a frente do outro Teleporter, gastou energia e 2 He (" + (result == null ? "ok" : result.getString()) + ", " + owner.blockPosition() + ")");
+        level.setBlock(b.north(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
         var blocked = here.teleport(owner, there.id());
-        check(failures, blocked != null, "destino com bloco em cima não aceita teleporte");
+        check(failures, blocked != null, "destino com bloco na frente não aceita teleporte");
         level.removeBlock(b, false);
-        check(failures, registry.get(there.id()) == null, "Teleporter quebrado sai da lista");
-        level.removeBlock(b.above(), false);
+        check(failures, registry.get(there.id()) == null && level.getBlockState(b.above()).isAir(), "Teleporter quebrado sai da lista (e a metade de cima some)");
+        level.removeBlock(b.north(), false);
         level.removeBlock(a, false);
         level.removeBlock(a.below(), false);
     }
