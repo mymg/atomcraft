@@ -3,6 +3,7 @@
   "textures": {
     "top": "atomcraft:block/electric_anvil_top",
     "side": "atomcraft:block/electric_anvil_side",
-	"bottom": "atomcraft:block/machine_bottom"
+	"bottom": "atomcraft:block/machine_side",
+	"particle": "atomcraft:block/electric_anvil_side"
   }
 }

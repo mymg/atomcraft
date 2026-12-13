@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "atomcraft:item/transmutation_core"
+    "layer0": "atomcraft:item/melting_core"
   }
 }

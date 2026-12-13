@@ -390,7 +390,7 @@ if os.path.exists(DRIVE_MODEL):
 # Máquinas de 2 blocos animadas (GeckoLib): o item também usa o modelo animado.
 # models/item/<máquina>.json só define os tamanhos ("display") em cada lugar (inventário,
 # mão, chão, moldura), calculados pela altura do modelo. Ajuste à vontade no Blockbench (aba Display).
-TALL_MACHINES = ["analyzer", "atomizer", "replicator", "advanced_replicator"]
+TALL_MACHINES = ["analyzer", "atomizer", "replicator", "advanced_replicator", "teleporter"]
 # Replicador Avançado sem modelo próprio: usa uma cópia do modelo/animações do Replicador com a textura
 # em outro tom. Substitua os arquivos advanced_replicator.* pelos seus quando quiser.
 GECKO = os.path.join(R, "assets/atomcraft/geckolib")
@@ -895,8 +895,8 @@ UNIQUE_ENCHANTS = {
         "Os blocos quebrados viram elementos na sua rede (Transmissor Sem Fio)"),
     "atomic_magnet": ("#minecraft:enchantable/mining", ["mainhand"], None, ("atomcraft:magnet_ring", "minecraft:iron_block"),
         "Atomic Magnet", "Ímã Atômico", "Drops go straight to your inventory", "Os drops vão direto para o inventário"),
-    "transmutation": ("#minecraft:enchantable/mining", ["mainhand"], "minecraft:silk_touch", ("minecraft:blast_furnace", "minecraft:blaze_rod"),
-        "Transmutation", "Transmutação", "Ores and raw ores drop already smelted", "Minérios e minérios brutos já saem fundidos"),
+    "melting": ("#minecraft:enchantable/mining", ["mainhand"], "minecraft:silk_touch", ("minecraft:blast_furnace", "minecraft:blaze_rod"),
+        "Melting", "Fusão", "Ores and raw ores drop already smelted", "Minérios e minérios brutos já saem fundidos"),
     "energy_siphon": ("#minecraft:enchantable/weapon", ["mainhand"], None, ("minecraft:redstone_block", SC),
         "Energy Siphon", "Sifão de Energia", "Damage dealt recharges the batteries of your worn armor",
         "O dano causado recarrega as baterias da armadura vestida"),
@@ -2345,7 +2345,7 @@ def unique_core(color, path):
     d.polygon([(8, 3), (11, 6), (8, 11), (5, 6)], fill=color + (255,))
     d.point((7, 4), fill=(255, 255, 255, 255)); d.point((6, 5), fill=(255, 255, 255, 200))
     save(img, path)
-for _n, _c in (("disintegration", (80, 220, 255)), ("atomic_magnet", (255, 90, 90)), ("transmutation", (255, 160, 40)),
+for _n, _c in (("disintegration", (80, 220, 255)), ("atomic_magnet", (255, 90, 90)), ("melting", (255, 160, 40)),
                ("energy_siphon", (255, 230, 60)), ("quantum_stability", (150, 110, 255)), ("electric_self_repair", (120, 230, 80))):
     unique_core(_c, f"item/{_n}_core.png")
 

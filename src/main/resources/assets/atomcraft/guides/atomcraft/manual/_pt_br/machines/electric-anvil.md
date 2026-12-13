@@ -19,7 +19,7 @@ item_ids:
 - atomcraft:unique_anvil_module
 - atomcraft:disintegration_core
 - atomcraft:atomic_magnet_core
-- atomcraft:transmutation_core
+- atomcraft:melting_core
 - atomcraft:energy_siphon_core
 - atomcraft:quantum_stability_core
 - atomcraft:electric_self_repair_core
@@ -64,12 +64,12 @@ Esses encantamentos só existem pela Bigorna Elétrica: não saem na mesa de enc
 |---|---|---|
 | <ItemLink id="disintegration_core" /> | Ferramentas de mineração | Os blocos quebrados viram elementos na sua rede (precisa de um <ItemLink id="wireless_transmitter" /> com o seu cartão) |
 | <ItemLink id="atomic_magnet_core" /> | Ferramentas de mineração | Os drops vão direto para o inventário |
-| <ItemLink id="transmutation_core" /> | Ferramentas de mineração | Minérios e minérios brutos já saem fundidos (não junto com Toque Suave) |
+| <ItemLink id="melting_core" /> | Ferramentas de mineração | Minérios e minérios brutos já saem fundidos (não junto com Toque Suave) |
 | <ItemLink id="energy_siphon_core" /> | Armas | O dano causado recarrega as baterias da armadura vestida (500 FE por ponto de dano) |
 | <ItemLink id="quantum_stability_core" /> | Armadura | −25% de dano e empurrão de explosões por peça (4 peças = imune) |
 | <ItemLink id="electric_self_repair_core" /> | Qualquer item com durabilidade | Conserta 2 pontos por segundo, gastando 200 FE por ponto das suas baterias ou do Transmissor Sem Fio (não junto com Remendo) |
 
-Com Desintegração e Ímã Atômico na mesma ferramenta, o que vira elemento não chega ao inventário; a Transmutação vem
+Com Desintegração e Ímã Atômico na mesma ferramenta, o que vira elemento não chega ao inventário; a Fusão vem
 antes.
 
 Energia e níveis são configuráveis (`anvil*` na config).
@@ -98,7 +98,7 @@ Energia e níveis são configuráveis (`anvil*` na config).
 
 <RecipeFor id="atomic_magnet_core" />
 
-<RecipeFor id="transmutation_core" />
+<RecipeFor id="melting_core" />
 
 <RecipeFor id="energy_siphon_core" />
 

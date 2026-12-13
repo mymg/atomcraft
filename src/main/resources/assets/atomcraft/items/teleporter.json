@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "atomcraft:block/teleporter"
+    "type": "minecraft:special",
+    "base": "atomcraft:item/teleporter",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
   }
 }

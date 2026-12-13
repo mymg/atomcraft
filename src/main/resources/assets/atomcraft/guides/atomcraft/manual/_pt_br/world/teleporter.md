@@ -12,7 +12,10 @@ item_ids:
 
 # Teleporter
 
-<BlockImage id="teleporter" scale="3" />
+<BlockImage id="teleporter" scale="2" />
+
+O Teleporter tem **2 blocos de altura** (precisa de um bloco livre em cima para ser colocado); cabos e tubos só
+conectam no **bloco de baixo**.
 
 Leva você até outro Teleporter, em qualquer dimensão, gastando energia e hélio.
 
@@ -22,7 +25,8 @@ Leva você até outro Teleporter, em qualquer dimensão, gastando energia e hél
 2. Escolha **Público** (todos os jogadores veem) ou **Privado** (só você).
 3. Escolha um destino na lista (os seus primeiro, depois os públicos) e clique em **Teleportar**, ou dê um clique duplo.
 
-Você chega em cima do Teleporter de destino, que precisa de **2 blocos livres** acima dele.
+Você chega **na frente** do Teleporter de destino (o lado para onde ele ficou virado ao ser colocado), que precisa
+de **2 blocos livres** ali.
 
 ## Custo
 

@@ -9,6 +9,7 @@ import com.atomcraft.registry.ModBlockEntities;
 import com.atomcraft.storage.EnergyReceiver;
 import com.atomcraft.upgrade.UpgradeType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -38,7 +39,27 @@ import java.util.UUID;
  * jogador pode usar (os dele e os públicos, de qualquer dimensão); teleportar gasta energia deste Teleporter
  * e hélio da rede dele ({@link TeleportCost}). O jogador chega em cima do Teleporter de destino.
  */
-public class TeleporterBlockEntity extends MachineBlockEntity implements EnergyReceiver {
+public class TeleporterBlockEntity extends MachineBlockEntity implements EnergyReceiver, com.geckolib.animatable.GeoBlockEntity {
+
+    private static final com.geckolib.animation.RawAnimation IDLE = com.geckolib.animation.RawAnimation.begin().thenLoop("idle");
+    private final com.geckolib.animatable.instance.AnimatableInstanceCache cache =
+            com.geckolib.util.GeckoLibUtil.createInstanceCache(this);
+
+    @Override
+    public void registerControllers(com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new com.geckolib.animation.AnimationController<TeleporterBlockEntity>("main", 0, test -> test.setAndContinue(IDLE)));
+    }
+
+    @Override
+    public com.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
+    }
+
+    /** Onde o jogador chega: na frente do Teleporter (o lado da tela), no chão. */
+    public static BlockPos arrival(BlockState state, BlockPos pos) {
+        Direction front = state.hasProperty(com.atomcraft.block.MachineBlock.FACING) ? state.getValue(com.atomcraft.block.MachineBlock.FACING) : Direction.NORTH;
+        return pos.relative(front);
+    }
 
     public static final int DATA_ENERGY_LO = 0, DATA_ENERGY_HI = 1, DATA_CAPACITY_LO = 2, DATA_CAPACITY_HI = 3, DATA_STATUS = 4,
             DATA_COUNT = 5;
@@ -173,7 +194,7 @@ public class TeleporterBlockEntity extends MachineBlockEntity implements EnergyR
             registry.remove(target.id());
             return Component.translatable("message.atomcraft.teleport_missing");
         }
-        BlockPos feet = target.pos().above();
+        BlockPos feet = arrival(destination.getBlockState(target.pos()), target.pos());
         if (!destination.getBlockState(feet).getCollisionShape(destination, feet).isEmpty()
                 || !destination.getBlockState(feet.above()).getCollisionShape(destination, feet.above()).isEmpty()) {
             return Component.translatable("message.atomcraft.teleport_blocked");
