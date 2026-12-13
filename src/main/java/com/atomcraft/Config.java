@@ -204,6 +204,15 @@ public final class Config {
     public static final ModConfigSpec.IntValue ANVIL_ENERGY_PER_LEVEL = BUILDER
             .comment("Bigorna Elétrica: FE a mais por nível de experiência do custo")
             .defineInRange("anvilEnergyPerLevel", 1_000, 0, 1_000_000);
+    public static final ModConfigSpec.DoubleValue SIPHON_FE_PER_DAMAGE = BUILDER
+            .comment("Sifão de Energia: FE por ponto de dano causado, para as baterias da armadura")
+            .defineInRange("siphonFePerDamage", 500.0, 0.0, 1_000_000.0);
+    public static final ModConfigSpec.IntValue SELF_REPAIR_POINTS = BUILDER
+            .comment("Autorreparo Elétrico: pontos de durabilidade consertados por segundo")
+            .defineInRange("selfRepairPoints", 2, 1, 1000);
+    public static final ModConfigSpec.IntValue SELF_REPAIR_FE_PER_POINT = BUILDER
+            .comment("Autorreparo Elétrico: FE por ponto de durabilidade")
+            .defineInRange("selfRepairFePerPoint", 200, 0, 1_000_000);
     public static final ModConfigSpec.IntValue TELEPORTER_CAPACITY = BUILDER
             .comment("Teleporter: energia guardada (FE)")
             .defineInRange("teleporterCapacity", 1_000_000, 1, Integer.MAX_VALUE);

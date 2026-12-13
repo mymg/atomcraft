@@ -680,18 +680,17 @@ final class Showcase {
                 anvil.modules().setItem(0, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.XP_SAVER, 2).get()));
                 anvil.modules().setItem(1, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.NO_LIMIT, 1).get()));
                 anvil.modules().setItem(2, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.ELEMENT_REPAIR, 1).get()));
+                anvil.modules().setItem(3, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.OVERLOAD, 1).get()));
+                anvil.modules().setItem(4, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.EXTRACTION, 1).get()));
+                anvil.modules().setItem(5, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.UNIQUE, 1).get()));
                 player.giveExperienceLevels(30);
                 player.openMenu(anvil);
                 if (player.containerMenu instanceof com.atomcraft.anvil.ElectricAnvilMenu menu) {
-                    var sword = new net.minecraft.world.item.ItemStack(Items.DIAMOND_SWORD);
-                    sword.setDamageValue(900);
-                    var book = new net.minecraft.world.item.ItemStack(Items.ENCHANTED_BOOK);
-                    var stored = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
-                    stored.set(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
-                            .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS), 4);
-                    book.set(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS, stored.toImmutable());
-                    menu.getSlot(0).set(sword);
-                    menu.getSlot(1).set(book);
+                    // Picareta + Núcleo de Desintegração (encantamento único)
+                    var pick = new net.minecraft.world.item.ItemStack(Items.DIAMOND_PICKAXE);
+                    pick.setDamageValue(300);
+                    menu.getSlot(0).set(pick);
+                    menu.getSlot(1).set(new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.core(com.atomcraft.anvil.UniqueEnchantments.DISINTEGRATION).get()));
                     menu.broadcastChanges();
                 }
             }

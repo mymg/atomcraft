@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LAL",
+    "BKB",
+    "LAL"
+  ],
+  "key": {
+    "L": "atomcraft:atomic_lens",
+    "A": "minecraft:obsidian",
+    "B": "minecraft:shulker_shell",
+    "K": "minecraft:book"
+  },
+  "result": {
+    "id": "atomcraft:quantum_stability_core",
+    "count": 1
+  }
+}

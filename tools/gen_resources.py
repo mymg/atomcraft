@@ -877,6 +877,63 @@ shaped("no_penalty_anvil_module", ["PBP", "ACA", "PBP"], {"P": pl("invar"), "B":
        "atomcraft:no_penalty_anvil_module")
 shaped("element_repair_anvil_module", ["PLP", "LCL", "PFP"], {"P": pl("stainless_steel"), "L": AME, "C": CIRCUIT, "F": "atomcraft:alloy_forge"},
        "atomcraft:element_repair_anvil_module")
+# Etapa 2: Sobrecarga, Extração e Encantamentos Únicos (Núcleos)
+SC = "atomcraft:superconducting_wire"
+for m in ("overload_anvil_module", "extraction_anvil_module", "unique_anvil_module"):
+    item_model(m)
+shaped("overload_anvil_module", ["PNP", "ECE", "PNP"], {"P": pl("superalloy"), "N": "minecraft:netherite_ingot", "E": "minecraft:enchanting_table", "C": CIRCUIT},
+       "atomcraft:overload_anvil_module")
+shaped("extraction_anvil_module", ["PBP", "GCG", "PBP"], {"P": pl("stainless_steel"), "B": "minecraft:book", "G": "minecraft:grindstone", "C": CIRCUIT},
+       "atomcraft:extraction_anvil_module")
+shaped("unique_anvil_module", ["PLP", "LSL", "PCP"], {"P": pl("titanium_alloy"), "L": AME, "S": "minecraft:nether_star", "C": CIRCUIT},
+       "atomcraft:unique_anvil_module")
+# Encantamentos únicos: não estão em nenhuma tag (mesa, baús, trocas) — só pelos Núcleos na Bigorna Elétrica
+UNIQUE_ENCHANTS = {
+    # id: (itens aceitos, slots, exclusivo com, receita do núcleo (A, B), EN, PT, descrição EN, descrição PT)
+    "disintegration": ("#minecraft:enchantable/mining", ["mainhand"], None, ("minecraft:ender_pearl", SC),
+        "Disintegration", "Desintegração", "Broken blocks become elements in your network (Wireless Transmitter)",
+        "Os blocos quebrados viram elementos na sua rede (Transmissor Sem Fio)"),
+    "atomic_magnet": ("#minecraft:enchantable/mining", ["mainhand"], None, ("atomcraft:magnet_ring", "minecraft:iron_block"),
+        "Atomic Magnet", "Ímã Atômico", "Drops go straight to your inventory", "Os drops vão direto para o inventário"),
+    "transmutation": ("#minecraft:enchantable/mining", ["mainhand"], "minecraft:silk_touch", ("minecraft:blast_furnace", "minecraft:blaze_rod"),
+        "Transmutation", "Transmutação", "Ores and raw ores drop already smelted", "Minérios e minérios brutos já saem fundidos"),
+    "energy_siphon": ("#minecraft:enchantable/weapon", ["mainhand"], None, ("minecraft:redstone_block", SC),
+        "Energy Siphon", "Sifão de Energia", "Damage dealt recharges the batteries of your worn armor",
+        "O dano causado recarrega as baterias da armadura vestida"),
+    "quantum_stability": ("#minecraft:enchantable/armor", ["armor"], None, ("minecraft:obsidian", "minecraft:shulker_shell"),
+        "Quantum Stability", "Estabilidade Quântica", "−25% explosion damage and knockback per piece",
+        "−25% de dano e empurrão de explosões por peça"),
+    "electric_self_repair": ("#minecraft:enchantable/durability", ["any"], "minecraft:mending", ("minecraft:experience_bottle", SC),
+        "Electric Self-Repair", "Autorreparo Elétrico", "Repairs itself using energy from batteries or the Wireless Transmitter",
+        "Conserta sozinho com energia das baterias ou do Transmissor Sem Fio"),
+}
+for _id, (_items, _slots, _excl, (_a, _b), _en, _pt, _den, _dpt) in UNIQUE_ENCHANTS.items():
+    _e = {"description": {"translate": f"enchantment.atomcraft.{_id}"}, "supported_items": _items, "weight": 1, "max_level": 1,
+          "min_cost": {"base": 30, "per_level_above_first": 0}, "max_cost": {"base": 80, "per_level_above_first": 0},
+          "anvil_cost": 8, "slots": _slots}
+    if _excl:
+        _e["exclusive_set"] = _excl
+    w(f"data/atomcraft/enchantment/{_id}.json", _e)
+    item_model(f"{_id}_core")
+    shaped(f"{_id}_core", ["LAL", "BKB", "LAL"], {"L": AME, "A": _a, "B": _b, "K": "minecraft:book"}, f"atomcraft:{_id}_core")
+    MAT_LANG.update({
+        f"enchantment.atomcraft.{_id}": (_en, _pt),
+        f"enchantment.atomcraft.{_id}.desc": (_den, _dpt),
+        f"item.atomcraft.{_id}_core": (f"Unique Core: {_en}", f"Núcleo Único: {_pt}"),
+    })
+MAT_LANG.update({
+    "item.atomcraft.overload_anvil_module": ("Anvil Module: Overload", "Módulo de Bigorna: Sobrecarga"),
+    "item.atomcraft.extraction_anvil_module": ("Anvil Module: Extraction", "Módulo de Bigorna: Extração"),
+    "item.atomcraft.unique_anvil_module": ("Anvil Module: Unique Enchantments", "Módulo de Bigorna: Encantamentos Únicos"),
+    "anvil_module.atomcraft.overload.desc": ("Combining two max-level enchantments goes 1 level past the max (double cost)",
+        "Juntar dois encantamentos no máximo passa 1 nível do máximo (custo dobrado)"),
+    "anvil_module.atomcraft.extraction.desc": ("Enchanted item + book: moves the item's first enchantment to the book, keeping the item",
+        "Item encantado + livro: passa o primeiro encantamento do item para o livro, sem destruir o item"),
+    "anvil_module.atomcraft.unique.desc": ("Applies Unique Cores (enchantments that only exist in this anvil)",
+        "Aplica os Núcleos Únicos (encantamentos que só existem nesta bigorna)"),
+    "tooltip.atomcraft.unique_core_hint": ("Electric Anvil with the Unique Enchantments module: item on the left, core on the right (10 levels)",
+        "Bigorna Elétrica com o módulo de Encantamentos Únicos: item à esquerda, núcleo à direita (10 níveis)"),
+})
 MAT_LANG.update({
     "block.atomcraft.electric_anvil": ("Electric Anvil", "Bigorna Elétrica"),
     "item.atomcraft.xp_saver_anvil_module_1": ("Anvil Module: XP Saver I", "Módulo de Bigorna: Economia de XP I"),
@@ -2279,6 +2336,18 @@ def anvil_module(color, path, pips=0):
 for _n, _c, _p in (("xp_saver_anvil_module_1", (120, 230, 80), 1), ("xp_saver_anvil_module_2", (120, 230, 80), 2), ("xp_saver_anvil_module_3", (120, 230, 80), 3),
                    ("no_limit_anvil_module", (255, 90, 90), 0), ("no_penalty_anvil_module", (90, 170, 255), 0), ("element_repair_anvil_module", (80, 220, 255), 0)):
     anvil_module(_c, f"item/{_n}.png", _p)
+for _n, _c in (("overload_anvil_module", (255, 160, 40)), ("extraction_anvil_module", (200, 120, 255)), ("unique_anvil_module", (255, 80, 220))):
+    anvil_module(_c, f"item/{_n}.png")
+# Núcleos Únicos (provisórios): cristal roxo com um brilho na cor do encantamento
+def unique_core(color, path):
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    d.polygon([(8, 1), (13, 6), (8, 14), (3, 6)], fill=(120, 50, 170, 255), outline=(60, 20, 90, 255))
+    d.polygon([(8, 3), (11, 6), (8, 11), (5, 6)], fill=color + (255,))
+    d.point((7, 4), fill=(255, 255, 255, 255)); d.point((6, 5), fill=(255, 255, 255, 200))
+    save(img, path)
+for _n, _c in (("disintegration", (80, 220, 255)), ("atomic_magnet", (255, 90, 90)), ("transmutation", (255, 160, 40)),
+               ("energy_siphon", (255, 230, 60)), ("quantum_stability", (150, 110, 255)), ("electric_self_repair", (120, 230, 80))):
+    unique_core(_c, f"item/{_n}_core.png")
 
 # Replicador Quântico: carcaça, vidro, núcleo e a frente do controlador (provisórios)
 QV = (190, 110, 255, 255)

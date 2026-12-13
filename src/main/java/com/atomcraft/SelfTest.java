@@ -208,6 +208,7 @@ final class SelfTest {
         superconductors(level, failures);
         teleporter(level, failures);
         electricAnvil(level, failures);
+        anvilEnchantments(level, failures);
         fluids(level, failures);
         fishing(level, failures);
         brewing(level, failures);
@@ -1484,6 +1485,102 @@ final class SelfTest {
         menu.removed(player);
         level.removeBlock(pos, false);
         level.removeBlock(pos.below(), false);
+    }
+
+    /** Bigorna Elétrica, etapa 2: Sobrecarga, Extração, Núcleos Únicos e os efeitos dos encantamentos únicos. */
+    private static void anvilEnchantments(ServerLevel level, List<String> failures) {
+        BlockPos pos = new BlockPos(52, 120, 80);
+        level.getChunk(pos);
+        place(level, pos, com.atomcraft.anvil.ModAnvil.ELECTRIC_ANVIL.get());
+        var anvil = (com.atomcraft.anvil.ElectricAnvilBlockEntity) level.getBlockEntity(pos);
+        anvil.energy().set(400_000);
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.fromString("00000000-0000-0000-0000-00000000a7e3"), "anvil_test2"));
+        player.setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
+        player.giveExperienceLevels(200);
+        var registries = level.registryAccess();
+        var enchants = registries.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var sharpness = enchants.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS);
+        var unbreaking = enchants.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING);
+        java.util.function.BiFunction<net.minecraft.world.item.ItemStack, Integer, net.minecraft.world.item.ItemStack> sharp = (stack, lvl) -> {
+            stack.enchant(sharpness, lvl);
+            return stack;
+        };
+        var menu = new com.atomcraft.anvil.ElectricAnvilMenu(0, player.getInventory(), anvil);
+        var DS = net.minecraft.world.item.Items.DIAMOND_SWORD;
+        // Sobrecarga
+        menu.getSlot(0).set(sharp.apply(new net.minecraft.world.item.ItemStack(DS), 5));
+        menu.getSlot(1).set(sharp.apply(new net.minecraft.world.item.ItemStack(DS), 5));
+        int plain = net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(sharpness, menu.getSlot(2).getItem());
+        anvil.modules().setItem(0, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.OVERLOAD, 1).get()));
+        anvil.modules().setItem(1, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.NO_LIMIT, 1).get()));
+        menu.createResult();
+        int over = net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(sharpness, menu.getSlot(2).getItem());
+        check(failures, plain == 5 && over == 6, "Sobrecarga: Afiação V + V = " + over + " (sem o módulo " + plain + ")");
+        // Extração
+        anvil.modules().clearContent();
+        anvil.modules().setItem(0, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.EXTRACTION, 1).get()));
+        var two = sharp.apply(new net.minecraft.world.item.ItemStack(DS), 4);
+        two.enchant(unbreaking, 3);
+        menu.getSlot(0).set(two);
+        menu.getSlot(1).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOOK, 2));
+        var book = menu.getSlot(2).getItem().copy();
+        var stored = book.getOrDefault(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS, net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        boolean bookOk = book.is(net.minecraft.world.item.Items.ENCHANTED_BOOK) && stored.size() == 1;
+        var taken = menu.getSlot(2).remove(1);
+        menu.getSlot(2).onTake(player, taken);
+        var left = menu.getSlot(0).getItem();
+        check(failures, bookOk && left.is(DS) && left.getEnchantments().size() == 1 && menu.getSlot(1).getItem().getCount() == 1,
+                "Extração: livro com 1 encantamento, espada fica com " + left.getEnchantments().size() + ", sobra " + menu.getSlot(1).getItem().getCount() + " livro");
+        // Núcleos Únicos
+        anvil.modules().clearContent();
+        var pick = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+        menu.getSlot(0).set(pick.copy());
+        menu.getSlot(1).set(new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.core(com.atomcraft.anvil.UniqueEnchantments.DISINTEGRATION).get()));
+        boolean needsModule = menu.getSlot(2).getItem().isEmpty();
+        anvil.modules().setItem(0, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.UNIQUE, 1).get()));
+        menu.createResult();
+        var enchantedPick = menu.getSlot(2).getItem().copy();
+        boolean applied = com.atomcraft.anvil.UniqueEnchantments.DISINTEGRATION.level(registries, enchantedPick) == 1
+                && menu.getCost() == com.atomcraft.anvil.ElectricAnvilMenu.UNIQUE_COST;
+        menu.getSlot(0).set(new net.minecraft.world.item.ItemStack(DS));
+        boolean refusesSword = menu.getSlot(2).getItem().isEmpty();
+        check(failures, needsModule && applied && refusesSword, "Núcleo Único: precisa do módulo, encanta a picareta e recusa a espada");
+        // Extração de um único volta a ser Núcleo
+        anvil.modules().setItem(1, new net.minecraft.world.item.ItemStack(com.atomcraft.anvil.ModAnvil.module(com.atomcraft.anvil.AnvilModule.EXTRACTION, 1).get()));
+        menu.getSlot(0).set(enchantedPick);
+        menu.getSlot(1).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOOK));
+        check(failures, menu.getSlot(2).getItem().is(com.atomcraft.anvil.ModAnvil.core(com.atomcraft.anvil.UniqueEnchantments.DISINTEGRATION).get()),
+                "Extração de um encantamento único devolve o Núcleo");
+        menu.getSlot(0).set(net.minecraft.world.item.ItemStack.EMPTY);
+        menu.getSlot(1).set(net.minecraft.world.item.ItemStack.EMPTY);
+        menu.removed(player);
+        // Não saem na mesa de encantamento
+        var table = enchants.get(net.minecraft.tags.EnchantmentTags.IN_ENCHANTING_TABLE);
+        boolean notInTable = true;
+        for (var unique : com.atomcraft.anvil.UniqueEnchantments.values()) {
+            var holder = unique.holder(registries);
+            if (holder == null || table.map(set -> set.contains(holder)).orElse(false)) notInTable = false;
+        }
+        check(failures, notInTable, "os 6 encantamentos únicos existem e não estão na mesa de encantamento");
+        // Transmutação
+        var ingots = com.atomcraft.anvil.UniqueEnchantmentEvents.smelt(level, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RAW_IRON, 3));
+        var stone = com.atomcraft.anvil.UniqueEnchantmentEvents.smelt(level, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE));
+        check(failures, ingots.is(net.minecraft.world.item.Items.IRON_INGOT) && ingots.getCount() == 3 && stone.isEmpty(),
+                "Transmutação: 3 ferro bruto → " + ingots.getCount() + " " + ingots.getItem() + ", pedregulho não muda");
+        // Sifão de Energia e Estabilidade Quântica
+        var chest = new net.minecraft.world.item.ItemStack(com.atomcraft.equipment.ModEquipment.EXO_CHESTPLATE.get());
+        var boots = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_BOOTS);
+        boots.enchant(com.atomcraft.anvil.UniqueEnchantments.QUANTUM_STABILITY.holder(registries), 1);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, boots);
+        int siphoned = com.atomcraft.anvil.UniqueEnchantmentEvents.siphon(player, 1000);
+        check(failures, siphoned == 1000 && com.atomcraft.equipment.Battery.energy(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)) == 1000,
+                "Sifão de Energia: 1000 FE para a bateria do Exoesqueleto");
+        check(failures, com.atomcraft.anvil.UniqueEnchantmentEvents.stabilityPieces(player) == 1, "Estabilidade Quântica: 1 peça vestida");
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.item.ItemStack.EMPTY);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, net.minecraft.world.item.ItemStack.EMPTY);
+        level.removeBlock(pos, false);
     }
 
     /** Teleporter: registro, nome, público/privado, custo, hélio da rede e o teleporte em si. */

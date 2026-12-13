@@ -61,6 +61,8 @@ public class ElectricAnvilMenu extends ItemCombinerMenu {
     private @Nullable Composition elementRepairCost;
     private @Nullable String itemName;
     private boolean onlyRenaming;
+    /** Extração: como o item fica depois de tirar o encantamento (null fora da extração). */
+    private @Nullable ItemStack extractionLeft;
 
     public static final int FLAG_NO_LIMIT = 1;
 
@@ -185,6 +187,19 @@ public class ElectricAnvilMenu extends ItemCombinerMenu {
     @Override
     protected void onTake(Player player, ItemStack carried) {
         if (!player.hasInfiniteMaterials()) player.giveExperienceLevels(-cost.get());
+        if (extractionLeft != null) {
+            // Extração: o item continua, sem o encantamento; gasta um livro
+            if (anvil != null) anvil.energy().set((int) Math.max(0, anvil.energy().getAmountAsLong() - energyFor(cost.get())));
+            ItemStack left = extractionLeft;
+            extractionLeft = null;
+            ItemStack book = inputSlots.getItem(1);
+            book.shrink(1);
+            inputSlots.setItem(1, book.isEmpty() ? ItemStack.EMPTY : book);
+            cost.set(0);
+            inputSlots.setItem(0, left);
+            access.execute((level, blockPos) -> level.levelEvent(1030, blockPos, 0));
+            return;
+        }
         if (anvil != null) {
             anvil.energy().set((int) Math.max(0, anvil.energy().getAmountAsLong() - energyFor(cost.get())));
             if (elementRepairUnits > 0 && elementRepairCost != null) anvil.network().extract(elementRepairCost, elementRepairUnits, anvil);
@@ -230,6 +245,7 @@ public class ElectricAnvilMenu extends ItemCombinerMenu {
         onlyRenaming = false;
         elementRepairUnits = 0;
         elementRepairCost = null;
+        extractionLeft = null;
         cost.set(1);
         int price = 0;
         long tax = 0L;
@@ -244,7 +260,25 @@ public class ElectricAnvilMenu extends ItemCombinerMenu {
         ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(EnchantmentHelper.getEnchantmentsForCrafting(result));
         tax += (long) input.getOrDefault(DataComponents.REPAIR_COST, 0) + addition.getOrDefault(DataComponents.REPAIR_COST, 0);
         repairItemCountCost = 0;
-        if (!addition.isEmpty()) {
+        if (tier(AnvilModule.EXTRACTION) > 0 && addition.is(net.minecraft.world.item.Items.BOOK) && !input.has(DataComponents.STORED_ENCHANTMENTS)
+                && !enchantments.keySet().isEmpty()) {
+            extract(input, enchantments);
+            return;
+        }
+        if (addition.getItem() instanceof UniqueCoreItem core) {
+            // Encantamento único: só com o módulo, num item que aceita, sem conflito
+            Holder<Enchantment> holder = anvil.getLevel() == null ? null : core.enchantment().holder(anvil.getLevel().registryAccess());
+            boolean ok = tier(AnvilModule.UNIQUE) > 0 && holder != null && input.supportsEnchantment(holder) && enchantments.getLevel(holder) == 0;
+            if (ok) for (Holder<Enchantment> other : enchantments.keySet()) if (!Enchantment.areCompatible(holder, other)) ok = false;
+            if (!ok) {
+                resultSlots.setItem(0, ItemStack.EMPTY);
+                cost.set(0);
+                return;
+            }
+            enchantments.set(holder, 1);
+            price += UNIQUE_COST;
+            repairItemCountCost = 1;
+        } else if (!addition.isEmpty()) {
             boolean usingBook = addition.has(DataComponents.STORED_ENCHANTMENTS);
             if (result.isDamageableItem() && input.isValidRepairItem(addition)) {
                 int repairAmount = Math.min(result.getDamageValue(), result.getMaxDamage() / 4);
@@ -295,11 +329,13 @@ public class ElectricAnvilMenu extends ItemCombinerMenu {
                         anyIncompatible = true;
                     } else {
                         anyCompatible = true;
-                        level = Math.min(level, enchantment.getMaxLevel());
+                        // Sobrecarga: 1 nível acima do máximo (só para encantamentos com mais de um nível)
+                        int cap = enchantment.getMaxLevel() + (tier(AnvilModule.OVERLOAD) > 0 && enchantment.getMaxLevel() > 1 ? 1 : 0);
+                        level = Math.min(level, Math.max(cap, current));
                         enchantments.set(holder, level);
                         int fee = enchantment.getAnvilCost();
                         if (usingBook) fee = Math.max(1, fee / 2);
-                        price += fee * level;
+                        price += fee * level * (level > enchantment.getMaxLevel() ? 2 : 1);
                         if (input.getCount() > 1) price = 40;
                     }
                 }
@@ -362,6 +398,35 @@ public class ElectricAnvilMenu extends ItemCombinerMenu {
             EnchantmentHelper.setEnchantments(result, enchantments.toImmutable());
         }
         resultSlots.setItem(0, result);
+        broadcastChanges();
+    }
+
+    /** Níveis para aplicar um Núcleo de Encantamento Único. */
+    public static final int UNIQUE_COST = 10;
+
+    /** Extração: o primeiro encantamento do item vai para um livro (ou volta a ser Núcleo, se for único). */
+    private void extract(ItemStack input, ItemEnchantments.Mutable enchantments) {
+        Holder<Enchantment> holder = enchantments.keySet().iterator().next();
+        int level = enchantments.getLevel(holder);
+        ItemStack out;
+        UniqueEnchantments unique = UniqueEnchantments.of(holder);
+        if (unique != null) {
+            out = new ItemStack(ModAnvil.core(unique).get());
+        } else {
+            out = new ItemStack(net.minecraft.world.item.Items.ENCHANTED_BOOK);
+            ItemEnchantments.Mutable stored = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+            stored.set(holder, level);
+            out.set(DataComponents.STORED_ENCHANTMENTS, stored.toImmutable());
+        }
+        ItemStack left = input.copy();
+        enchantments.set(holder, 0);
+        EnchantmentHelper.setEnchantments(left, enchantments.toImmutable());
+        int price = unique != null ? UNIQUE_COST : Math.max(1, holder.value().getAnvilCost() * level / 2);
+        int saver = tier(AnvilModule.XP_SAVER);
+        if (saver > 0) price = Math.max(1, (int) Math.ceil(price * (1 - 0.25 * saver)));
+        extractionLeft = left;
+        cost.set(price);
+        resultSlots.setItem(0, out);
         broadcastChanges();
     }
 

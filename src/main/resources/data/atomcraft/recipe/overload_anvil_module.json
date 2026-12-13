@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PNP",
+    "ECE",
+    "PNP"
+  ],
+  "key": {
+    "P": "atomcraft:superalloy_plate",
+    "N": "minecraft:netherite_ingot",
+    "E": "minecraft:enchanting_table",
+    "C": "atomcraft:circuit_board"
+  },
+  "result": {
+    "id": "atomcraft:overload_anvil_module",
+    "count": 1
+  }
+}

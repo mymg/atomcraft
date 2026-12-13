@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "atomcraft:item/electric_self_repair_core"
+  }
+}

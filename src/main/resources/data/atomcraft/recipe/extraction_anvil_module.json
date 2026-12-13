@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PBP",
+    "GCG",
+    "PBP"
+  ],
+  "key": {
+    "P": "atomcraft:stainless_steel_plate",
+    "B": "minecraft:book",
+    "G": "minecraft:grindstone",
+    "C": "atomcraft:circuit_board"
+  },
+  "result": {
+    "id": "atomcraft:extraction_anvil_module",
+    "count": 1
+  }
+}

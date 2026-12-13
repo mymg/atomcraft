@@ -276,6 +276,14 @@ direita tem 6 slots de módulos (só o maior nível de cada um vale):
 | Sem Limite | Sem o "Caro demais!" dos 40 níveis |
 | Sem Penalidade | O item não fica mais caro a cada uso |
 | Reparo com Elementos | Com o slot da direita vazio, conserta com os elementos do material de reparo tirados da rede |
+| Sobrecarga | Juntar dois encantamentos no máximo passa 1 nível do máximo vanilla (custo dobrado nesse nível) |
+| Extração | Item encantado + livro: o primeiro encantamento vai para o livro e o item continua |
+| Encantamentos Únicos | Aplica os Núcleos Únicos (item à esquerda, núcleo à direita, 10 níveis) |
+
+Encantamentos únicos (só pela bigorna, nunca na mesa, em baús ou trocas): **Desintegração** (blocos viram elementos na
+rede), **Ímã Atômico** (drops direto no inventário), **Transmutação** (minérios saem fundidos), **Sifão de Energia**
+(dano recarrega a armadura), **Estabilidade Quântica** (−25% de dano e empurrão de explosão por peça) e **Autorreparo
+Elétrico** (conserta com energia). Configurável em `siphon*` e `selfRepair*`.
 
 Configurável em `anvil*`.
 
