@@ -22,7 +22,6 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.level.ExplosionKnockbackEvent;
@@ -42,7 +41,7 @@ public final class UniqueEnchantmentEvents {
     public static void register() {
         // Depois dos outros (Fortuna etc. já aplicados nos drops)
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, UniqueEnchantmentEvents::onBlockDrops);
-        NeoForge.EVENT_BUS.addListener(UniqueEnchantmentEvents::onDamageDealt);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, UniqueEnchantmentEvents::onDamageDealt);
         NeoForge.EVENT_BUS.addListener(UniqueEnchantmentEvents::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(UniqueEnchantmentEvents::onExplosionKnockback);
         NeoForge.EVENT_BUS.addListener(UniqueEnchantmentEvents::onPlayerTick);
@@ -86,11 +85,12 @@ public final class UniqueEnchantmentEvents {
     }
 
     /** Sifão de Energia: o dano causado recarrega as baterias da armadura do atacante. */
-    private static void onDamageDealt(LivingDamageEvent.Post event) {
+    private static void onDamageDealt(LivingIncomingDamageEvent event) {
+        if (event.isCanceled() || event.getAmount() <= 0) return;
         if (!(event.getSource().getEntity() instanceof Player player) || player.level().isClientSide()) return;
         ItemStack weapon = event.getSource().getWeaponItem() != null ? event.getSource().getWeaponItem() : player.getMainHandItem();
         if (UniqueEnchantments.ENERGY_SIPHON.level(player.level().registryAccess(), weapon) <= 0) return;
-        siphon(player, Math.round(event.getNewDamage() * Config.SIPHON_FE_PER_DAMAGE.get()));
+        siphon(player, Math.round(event.getAmount() * Config.SIPHON_FE_PER_DAMAGE.get()));
     }
 
     /** Divide {@code amount} FE entre as peças com bateria vestidas. Devolve quanto entrou. */
