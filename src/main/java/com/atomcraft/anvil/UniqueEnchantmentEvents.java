@@ -90,7 +90,7 @@ public final class UniqueEnchantmentEvents {
         if (!(event.getSource().getEntity() instanceof Player player) || player.level().isClientSide()) return;
         ItemStack weapon = event.getSource().getWeaponItem() != null ? event.getSource().getWeaponItem() : player.getMainHandItem();
         if (UniqueEnchantments.ENERGY_SIPHON.level(player.level().registryAccess(), weapon) <= 0) return;
-        siphon(player, Math.round(event.getAmount() * Config.SIPHON_FE_PER_DAMAGE.get()));
+        siphon(player, (int) Math.min(Integer.MAX_VALUE, Math.round(event.getAmount() * Config.SIPHON_FE_PER_DAMAGE.get())));
     }
 
     /** Divide {@code amount} FE entre as peças com bateria vestidas. Devolve quanto entrou. */
